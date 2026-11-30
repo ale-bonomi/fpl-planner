@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fpl-planner"
+version = "0.1.0"
+description = "Expected-points model, transfer optimizer and chip planner for Fantasy Premier League"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "scipy>=1.11",
+    "requests>=2.28",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+fpl-planner = "fplplanner.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["fplplanner*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

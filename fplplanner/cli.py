@@ -1,0 +1,200 @@
+"""Command line interface.
+
+    fpl-planner project  [--pos MID] [--top 30] [--max-price 7.5]
+    fpl-planner plan     <team_id> [--horizon 6] [--ft 2] [--no-chips] [--chip wildcard:15]
+    fpl-planner chips    <team_id>
+    fpl-planner snapshot <out_dir> [--team <team_id>]
+
+Global: --offline <dir> to read a saved snapshot instead of the live API.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+
+from .api import FPLClient
+from .chips import chip_calendar
+from .config import PlannerParams
+from .data import load_game_data
+from .optimizer import best_xi_points, plan_with_chips
+from .projections import fetch_histories, project, quick_candidates
+from .report import chip_report, plan_report, plan_to_dict, projections_table
+from .squad import load_manager_team, load_squad_file
+
+
+def _client(args) -> FPLClient:
+    return FPLClient(offline_dir=args.offline) if args.offline else FPLClient()
+
+
+def _resolve(data, names):
+    out = []
+    for n in names or []:
+        if str(n).isdigit():
+            out.append(int(n)); continue
+        m = data.players[data.players["web_name"].str.lower() == n.lower()]
+        if m.empty:
+            sys.exit(f"Unknown player: {n}")
+        out.append(int(m.index[0]))
+    return out
+
+
+def _projections(client, data, extra_ids=(), history_top=150, gws=None):
+    hist_ids = set(quick_candidates(data, history_top)) | set(extra_ids) if history_top else set(extra_ids)
+    histories = fetch_histories(client, data, sorted(hist_ids)) if hist_ids else {}
+    return project(data, gws=gws, histories=histories)
+
+
+def _team(client, data, args):
+    if args.squad_file:
+        team = load_squad_file(args.squad_file, data)
+    else:
+        team = load_manager_team(client, data, int(args.team_id))
+    if args.ft is not None:
+        team.free_transfers = args.ft
+    if args.bank is not None:
+        team.bank = args.bank
+    return team
+
+
+def cmd_project(args):
+    client = _client(args)
+    data = load_game_data(client)
+    proj = _projections(client, data, history_top=args.history_top)
+    print(f"Projected points from GW{data.next_gw}")
+    print(projections_table(data, proj, top=args.top, pos=args.pos, max_price=args.max_price,
+                            horizon=args.horizon))
+    if args.csv:
+        proj.ev.join(proj.detail).to_csv(args.csv)
+        print(f"\nFull projections written to {args.csv}")
+
+
+def cmd_plan(args):
+    client = _client(args)
+    data = load_game_data(client)
+    team = _team(client, data, args)
+    proj = _projections(client, data, extra_ids=team.players, history_top=args.history_top)
+    pp = PlannerParams(horizon=args.horizon, time_limit=args.time_limit, allow_chips=not args.no_chips)
+    if args.hit_cost is not None:
+        pp.hit_cost = args.hit_cost
+    gws = [g for g in data.remaining_gws][:pp.horizon]
+    ev = proj.ev[gws]
+    force = {}
+    for spec in args.chip or []:
+        name, gw = spec.split(":")
+        force[int(gw)] = {"wc": "wildcard", "fh": "freehit", "bb": "bboost", "tc": "3xc"}.get(name, name)
+    print(f"Team: {team.name}  |  bank £{team.bank:.1f}m  |  FT {team.free_transfers}  |  chips: "
+          + (", ".join(f"{c}(GW{s}-{e})" for c, s, e in team.chips_available) or "none"))
+    for n in team.notes:
+        print(f"  note: {n}")
+    print("Optimising...", flush=True)
+    plan = plan_with_chips(ev, data.players, team.players, team.bank, team.free_transfers,
+                           team.chips_available, team.selling_price, pp, force_chips=force,
+                           banned=_resolve(data, args.ban), locked=_resolve(data, args.lock),
+                           log=print if args.verbose else None)
+    plan.baseline_xpts = round(sum(best_xi_points(ev[g], data.players, team.players)[0] for g in gws), 1)
+    print()
+    print(plan_report(data, plan, proj, team.players))
+    if not args.skip_chip_calendar and team.chips_available:
+        print()
+        cal = chip_calendar(data, proj.ev, team.players,
+                            team.bank + sum(team.selling_price.get(p, data.players.loc[p, "price"]) for p in team.players),
+                            team.chips_available, pp,
+                            fixed={g.chip: g.gw for g in plan.gws if g.chip}, horizon_gws=gws,
+                            squads_by_gw={g.gw: (g.squad if g.chip != "freehit" else
+                                                 plan.gws[i - 1].squad if i else team.players)
+                                          for i, g in enumerate(plan.gws)})
+        print(chip_report(cal))
+    if args.json:
+        with open(args.json, "w") as f:
+            json.dump({"team": team.to_json(), "plan": plan_to_dict(data, plan)}, f, indent=2)
+        print(f"\nPlan written to {args.json}")
+
+
+def cmd_chips(args):
+    client = _client(args)
+    data = load_game_data(client)
+    team = _team(client, data, args)
+    proj = _projections(client, data, extra_ids=team.players, history_top=args.history_top)
+    budget = team.bank + sum(team.selling_price.get(p, data.players.loc[p, "price"]) for p in team.players)
+    cal = chip_calendar(data, proj.ev, team.players, budget, team.chips_available)
+    print(chip_report(cal))
+
+
+def cmd_snapshot(args):
+    client = FPLClient()
+    data = load_game_data(client)
+    paths = ["bootstrap-static/", "fixtures/"]
+    ids = quick_candidates(data, args.history_top)
+    if args.team:
+        e = client.entry(args.team)
+        cur = e.get("current_event") or data.next_gw - 1
+        paths += [f"entry/{args.team}/", f"entry/{args.team}/history/", f"entry/{args.team}/transfers/",
+                  f"entry/{args.team}/event/{cur}/picks/"]
+        if cur > 1:
+            try:
+                client.picks(args.team, cur - 1)
+                paths.append(f"entry/{args.team}/event/{cur - 1}/picks/")
+            except Exception:  # noqa: BLE001
+                pass
+        ids += [p["element"] for p in client.picks(args.team, cur)["picks"]]
+    paths += [f"element-summary/{i}/" for i in sorted(set(ids))]
+    client.snapshot(args.out_dir, paths)
+    print(f"Saved {len(paths)} responses to {args.out_dir}")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="fpl-planner", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--offline", help="read API responses from a snapshot directory")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    def team_args(p):
+        p.add_argument("team_id", nargs="?", help="your FPL team ID (in the URL of your Points page)")
+        p.add_argument("--squad-file", help="JSON squad file instead of a team ID")
+        p.add_argument("--ft", type=int, help="override free transfers available")
+        p.add_argument("--bank", type=float, help="override money in the bank (£m)")
+        p.add_argument("--history-top", type=int, default=150,
+                       help="download match histories for the top-N players (0 = off)")
+
+    p = sub.add_parser("project", help="projected points table")
+    p.add_argument("--pos", choices=["GKP", "DEF", "MID", "FWD", "gkp", "def", "mid", "fwd"])
+    p.add_argument("--top", type=int, default=30)
+    p.add_argument("--max-price", type=float)
+    p.add_argument("--horizon", type=int, default=6)
+    p.add_argument("--csv", help="write all projections to CSV")
+    p.add_argument("--history-top", type=int, default=150)
+    p.set_defaults(func=cmd_project)
+
+    p = sub.add_parser("plan", help="transfer + chip plan for your team")
+    team_args(p)
+    p.add_argument("--horizon", type=int, default=6)
+    p.add_argument("--time-limit", type=float, default=60)
+    p.add_argument("--hit-cost", type=float)
+    p.add_argument("--no-chips", action="store_true", help="never play chips in the horizon")
+    p.add_argument("--chip", action="append", help="force a chip, e.g. wc:15, fh:18, bb:24, tc:24")
+    p.add_argument("--ban", nargs="*", help="players never to own (name or id)")
+    p.add_argument("--lock", nargs="*", help="players to keep (name or id)")
+    p.add_argument("--json", help="write the plan to a JSON file")
+    p.add_argument("--skip-chip-calendar", action="store_true")
+    p.add_argument("-v", "--verbose", action="store_true")
+    p.set_defaults(func=cmd_plan)
+
+    p = sub.add_parser("chips", help="season-long chip calendar")
+    team_args(p)
+    p.set_defaults(func=cmd_chips)
+
+    p = sub.add_parser("snapshot", help="save API data for offline / reproducible runs")
+    p.add_argument("out_dir")
+    p.add_argument("--team", type=int)
+    p.add_argument("--history-top", type=int, default=150)
+    p.set_defaults(func=cmd_snapshot)
+
+    args = ap.parse_args(argv)
+    if args.cmd in ("plan", "chips") and not (args.team_id or args.squad_file):
+        ap.error("give a team ID or --squad-file")
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

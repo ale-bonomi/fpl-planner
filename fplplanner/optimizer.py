@@ -1,0 +1,427 @@
+"""Multi-gameweek transfer + chip optimizer (mixed-integer program, HiGHS via SciPy).
+
+Decision variables, per player p and gameweek t in the horizon:
+  x[p,t] in squad, y[p,t] in starting XI, c[p,t] captain,
+  i[p,t] / o[p,t] transferred in / out,
+  tc[p,t] Triple Captain bonus and bb[p,t] Bench Boost bench (only in weeks
+  where that chip can be played).
+Per gameweek: free transfers available / used, hits, bank, chip binaries.
+Free-transfer banking (cap 5), hits, selling prices, budget, 3-per-team,
+formations, chip windows and one-chip-per-week are exact constraints.
+
+Objective: discounted expected points (XI + captain + chip effects + a small
+value for bench players, who come on as auto-subs) minus hit costs, plus a
+value for free transfers still banked at the end of the horizon.
+
+The Free Hit is evaluated as a scenario: for promising weeks the model is
+re-solved with that week's points coming from the best one-week squad while the
+real squad is frozen. That's exact for a one-week chip and much faster than
+modelling a second squad inside the same program.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+import pandas as pd
+from scipy.optimize import Bounds, LinearConstraint, milp
+from scipy.sparse import coo_matrix
+
+from .config import (LINEUP_MAX, LINEUP_MIN, LINEUP_SIZE, MAX_FREE_TRANSFERS, MAX_PER_TEAM,
+                     SQUAD_LIMITS, SQUAD_SIZE, PlannerParams)
+
+CHIPS = ("wildcard", "freehit", "bboost", "3xc")
+
+
+class _Model:
+    def __init__(self):
+        self.lb, self.ub, self.integ, self.obj = [], [], [], []
+        self.rows, self.cols, self.vals, self.clb, self.cub = [], [], [], [], []
+        self.nrow = 0
+
+    def var(self, shape, lb=0.0, ub=1.0, integer=True):
+        n = int(np.prod(shape))
+        start = len(self.lb)
+        self.lb += [lb] * n; self.ub += [ub] * n
+        self.integ += [1 if integer else 0] * n; self.obj += [0.0] * n
+        return np.arange(start, start + n).reshape(shape)
+
+    def add(self, idx, coef, lo=-np.inf, hi=np.inf):
+        idx = np.atleast_1d(np.asarray(idx)).ravel()
+        coef = np.broadcast_to(np.asarray(coef, float), idx.shape).ravel()
+        self.rows += [self.nrow] * len(idx); self.cols += list(idx); self.vals += list(coef)
+        self.clb.append(lo); self.cub.append(hi)
+        self.nrow += 1
+
+    def fix(self, idx, value):
+        for k in np.atleast_1d(idx).ravel():
+            self.lb[k] = value; self.ub[k] = value
+
+    def solve(self, time_limit, gap):
+        A = coo_matrix((self.vals, (self.rows, self.cols)), shape=(self.nrow, len(self.lb))).tocsr()
+        res = milp(c=-np.asarray(self.obj), integrality=np.asarray(self.integ),
+                   bounds=Bounds(np.asarray(self.lb), np.asarray(self.ub)),
+                   constraints=LinearConstraint(A, np.asarray(self.clb), np.asarray(self.cub)),
+                   options={"time_limit": time_limit, "mip_rel_gap": gap, "disp": False})
+        return res
+
+
+@dataclass
+class GWPlan:
+    gw: int
+    chip: str | None
+    transfers_in: list[int]
+    transfers_out: list[int]
+    hits: int
+    free_transfers: int          # available at the start of this GW
+    bank: float                  # after this GW's transfers
+    squad: list[int]
+    lineup: list[int]
+    bench: list[int]             # bench order (GK first, then outfield by xPts)
+    captain: int
+    vice: int
+    xpts: float                  # expected points incl. captain/chip, minus hits
+
+
+@dataclass
+class Plan:
+    gws: list[GWPlan]
+    objective: float
+    status: str
+    baseline_xpts: float = 0.0   # roll the current squad, no transfers (for comparison)
+    notes: list[str] = field(default_factory=list)
+
+
+def select_pool(ev: pd.DataFrame, players: pd.DataFrame, keep: list[int], pp: PlannerParams) -> list[int]:
+    total = ev.sum(axis=1)
+    pool = set(keep)
+    for pos, k in pp.pool_top.items():
+        m = players.loc[ev.index, "element_type"] == pos
+        idx = total[m].sort_values(ascending=False).index
+        pool.update(idx[:k])
+        value = (total[m] / players.loc[idx, "price"].reindex(total[m].index)).sort_values(ascending=False)
+        pool.update(value.index[:pp.pool_value])
+        cheap = players.loc[total[m].index].sort_values(["price"]).index
+        cheap_ok = [c for c in cheap if total[c] > 0][:3]
+        pool.update(cheap_ok)
+    return sorted(int(p) for p in pool)
+
+
+def optimize(ev: pd.DataFrame, players: pd.DataFrame, squad: list[int], bank: float,
+             free_transfers: int, chips_available: list[tuple[str, int, int]],
+             selling_price: dict[int, float] | None = None, params: PlannerParams | None = None,
+             force_chips: dict[int, str] | None = None, banned: list[int] | None = None,
+             locked: list[int] | None = None, allowed_chips: set[str] | None = None,
+             pool: list[int] | None = None, max_transfers: int | None = None,
+             free_hit_gw: int | None = None) -> Plan:
+    """Optimise transfers, lineups, captaincy, Wildcard / Bench Boost / Triple Captain.
+
+    A Free Hit is handled as a scenario (``free_hit_gw``): that week's points come
+    from the best one-week squad, while the real squad carries over unchanged.
+    ``plan_with_chips`` tries every eligible Free Hit week and keeps the best.
+    """
+    pp = params or PlannerParams()
+    gws = list(ev.columns)
+    H = len(gws)
+    force_chips = dict(force_chips or {})
+    banned = set(banned or []); locked = set(locked or [])
+    allowed = {"wildcard", "bboost", "3xc"} if allowed_chips is None else set(allowed_chips) - {"freehit"}
+    if not pp.allow_chips:
+        allowed = set()
+    selling_price = selling_price or {}
+    fh_t = gws.index(free_hit_gw) if free_hit_gw in gws else None
+
+    pool = pool or select_pool(ev, players, squad + list(locked), pp)
+    pool = [p for p in pool if p not in banned or p in squad]
+    P = len(pool)
+    E = ev.loc[pool].to_numpy(float)                       # P x H
+    pos = players.loc[pool, "element_type"].to_numpy()
+    team = players.loc[pool, "team"].to_numpy()
+    cost = players.loc[pool, "price"].to_numpy(float)
+    owned0 = np.array([1.0 if p in squad else 0.0 for p in pool])
+    sell = np.array([selling_price.get(p, c) if p in squad else c for p, c in zip(pool, cost)])
+    disc = pp.discount ** np.arange(H)
+    benchw = np.array([pp.bench_weight[x] for x in pos])
+
+    # which chips can be played in which week
+    can = {k: np.zeros(H, bool) for k in ("wildcard", "bboost", "3xc")}
+    for k in can:
+        for (n, s, e) in chips_available:
+            if n == k and k in allowed:
+                for t, gw in enumerate(gws):
+                    if s <= gw <= e and t != fh_t:
+                        can[k][t] = True
+    for gw, k in force_chips.items():
+        if k in can and gw in gws:
+            can[k][gws.index(gw)] = True
+
+    m = _Model()
+    x = m.var((P, H)); y = m.var((P, H)); c = m.var((P, H))
+    xi = m.var((P, H)); xo = m.var((P, H))
+    ft = m.var((H + 1,), lb=0, ub=MAX_FREE_TRANSFERS)
+    fu = m.var((H,), lb=0, ub=MAX_FREE_TRANSFERS)
+    hits = m.var((H,), lb=0, ub=15)
+    wasted = m.var((H,), lb=0, ub=MAX_FREE_TRANSFERS, integer=False)
+    money = m.var((H,), lb=0, ub=200, integer=False)
+    chip = {k: m.var((H,)) for k in can}
+    tc = {t: m.var((P,)) for t in range(H) if can["3xc"][t]}
+    bbv = {t: m.var((P,), integer=False) for t in range(H) if can["bboost"][t]}
+
+    for k in can:
+        for t in range(H):
+            if not can[k][t]:
+                m.fix(chip[k][t], 0)
+        for (n, s, e) in chips_available:
+            if n == k:
+                ts = [t for t, gw in enumerate(gws) if s <= gw <= e and can[k][t]]
+                if ts:
+                    m.add(chip[k][ts], 1, hi=1)
+    for gw, k in force_chips.items():
+        if k in chip and gw in gws:
+            t = gws.index(gw)
+            m.lb[chip[k][t]] = 1; m.ub[chip[k][t]] = 1
+    for t in range(H):
+        m.add([chip[k][t] for k in chip], 1, hi=1)
+
+    # objective: XI + captain + bench value (as x - y) + chip extras - hits + FT value
+    for t in range(H):
+        if t == fh_t:
+            continue  # real squad does not score on the free-hit week
+        for p in range(P):
+            e = E[p, t] * disc[t]
+            m.obj[y[p, t]] = e * (1 - benchw[p]); m.obj[c[p, t]] = e
+            m.obj[x[p, t]] = e * benchw[p]
+        if t in tc:
+            for p in range(P):
+                m.obj[tc[t][p]] = E[p, t] * disc[t]
+        if t in bbv:
+            for p in range(P):
+                m.obj[bbv[t][p]] = E[p, t] * disc[t] * (1 - benchw[p])
+        m.obj[hits[t]] = -pp.hit_cost * disc[t]
+    m.obj[ft[H]] = pp.ft_value * disc[-1]
+    m.fix(ft[0], min(free_transfers, MAX_FREE_TRANSFERS))
+
+    by_pos = {q: np.where(pos == q)[0] for q in SQUAD_LIMITS}
+    by_team = {tm: np.where(team == tm)[0] for tm in np.unique(team)}
+
+    for t in range(H):
+        wc = chip["wildcard"][t]
+        m.add(x[:, t], 1, SQUAD_SIZE, SQUAD_SIZE)
+        for q, ids in by_pos.items():
+            m.add(x[ids, t], 1, SQUAD_LIMITS[q], SQUAD_LIMITS[q])
+            m.add(y[ids, t], 1, LINEUP_MIN[q], LINEUP_MAX[q])
+        for ids in by_team.values():
+            m.add(x[ids, t], 1, hi=MAX_PER_TEAM)
+        m.add(y[:, t], 1, LINEUP_SIZE, LINEUP_SIZE)
+        m.add(c[:, t], 1, 1, 1)
+        if t in tc:
+            m.add(np.r_[tc[t], chip["3xc"][t]], np.r_[np.ones(P), -1], hi=0)
+        if t in bbv:
+            m.add(np.r_[bbv[t], chip["bboost"][t]], np.r_[np.ones(P), -(SQUAD_SIZE - LINEUP_SIZE)], hi=0)
+        for p in range(P):
+            m.add([y[p, t], x[p, t]], [1, -1], hi=0)
+            m.add([c[p, t], y[p, t]], [1, -1], hi=0)
+            if t in tc:
+                m.add([tc[t][p], c[p, t]], [1, -1], hi=0)
+            if t in bbv:
+                m.add([bbv[t][p], x[p, t], y[p, t]], [1, -1, 1], hi=0)
+            if t == 0:
+                m.add([x[p, t], xi[p, t], xo[p, t]], [1, -1, 1], owned0[p], owned0[p])
+            else:
+                m.add([x[p, t], x[p, t - 1], xi[p, t], xo[p, t]], [1, -1, -1, 1], 0, 0)
+            m.add([xi[p, t], xo[p, t]], [1, 1], hi=1)
+        if t == fh_t:
+            m.fix(xi[:, t], 0); m.fix(xo[:, t], 0)
+        if max_transfers is not None:
+            m.add(xi[:, t], 1, hi=max_transfers)
+        if t == 0:
+            m.add(np.r_[money[t], xo[:, t], xi[:, t]], np.r_[1, -sell, cost], bank, bank)
+        else:
+            m.add(np.r_[money[t], money[t - 1], xo[:, t], xi[:, t]], np.r_[1, -1, -sell, cost], 0, 0)
+        # free transfers and hits (a Wildcard makes the week's transfers free)
+        m.add([fu[t], ft[t]], [1, -1], hi=0)
+        m.add(np.r_[fu[t], xi[:, t]], np.r_[1, -np.ones(P)], hi=0)
+        m.add(np.r_[hits[t], xi[:, t], fu[t], wc], np.r_[1, -np.ones(P), 1, SQUAD_SIZE], lo=0)
+        if pp.max_hits_per_gw is not None:
+            m.add([hits[t], wc], [1, -15], hi=pp.max_hits_per_gw)
+        if pp.ft_accrue_on_chip:
+            m.add([ft[t + 1], ft[t], fu[t], wasted[t]], [1, -1, 1, 1], 1, 1)
+        else:
+            m.add([ft[t + 1], ft[t], fu[t], wasted[t], wc], [1, -1, 1, 1, 1], 1, 1)
+        if gws[t] == 1:
+            m.fix(hits[t], 0)
+
+    for p_id in banned:
+        if p_id in pool:
+            k = pool.index(p_id)
+            m.fix(xi[k, :], 0)
+    for p_id in locked:
+        if p_id in pool:
+            k = pool.index(p_id)
+            m.fix(x[k, :], 1)
+
+    res = m.solve(pp.time_limit, pp.mip_gap)
+    if res.x is None:
+        return Plan(gws=[], objective=float("nan"), status=str(res.message))
+    v = np.round(res.x).astype(int)
+    vf = res.x
+
+    plans = []
+    for t, gw in enumerate(gws):
+        active = [k for k in chip if v[chip[k][t]] == 1]
+        sq_idx = np.where(v[x[:, t]] == 1)[0]
+        lu_idx = np.where(v[y[:, t]] == 1)[0]
+        cap = int(np.where(v[c[:, t]] == 1)[0][0])
+        bench_idx = sorted([k for k in sq_idx if k not in set(lu_idx)], key=lambda k: (pos[k] != 1, -E[k, t]))
+        lu_sorted = sorted(lu_idx, key=lambda k: -E[k, t])
+        vice = next(k for k in lu_sorted if k != cap)
+        mult = 3 if "3xc" in active else 2
+        pts = sum(E[k, t] for k in lu_idx) + (mult - 1) * E[cap, t]
+        if "bboost" in active:
+            pts += sum(E[k, t] for k in bench_idx)
+        pts -= pp.hit_cost * v[hits[t]]
+        plans.append(GWPlan(
+            gw=gw, chip=active[0] if active else None,
+            transfers_in=[pool[k] for k in np.where(v[xi[:, t]] == 1)[0]],
+            transfers_out=[pool[k] for k in np.where(v[xo[:, t]] == 1)[0]],
+            hits=int(v[hits[t]]), free_transfers=int(v[ft[t]]), bank=round(float(vf[money[t]]), 1),
+            squad=[pool[k] for k in sq_idx], lineup=[pool[k] for k in lu_sorted],
+            bench=[pool[k] for k in bench_idx], captain=pool[cap], vice=pool[vice], xpts=round(float(pts), 2)))
+    status = "optimal" if res.status == 0 else "time limit (best found)"
+    return Plan(gws=plans, objective=float(-res.fun), status=status)
+
+
+def plan_with_chips(ev: pd.DataFrame, players: pd.DataFrame, squad: list[int], bank: float,
+                    free_transfers: int, chips_available: list[tuple[str, int, int]],
+                    selling_price: dict[int, float] | None = None, params: PlannerParams | None = None,
+                    force_chips: dict[int, str] | None = None, banned=None, locked=None,
+                    fh_candidates: int = 2, fh_min_gain: float = 6.0, log=None) -> Plan:
+    """Solve the horizon, then try Free Hit scenarios on the most promising weeks."""
+    pp = params or PlannerParams()
+    selling_price = selling_price or {}
+    force_chips = dict(force_chips or {})
+    gws = list(ev.columns)
+    forced_fh = [g for g, k in force_chips.items() if k == "freehit"]
+    for g in forced_fh:
+        force_chips.pop(g)
+    pool = select_pool(ev, players, squad + list(locked or []), pp)
+    kw = dict(selling_price=selling_price, params=pp, force_chips=force_chips, banned=banned,
+              locked=locked, pool=pool)
+    budget = bank + sum(selling_price.get(p, players.loc[p, "price"]) for p in squad)
+
+    fh_windows = [(s, e) for n, s, e in chips_available if n == "freehit"]
+    fh_ok = [g for g in gws if any(s <= g <= e for s, e in fh_windows)] if pp.allow_chips else []
+    if forced_fh:
+        cands = [g for g in forced_fh if g in gws]
+        base = None
+    else:
+        base = optimize(ev, players, squad, bank, free_transfers, chips_available, **kw)
+        if log: log(f"  base plan: {base.objective:.1f} ({base.status})")
+        # rank weeks by how much a one-week squad beats the planned squad's XI
+        gains = []
+        for g in fh_ok:
+            fh_pts, _, _ = best_squad_value(ev[g], players, budget, pool)
+            planned = next((p for p in base.gws if p.gw == g), None)
+            cur = best_xi_points(ev[g], players, planned.squad)[0] if planned else 0
+            gains.append((fh_pts - cur, g))
+        cands = [g for gain, g in sorted(gains, reverse=True)[:fh_candidates] if gain >= fh_min_gain]
+    best = base
+    for g in cands:
+        fh_pts, fh_squad, _ = best_squad_value(ev[g], players, budget, pool)
+        plan = optimize(ev, players, squad, bank, free_transfers, chips_available,
+                        free_hit_gw=g, **kw)
+        if not plan.gws:
+            continue
+        t = gws.index(g)
+        plan.objective += fh_pts * pp.discount ** t
+        if log: log(f"  free hit GW{g}: {plan.objective:.1f}")
+        if best is None or plan.objective > best.objective + 0.5:
+            gp = plan.gws[t]
+            xi_pts, _, cap = best_xi_points(ev[g], players, fh_squad)
+            lineup, bench = _xi_from_squad(ev[g], players, fh_squad)
+            prev = set(plan.gws[t - 1].squad) if t > 0 else set(squad)
+            gp.chip = "freehit"; gp.squad = fh_squad; gp.lineup = lineup; gp.bench = bench
+            gp.captain = cap; gp.vice = next(p for p in lineup if p != cap)
+            gp.transfers_in = [p for p in fh_squad if p not in prev]
+            gp.transfers_out = [p for p in prev if p not in set(fh_squad)]
+            gp.xpts = round(xi_pts, 2)
+            best = plan
+    return best
+
+
+def _xi_from_squad(ev_col: pd.Series, players: pd.DataFrame, squad: list[int]):
+    df = players.loc[squad, ["element_type"]].assign(ev=ev_col.reindex(squad).fillna(0).to_numpy())
+    best, best_take = -1e9, None
+    for d in range(3, 6):
+        for mm in range(2, 6):
+            f = 10 - d - mm
+            if not 1 <= f <= 3:
+                continue
+            take = []
+            for q, n in ((1, 1), (2, d), (3, mm), (4, f)):
+                take += list(df[df["element_type"] == q]["ev"].sort_values(ascending=False).index[:n])
+            if len(take) == 11 and df.loc[take, "ev"].sum() > best:
+                best, best_take = df.loc[take, "ev"].sum(), take
+    lineup = sorted(best_take, key=lambda p: -df.loc[p, "ev"])
+    bench = sorted([p for p in squad if p not in set(lineup)],
+                   key=lambda p: (df.loc[p, "element_type"] != 1, -df.loc[p, "ev"]))
+    return lineup, bench
+
+
+def best_squad_value(ev_col: pd.Series, players: pd.DataFrame, budget: float, pool: list[int],
+                     count_bench: bool = False, time_limit: float = 20.0) -> tuple[float, list[int], float]:
+    """Best single-gameweek squad (e.g. a Free Hit) under a budget.
+
+    Returns (xPts of XI+captain [+bench], squad ids, bench xPts)."""
+    E = ev_col.loc[pool].to_numpy(float)
+    pos = players.loc[pool, "element_type"].to_numpy()
+    team = players.loc[pool, "team"].to_numpy()
+    cost = players.loc[pool, "price"].to_numpy(float)
+    P = len(pool)
+    m = _Model()
+    x = m.var((P,)); y = m.var((P,)); c = m.var((P,))
+    for p in range(P):
+        m.obj[y[p]] = E[p]; m.obj[c[p]] = E[p]
+        if count_bench:
+            m.obj[x[p]] = E[p]; m.obj[y[p]] = 0.0
+        m.add([y[p], x[p]], [1, -1], hi=0); m.add([c[p], y[p]], [1, -1], hi=0)
+    m.add(x, 1, SQUAD_SIZE, SQUAD_SIZE)
+    for q in SQUAD_LIMITS:
+        ids = np.where(pos == q)[0]
+        m.add(x[ids], 1, SQUAD_LIMITS[q], SQUAD_LIMITS[q])
+        m.add(y[ids], 1, LINEUP_MIN[q], LINEUP_MAX[q])
+    for tm in np.unique(team):
+        m.add(x[np.where(team == tm)[0]], 1, hi=MAX_PER_TEAM)
+    m.add(y, 1, LINEUP_SIZE, LINEUP_SIZE); m.add(c, 1, 1, 1)
+    m.add(x, cost, hi=budget)
+    res = m.solve(time_limit, 0.001)
+    if res.x is None:
+        return 0.0, [], 0.0
+    v = np.round(res.x).astype(int)
+    sq = [pool[k] for k in np.where(v[x] == 1)[0]]
+    lu = set(np.where(v[y] == 1)[0])
+    bench = sum(E[k] for k in np.where(v[x] == 1)[0] if k not in lu)
+    return float(-res.fun), sq, float(bench)
+
+
+def best_xi_points(ev_col: pd.Series, players: pd.DataFrame, squad: list[int]) -> tuple[float, float, int]:
+    """Greedy-exact best XI from a fixed 15 (formation-valid). Returns (XI+cap, bench, captain)."""
+    df = players.loc[squad, ["element_type"]].assign(ev=ev_col.reindex(squad).fillna(0).to_numpy())
+    best = (-1e9, 0.0, squad[0])
+    for d in range(3, 6):
+        for mm in range(2, 6):
+            f = 10 - d - mm
+            if not 1 <= f <= 3:
+                continue
+            take = []
+            for q, n in ((1, 1), (2, d), (3, mm), (4, f)):
+                take += list(df[df["element_type"] == q]["ev"].sort_values(ascending=False).index[:n])
+            if len(take) != 11:
+                continue
+            pts = df.loc[take, "ev"].sum()
+            cap = df.loc[take, "ev"].idxmax()
+            tot = pts + df.loc[cap, "ev"]
+            if tot > best[0]:
+                bench = df["ev"].sum() - pts
+                best = (float(tot), float(bench), int(cap))
+    return best

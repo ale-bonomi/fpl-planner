@@ -1,2 +1,165 @@
 # fpl-planner
-A planner than takes your FPL team ID and recommends short and long term strategies based on real data.
+
+Expected-points model, transfer optimizer and chip planner for **Fantasy Premier League** (2026/27 rules).
+
+Give it your FPL team ID and it will:
+
+1. **Project points** for every player in every remaining gameweek from live FPL data (xG, xA, minutes, defensive contributions, saves, bonus, fixture difficulty, injuries, blanks and doubles).
+2. **Recommend this week's moves**: transfers (or roll), hits, captain/vice, starting XI and bench order.
+3. **Plan the next N gameweeks** with an exact mixed-integer optimizer: free-transfer banking (max 5), −4 hits, selling prices, budget, 3-per-club, formations.
+4. **Time your chips**, both short and long term: Wildcard, Free Hit, Bench Boost and Triple Captain, across both chip sets (first set expires at the GW19 deadline).
+
+```
+$ fpl-planner plan 1234567
+
+Team: Bonomi FC  |  bank £0.4m  |  FT 2  |  chips: wildcard(GW14-19), freehit(GW14-19), ...
+
+=== GW14: what to do now ===
+  OUT Player A (ABC MID £7.5)  ->  IN Player B (XYZ MID £8.0)   (+6.8 xPts over horizon)
+  Captain: ...   Vice: ...
+  Starting XI: ...
+  Bench (order): ...
+
+=== Rolling plan (re-run every week; later weeks are provisional) ===
+  GW14: FT 2, Player A -> Player B | C: ... | xPts 58.1
+  GW15: FT 2, roll | ...
+  GW16 [Free Hit]: ...
+
+=== Season chip calendar (long-term) ===
+      doubles blanks tc_player tc_gain bb_gain bb_gain_after_wc fh_gain wc_gain
+GW14 ...
+Suggested chip timing:
+  Free Hit        GW16   (window GW14-19)
+  Triple Captain  GW25   (window GW20-38)
+  ...
+```
+
+## Install
+
+```bash
+git clone <this repo> && cd fpl-planner
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+```
+
+Python 3.10+. Dependencies are only `numpy`, `pandas`, `scipy` (its bundled HiGHS solver does the optimisation) and `requests`.
+
+## Usage
+
+Your team ID is the number in the URL of your FPL "Points" page: `fantasy.premierleague.com/entry/<ID>/event/14`.
+
+```bash
+# Transfer + chip plan (6 GW horizon by default)
+fpl-planner plan 1234567
+fpl-planner plan 1234567 --horizon 8 --ft 2          # override free transfers
+fpl-planner plan 1234567 --chip fh:16 --chip bb:25   # force chips (wc / fh / bb / tc)
+fpl-planner plan 1234567 --ban Haaland --lock Salah  # by web name or player id
+fpl-planner plan 1234567 --no-chips --json plan.json
+
+# Season-long chip calendar only
+fpl-planner chips 1234567
+
+# Projections table / CSV
+fpl-planner project --pos MID --max-price 8 --top 20
+fpl-planner project --csv projections.csv
+
+# Save a snapshot of the API, then run against it offline (reproducible)
+fpl-planner snapshot snapshots/gw14 --team 1234567
+fpl-planner --offline snapshots/gw14 plan 1234567
+```
+
+No team ID? Use a squad file:
+
+```json
+{"players": ["Raya", "Gabriel", "Salah", "..."], "bank": 0.5, "free_transfers": 2,
+ "chips_available": [["freehit", 14, 19], ["wildcard", 20, 38]],
+ "selling_price": {"328": 14.6}}
+```
+`fpl-planner plan --squad-file my_team.json`
+
+Try it without network access on synthetic data:
+```bash
+python -m tests.synthetic /tmp/fpl-demo
+fpl-planner --offline /tmp/fpl-demo plan 999
+```
+
+## How it works
+
+### 1. Points model (`projections.py`, `team_strength.py`)
+
+**Team strength.** A Poisson goals model (`goals ~ exp(mu + home + attack_i + defence_j)`) is fitted to this season's results with recency weighting and ridge shrinkage, then blended with an xG-based rating built from FPL's own player expected-goals data, which is much less noisy than goals early on. For any fixture this gives each side's expected goals for and against.
+
+**Per-90 rates.** For each player: xG, xA, bonus, saves, defensive contributions and cards per 90. Each is shrunk toward a prior fitted by position *and price* (a £12m forward with 200 minutes isn't treated like a £4.5m one). Rates are scaled per fixture by `team expected goals in this fixture / team average`, so a striker's xG rises at home to a weak defence.
+
+**Minutes.** Start probability, P(60+ | start), sub-appearance probability and minutes per start. These come from recency-weighted match histories (downloaded for the top ~150 players plus your squad) and fall back to season totals. FPL injury flags and `chance_of_playing_next_round` are applied. Return dates in the news text ("Expected back 19 Dec", "Suspended until ...") zero the player until then. Unknown-return injuries ramp back gradually. The second game of a double gets a small rotation discount.
+
+**Scoring** (2026/27): appearance 1/2, goals 10/6/5/4 (GK/DEF/MID/FWD), assist 3, clean sheet 4/4/1/0 (only with 60+ mins), −1 per 2 conceded (GK/DEF), 1 per 3 saves, defensive contribution +2 at 10 CBIT (DEF) / 12 CBIRT (MID/FWD), cards. Count stats use Poisson expectations (e.g. `E[floor(saves/3)]`, `P(no goals while on pitch)`). Defensive contributions use a negative binomial because they're overdispersed. Blanks score 0 and doubles sum both fixtures. All rules live in `config.py`.
+
+### 2. Transfer optimizer (`optimizer.py`)
+
+A mixed-integer program over the horizon (default 6 GWs) solved with HiGHS:
+
+- variables per player/GW: in squad, in XI, captain, transferred in/out, plus Triple Captain and Bench Boost variables in eligible weeks
+- exact rules: 15-man squad 2/5/5/3, valid formation, max 3 per club, budget using your real **selling prices** (half of any rise, rounded down), free transfers +1/week capped at 5, −4 per extra transfer, Wildcard makes the week's transfers free, one chip per week, chip windows
+- objective: discounted xPts (default 0.88 per week, since far-away projections are less reliable) for the XI and captain, plus chip effects and a small weight on bench players (auto-subs), minus hits, plus a value for free transfers still banked at the end
+
+**Free Hit** is evaluated as a scenario: for the most promising weeks the model is re-solved with the real squad frozen that week and the best one-week squad's points added. This is exact for a one-week chip and far faster than modelling two squads at once.
+
+Re-run every week. Only this week's moves are firm, and the later weeks show where the plan is heading.
+
+### 3. Long-term chip calendar (`chips.py`)
+
+A 6-week horizon is too short to place chips, so every remaining gameweek is scored for each chip:
+
+| chip | score for a gameweek |
+|---|---|
+| Triple Captain | xPts of the best captain option (the extra 1×) |
+| Bench Boost | xPts of your bench, or of a wildcard-built bench if a Wildcard comes 1–3 GWs before |
+| Free Hit | best one-week squad within your budget minus the best XI your squad can field (big on blanks) |
+| Wildcard | gap between your squad and the best squad over the next 6 GWs, minus what ~1 FT/week would recover |
+
+Each chip you still hold is then assigned to a week by exhaustive search within its window, with one chip per week and WC→BB synergy. Each week is scored against the squad the short-term plan will own then. Chips the optimizer plays inside its horizon are pinned. The calendar flags blank/double gameweeks, unscheduled (postponed) fixtures that will create future doubles, and first-half chips about to expire.
+
+## Assumptions and limitations
+
+- **Selling prices and free transfers** aren't in the public API, so they're reconstructed from your transfer log and gameweek history. Check them against the FPL site and pass `--ft` / `--bank` if they differ. Transfers you've already made for the upcoming GW are not visible until its deadline.
+- Free transfers are assumed to be kept, and to still accrue +1, on Wildcard/Free Hit weeks (`PlannerParams.ft_accrue_on_chip`).
+- One-off FPL top-ups (e.g. extra FTs granted mid-season) aren't detected: use `--ft`.
+- Second-half Bench Boost / Triple Captain picks are provisional until cup rounds fix the double gameweeks.
+- No price-change modelling, no ownership/rank (effective ownership) considerations, no set-piece/penalty-taker overrides yet.
+- Projections are expectations, not certainties. Treat the output as a strong second opinion.
+
+## Ideas / roadmap
+
+- Backtest the projection model against past gameweeks (`element-summary` histories) and tune the shrinkage constants
+- Penalty/set-piece taker adjustments and manual player overrides (`--override "Salah:0.9"` minutes)
+- Effective-ownership mode for rank chasing
+- Price-change predictions feeding the budget
+- Small web UI
+
+## Development
+
+```bash
+pytest -q            # runs fully offline on synthetic API data
+```
+
+Layout:
+
+```
+fplplanner/
+  api.py            FPL API client, disk cache, offline snapshots
+  data.py           raw JSON -> pandas tables
+  team_strength.py  Poisson + xG team ratings
+  projections.py    minutes, per-90 rates, fixture-adjusted expected points
+  squad.py          load a manager's squad, selling prices, FTs, chips
+  optimizer.py      multi-GW MILP (transfers, captaincy, WC/BB/TC, Free Hit scenarios)
+  chips.py          season-long chip calendar
+  report.py, cli.py output and command line
+tests/
+  synthetic.py      generates a realistic fake API snapshot
+  test_pipeline.py
+```
+
+Not affiliated with the Premier League or Fantasy Premier League. Uses the public FPL API; please be gentle with it (responses are cached).
+
+MIT licensed.

@@ -1,0 +1,114 @@
+"""Human-readable output."""
+from __future__ import annotations
+
+import pandas as pd
+
+from .chips import ChipCalendar
+from .config import CHIP_NAMES
+from .data import GameData
+from .optimizer import Plan
+from .projections import Projections
+
+
+def _n(data: GameData, pid: int) -> str:
+    r = data.players.loc[pid]
+    short = data.teams.loc[r["team"], "short_name"] if "short_name" in data.teams else r["team"]
+    return f"{r['web_name']} ({short} {r['pos']} £{r['price']:.1f})"
+
+
+def projections_table(data: GameData, proj: Projections, top: int = 30, pos: str | None = None,
+                      max_price: float | None = None, horizon: int = 6) -> str:
+    gws = list(proj.ev.columns[:horizon])
+    df = proj.detail[["name", "pos", "price", "xmins", "xG", "xA", "xpts"]].copy()
+    df["team"] = data.players["team"].map(data.teams["short_name"]) if "short_name" in data.teams else data.players["team"]
+    for g in gws:
+        df[f"GW{g}"] = proj.ev[g]
+    df[f"next{len(gws)}"] = proj.ev[gws].sum(axis=1)
+    if pos:
+        df = df[df["pos"] == pos.upper()]
+    if max_price:
+        df = df[df["price"] <= max_price]
+    df = df.sort_values(f"next{len(gws)}", ascending=False).head(top)
+    cols = ["name", "team", "pos", "price", "xmins"] + [f"GW{g}" for g in gws] + [f"next{len(gws)}"]
+    return df[cols].round(2).to_string(index=False)
+
+
+def plan_report(data: GameData, plan: Plan, proj: Projections, squad: list[int]) -> str:
+    if not plan.gws:
+        return f"Optimizer failed: {plan.status}"
+    out = []
+    g0 = plan.gws[0]
+    out.append(f"=== GW{g0.gw}: what to do now ===")
+    if g0.chip:
+        out.append(f"PLAY CHIP: {CHIP_NAMES[g0.chip]}")
+    if g0.transfers_in:
+        for o, i in pair_transfers(data, g0.transfers_out, g0.transfers_in):
+            gain = proj.ev.loc[i, plan_gws(plan)].sum() - proj.ev.loc[o, plan_gws(plan)].sum()
+            out.append(f"  OUT {_n(data, o)}  ->  IN {_n(data, i)}   ({gain:+.1f} xPts over horizon)")
+        if g0.hits:
+            out.append(f"  Hits: {g0.hits} (-{4 * g0.hits} pts)")
+    else:
+        out.append(f"  No transfer: roll the free transfer ({g0.free_transfers} available -> "
+                   f"{min(5, g0.free_transfers + 1)} next week)")
+    out.append(f"  Captain: {_n(data, g0.captain)}   Vice: {_n(data, g0.vice)}")
+    out.append("  Starting XI: " + ", ".join(data.name(p) for p in g0.lineup))
+    out.append("  Bench (order): " + ", ".join(data.name(p) for p in g0.bench))
+    out.append(f"  Bank after transfers: £{g0.bank:.1f}m   Expected points: {g0.xpts:.1f}")
+    out.append("")
+    out.append("=== Rolling plan (re-run every week; later weeks are provisional) ===")
+    for g in plan.gws:
+        chip = f" [{CHIP_NAMES[g.chip]}]" if g.chip else ""
+        tr = ", ".join(f"{data.name(o)} -> {data.name(i)}"
+                       for o, i in pair_transfers(data, g.transfers_out, g.transfers_in)) or "roll"
+        out.append(f"  GW{g.gw}{chip}: FT {g.free_transfers}, {tr}"
+                   f"{f' ({g.hits} hit)' if g.hits else ''} | C: {data.name(g.captain)} | xPts {g.xpts:.1f}")
+    total = sum(g.xpts for g in plan.gws)
+    out.append(f"  Horizon total: {total:.1f} xPts (no-transfer baseline: {plan.baseline_xpts:.1f})")
+    for n in plan.notes:
+        out.append(f"  note: {n}")
+    return "\n".join(out)
+
+
+def pair_transfers(data: GameData, outs: list[int], ins: list[int]) -> list[tuple[int, int]]:
+    """Pair each sale with a same-position purchase for display."""
+    ins_left = list(ins)
+    pairs = []
+    for o in sorted(outs, key=lambda p: data.players.loc[p, "element_type"]):
+        q = data.players.loc[o, "element_type"]
+        match = next((i for i in ins_left if data.players.loc[i, "element_type"] == q), ins_left[0])
+        ins_left.remove(match)
+        pairs.append((o, match))
+    return pairs
+
+
+def plan_gws(plan: Plan) -> list[int]:
+    return [g.gw for g in plan.gws]
+
+
+def chip_report(cal: ChipCalendar) -> str:
+    out = ["=== Season chip calendar (long-term) ==="]
+    t = cal.table.copy()
+    t.index = [f"GW{g}" for g in t.index]
+    out.append(t[["doubles", "blanks", "tc_player", "tc_gain", "bb_gain", "bb_gain_after_wc",
+                  "fh_gain", "wc_gain"]].to_string())
+    out.append("")
+    out.append("Suggested chip timing:")
+    if not cal.plan:
+        out.append("  (no chips left)")
+    for key, gw in sorted(cal.plan.items(), key=lambda kv: kv[1]):
+        chip, window = key.split("@")
+        out.append(f"  {CHIP_NAMES[chip]:<15} GW{gw}   (window GW{window})")
+    for n in cal.notes:
+        out.append(f"  ! {n}")
+    return "\n".join(out)
+
+
+def plan_to_dict(data: GameData, plan: Plan) -> dict:
+    return {"status": plan.status, "objective": plan.objective, "gameweeks": [
+        {"gw": g.gw, "chip": g.chip, "free_transfers": g.free_transfers, "hits": g.hits,
+         "bank": g.bank, "xpts": g.xpts,
+         "transfers": [{"out": data.name(o), "out_id": o, "in": data.name(i), "in_id": i}
+                       for o, i in pair_transfers(data, g.transfers_out, g.transfers_in)],
+         "captain": data.name(g.captain), "vice": data.name(g.vice),
+         "lineup": [data.name(p) for p in g.lineup], "bench": [data.name(p) for p in g.bench]}
+        for g in plan.gws]}
