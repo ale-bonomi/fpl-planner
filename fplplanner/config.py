@@ -119,8 +119,9 @@ class PlannerParams:
     mip_gap: float = 0.005
     allow_chips: bool = True
     mode: str = "short"
-    # Assumption: FTs are kept (and still accrue +1) on Wildcard/Free Hit weeks.
-    ft_accrue_on_chip: bool = True
+    # Official rule: a Wildcard or Free Hit keeps the free transfers you already
+    # had. It does not grant the usual +1. Set this to accrue on those weeks anyway.
+    ft_accrue_on_chip: bool = False
 
 
 def apply_plan_mode(pp: PlannerParams, mode: str, remaining: int) -> PlannerParams:

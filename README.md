@@ -154,7 +154,7 @@ Each chip you still hold is then assigned to a week by exhaustive search within 
 ## Assumptions and limitations
 
 - **Selling prices and free transfers** aren't in the public API, so they're reconstructed from your transfer log and gameweek history. Check them against the FPL site and pass `--ft` / `--bank` if they differ. Transfers you've already made for the upcoming GW are not visible until its deadline.
-- Free transfers are assumed to be kept, and to still accrue +1, on Wildcard/Free Hit weeks (`PlannerParams.ft_accrue_on_chip`).
+- A Wildcard or Free Hit keeps the free transfers you already had. It does not grant the usual extra one (`PlannerParams.ft_accrue_on_chip` turns that bonus back on).
 - One-off FPL top-ups (e.g. extra FTs granted mid-season) aren't detected: use `--ft`.
 - Second-half Bench Boost / Triple Captain picks are provisional until cup rounds fix the double gameweeks.
 - No price-change modelling, no ownership/rank (effective ownership) considerations, no set-piece/penalty-taker overrides yet.

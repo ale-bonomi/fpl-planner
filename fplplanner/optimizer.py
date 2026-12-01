@@ -249,6 +249,9 @@ def optimize(ev: pd.DataFrame, players: pd.DataFrame, squad: list[int], bank: fl
             m.add([hits[t], wc], [1, -15], hi=pp.max_hits_per_gw)
         if pp.ft_accrue_on_chip:
             m.add([ft[t + 1], ft[t], fu[t], wasted[t]], [1, -1, 1, 1], 1, 1)
+        elif t == fh_t:
+            # Free Hit keeps the banked transfers and does not grant another.
+            m.add([ft[t + 1], ft[t], fu[t], wasted[t]], [1, -1, 1, 1], 0, 0)
         else:
             m.add([ft[t + 1], ft[t], fu[t], wasted[t], wc], [1, -1, 1, 1, 1], 1, 1)
         if gws[t] == 1:
