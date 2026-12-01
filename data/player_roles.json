@@ -1,0 +1,4729 @@
+{
+  "players": {
+    "1": {
+      "name": "David Raya Mart\u00edn",
+      "web_name": "Raya",
+      "team": "ARS",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "2": {
+      "name": "Kepa Arrizabalaga Revuelta",
+      "web_name": "Arrizabalaga",
+      "team": "ARS",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "3": {
+      "name": "Illan Meslier",
+      "web_name": "Meslier",
+      "team": "ARS",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "4": {
+      "name": "Gabriel dos Santos Magalh\u00e3es",
+      "web_name": "Gabriel",
+      "team": "ARS",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "5": {
+      "name": "Jurri\u00ebn Timber",
+      "web_name": "J.Timber",
+      "team": "ARS",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "6": {
+      "name": "William Saliba",
+      "web_name": "Saliba",
+      "team": "ARS",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "7": {
+      "name": "Myles Lewis-Skelly",
+      "web_name": "Lewis-Skelly",
+      "team": "ARS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "8": {
+      "name": "Riccardo Calafiori",
+      "web_name": "Calafiori",
+      "team": "ARS",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "9": {
+      "name": "Piero Hincapi\u00e9",
+      "web_name": "Hincapie",
+      "team": "ARS",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "10": {
+      "name": "Benjamin White",
+      "web_name": "White",
+      "team": "ARS",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "11": {
+      "name": "Cristhian Mosquera",
+      "web_name": "Mosquera",
+      "team": "ARS",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "12": {
+      "name": "Bukayo Saka",
+      "web_name": "Saka",
+      "team": "ARS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "13": {
+      "name": "Declan Rice",
+      "web_name": "Rice",
+      "team": "ARS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "14": {
+      "name": "Eberechi Eze",
+      "web_name": "Eze",
+      "team": "ARS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "15": {
+      "name": "Martin \u00d8degaard",
+      "web_name": "\u00d8degaard",
+      "team": "ARS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "16": {
+      "name": "Noni Madueke",
+      "web_name": "Madueke",
+      "team": "ARS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "17": {
+      "name": "Mikel Merino Zaz\u00f3n",
+      "web_name": "Merino",
+      "team": "ARS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "18": {
+      "name": "Gabriel Martinelli Silva",
+      "web_name": "Martinelli",
+      "team": "ARS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "19": {
+      "name": "Mart\u00edn Zubimendi Ib\u00e1\u00f1ez",
+      "web_name": "Zubimendi",
+      "team": "ARS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "20": {
+      "name": "Max Dowman",
+      "web_name": "Dowman",
+      "team": "ARS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "22": {
+      "name": "Ethan Nwaneri",
+      "web_name": "Nwaneri",
+      "team": "ARS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "23": {
+      "name": "F\u00e1bio Ferreira Vieira",
+      "web_name": "F\u00e1bio Vieira",
+      "team": "ARS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "24": {
+      "name": "Reiss Nelson",
+      "web_name": "Nelson",
+      "team": "ARS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "25": {
+      "name": "Viktor Gy\u00f6keres",
+      "web_name": "Gy\u00f6keres",
+      "team": "ARS",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "26": {
+      "name": "Kai Havertz",
+      "web_name": "Havertz",
+      "team": "ARS",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "27": {
+      "name": "Gabriel Fernando de Jesus",
+      "web_name": "G.Jesus",
+      "team": "ARS",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "31": {
+      "name": "Ezri Konsa Ngoyo",
+      "web_name": "Konsa",
+      "team": "ARS",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "452": {
+      "name": "Bruno Guimar\u00e3es Rodriguez Moura",
+      "web_name": "Bruno G.",
+      "team": "ARS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "557": {
+      "name": "Christos Tzolis",
+      "web_name": "Tzolis",
+      "team": "ARS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "29": {
+      "name": "Marco Bizot",
+      "web_name": "M.Bizot",
+      "team": "AVL",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "30": {
+      "name": "Lucas Digne",
+      "web_name": "Digne",
+      "team": "AVL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "32": {
+      "name": "Matty Cash",
+      "web_name": "Cash",
+      "team": "AVL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "33": {
+      "name": "Tyrone Mings",
+      "web_name": "Mings",
+      "team": "AVL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "34": {
+      "name": "Pau Torres",
+      "web_name": "Pau",
+      "team": "AVL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "35": {
+      "name": "Lamare Bogarde",
+      "web_name": "Bogarde",
+      "team": "AVL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "36": {
+      "name": "Ian Maatsen",
+      "web_name": "Maatsen",
+      "team": "AVL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "37": {
+      "name": "Victor Lindel\u00f6f",
+      "web_name": "Lindel\u00f6f",
+      "team": "AVL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "38": {
+      "name": "Andr\u00e9s Garc\u00eda",
+      "web_name": "A.Garc\u00eda",
+      "team": "AVL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "39": {
+      "name": "Kosta Nedeljkovic",
+      "web_name": "Nedeljkovic",
+      "team": "AVL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "41": {
+      "name": "Emiliano Buend\u00eda Stati",
+      "web_name": "Buend\u00eda",
+      "team": "AVL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "44": {
+      "name": "Leon Bailey",
+      "web_name": "Bailey",
+      "team": "AVL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "45": {
+      "name": "John McGinn",
+      "web_name": "McGinn",
+      "team": "AVL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "46": {
+      "name": "Ross Barkley",
+      "web_name": "Barkley",
+      "team": "AVL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "47": {
+      "name": "Boubacar Kamara",
+      "web_name": "Kamara",
+      "team": "AVL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "48": {
+      "name": "Amadou Onana",
+      "web_name": "Onana",
+      "team": "AVL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "49": {
+      "name": "Samuel Iling-Junior",
+      "web_name": "Iling Jr",
+      "team": "AVL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "50": {
+      "name": "Bradley Burrowes",
+      "web_name": "Burrowes",
+      "team": "AVL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "51": {
+      "name": "George Hemmings",
+      "web_name": "George Hemmings",
+      "team": "AVL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "52": {
+      "name": "Alysson Edward Franco da Rocha dos Santos",
+      "web_name": "Alysson",
+      "team": "AVL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "53": {
+      "name": "Johan Manzambi",
+      "web_name": "Manzambi",
+      "team": "AVL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "54": {
+      "name": "Joao Gomes",
+      "web_name": "Gomes",
+      "team": "AVL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "55": {
+      "name": "Ollie Watkins",
+      "web_name": "Watkins",
+      "team": "AVL",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "56": {
+      "name": "Tammy Abraham",
+      "web_name": "Abraham",
+      "team": "AVL",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "160": {
+      "name": "Alejandro Garnacho Ferreyra",
+      "web_name": "Garnacho",
+      "team": "AVL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "166": {
+      "name": "Nicolas Jackson",
+      "web_name": "N.Jackson",
+      "team": "AVL",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "582": {
+      "name": "Brian Madjo",
+      "web_name": "Madjo",
+      "team": "AVL",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "596": {
+      "name": "Matteo Ruggeri",
+      "web_name": "Ruggeri",
+      "team": "AVL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "597": {
+      "name": "Zion Suzuki",
+      "web_name": "Suzuki",
+      "team": "AVL",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "606": {
+      "name": "Triston Rowe",
+      "web_name": "Rowe",
+      "team": "AVL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "607": {
+      "name": "Luka Lynch",
+      "web_name": "Lynch",
+      "team": "AVL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "611": {
+      "name": "Aaron Wan-Bissaka",
+      "web_name": "Wan-Bissaka",
+      "team": "AVL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "618": {
+      "name": "Leon Goretzka",
+      "web_name": "Goretzka",
+      "team": "AVL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "630": {
+      "name": "Taylor Harwood-Bellis",
+      "web_name": "Harwood-Bellis",
+      "team": "AVL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "631": {
+      "name": "Ibrahim Mbaye",
+      "web_name": "Mbaye",
+      "team": "AVL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "667": {
+      "name": "James Wright",
+      "web_name": "Wright",
+      "team": "AVL",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "672": {
+      "name": "Modou K\u00e9ba Ciss\u00e9",
+      "web_name": "Ciss\u00e9",
+      "team": "AVL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "57": {
+      "name": "\u0110or\u0111e Petrovi\u0107",
+      "web_name": "Petrovi\u0107",
+      "team": "BOU",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "58": {
+      "name": "Fraser Forster",
+      "web_name": "Forster",
+      "team": "BOU",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "59": {
+      "name": "Will Dennis",
+      "web_name": "Dennis",
+      "team": "BOU",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "60": {
+      "name": "James Hill",
+      "web_name": "Hill",
+      "team": "BOU",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "61": {
+      "name": "Adrien Truffert",
+      "web_name": "Truffert",
+      "team": "BOU",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "62": {
+      "name": "Bafod\u00e9 Diakit\u00e9",
+      "web_name": "Diakit\u00e9",
+      "team": "BOU",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "63": {
+      "name": "Veljko Milosavljevic",
+      "web_name": "Milosavljevi\u0107",
+      "team": "BOU",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "64": {
+      "name": "Adam Smith",
+      "web_name": "Smith",
+      "team": "BOU",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "65": {
+      "name": "Juli\u00e1n Araujo Z\u00fa\u00f1iga",
+      "web_name": "J.Araujo",
+      "team": "BOU",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "66": {
+      "name": "Julio Soler Barreto",
+      "web_name": "Soler",
+      "team": "BOU",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "67": {
+      "name": "Rayan Vitor Simpl\u00edcio Rocha",
+      "web_name": "Rayan",
+      "team": "BOU",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "68": {
+      "name": "Marcus Tavernier",
+      "web_name": "Tavernier",
+      "team": "BOU",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "69": {
+      "name": "Alex Scott",
+      "web_name": "Scott",
+      "team": "BOU",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "70": {
+      "name": "Justin Kluivert",
+      "web_name": "Kluivert",
+      "team": "BOU",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "71": {
+      "name": "Lewis Cook",
+      "web_name": "Cook",
+      "team": "BOU",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "72": {
+      "name": "Ben Gannon-Doak",
+      "web_name": "Gannon-Doak",
+      "team": "BOU",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "73": {
+      "name": "Tyler Adams",
+      "web_name": "Adams",
+      "team": "BOU",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "74": {
+      "name": "David Brooks",
+      "web_name": "Brooks",
+      "team": "BOU",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "75": {
+      "name": "Ryan Christie",
+      "web_name": "Christie",
+      "team": "BOU",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "76": {
+      "name": "Alex T\u00f3th",
+      "web_name": "T\u00f3th.A",
+      "team": "BOU",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "77": {
+      "name": "Amine Adli",
+      "web_name": "Adli",
+      "team": "BOU",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "78": {
+      "name": "Junior Kroupi",
+      "web_name": "Kroupi.Jr",
+      "team": "BOU",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "79": {
+      "name": "Francisco Evanilson de Lima Barbosa",
+      "web_name": "Evanilson",
+      "team": "BOU",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "80": {
+      "name": "Enes \u00dcnal",
+      "web_name": "Enes \u00dcnal",
+      "team": "BOU",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "81": {
+      "name": "\u00c1lvaro Rodr\u00edguez",
+      "web_name": "Rodr\u00edguez",
+      "team": "BOU",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "566": {
+      "name": "Ant\u00f3nio Jo\u00e3o Pereira de Albuquerque Tavares da Silva",
+      "web_name": "Silva",
+      "team": "BOU",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "573": {
+      "name": "Juanlu S\u00e1nchez",
+      "web_name": "Sanchez",
+      "team": "BOU",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "608": {
+      "name": "Daniel Jebbison",
+      "web_name": "Jebbison",
+      "team": "BOU",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "615": {
+      "name": "Michele Di Gregorio",
+      "web_name": "Di Gregorio",
+      "team": "BOU",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "82": {
+      "name": "Caoimh\u00edn Kelleher",
+      "web_name": "Kelleher",
+      "team": "BRE",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "83": {
+      "name": "H\u00e1kon Rafn Valdimarsson",
+      "web_name": "Valdimarsson",
+      "team": "BRE",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "84": {
+      "name": "Nathan Collins",
+      "web_name": "Collins",
+      "team": "BRE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "85": {
+      "name": "Sepp van den Berg",
+      "web_name": "Van den Berg",
+      "team": "BRE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "86": {
+      "name": "Keane Lewis-Potter",
+      "web_name": "Lewis-Potter",
+      "team": "BRE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "87": {
+      "name": "Kristoffer Ajer",
+      "web_name": "Ajer",
+      "team": "BRE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "88": {
+      "name": "Michael Kayode",
+      "web_name": "Kayode",
+      "team": "BRE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "89": {
+      "name": "Rico Henry",
+      "web_name": "Henry",
+      "team": "BRE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "90": {
+      "name": "Aaron Hickey",
+      "web_name": "Hickey",
+      "team": "BRE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "92": {
+      "name": "Kim Ji-soo",
+      "web_name": "Ji-soo",
+      "team": "BRE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "93": {
+      "name": "Jannik Schuster",
+      "web_name": "Schuster",
+      "team": "BRE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "94": {
+      "name": "Kevin Schade",
+      "web_name": "Schade",
+      "team": "BRE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "95": {
+      "name": "Dango Ouattara",
+      "web_name": "O.Dango",
+      "team": "BRE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "96": {
+      "name": "Mikkel Damsgaard",
+      "web_name": "Damsgaard",
+      "team": "BRE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "97": {
+      "name": "Mathias Jensen",
+      "web_name": "Jensen",
+      "team": "BRE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "98": {
+      "name": "Vitaly Janelt",
+      "web_name": "Janelt",
+      "team": "BRE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "99": {
+      "name": "Antoni Milambo",
+      "web_name": "Milambo",
+      "team": "BRE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "100": {
+      "name": "F\u00e1bio Freitas Gouveia Carvalho",
+      "web_name": "Carvalho",
+      "team": "BRE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "102": {
+      "name": "Yehor Yarmoliuk",
+      "web_name": "Yarmoliuk",
+      "team": "BRE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "103": {
+      "name": "Josh Dasilva",
+      "web_name": "Dasilva",
+      "team": "BRE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "105": {
+      "name": "Jaidon Anthony",
+      "web_name": "Anthony",
+      "team": "BRE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "106": {
+      "name": "Igor Thiago Nascimento Rodrigues",
+      "web_name": "Thiago",
+      "team": "BRE",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "107": {
+      "name": "Kaye Furo",
+      "web_name": "Furo",
+      "team": "BRE",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "108": {
+      "name": "Callum Wilson",
+      "web_name": "Wilson",
+      "team": "BRE",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "565": {
+      "name": "Mamadou Sangar\u00e9",
+      "web_name": "M.Sangar\u00e9",
+      "team": "BRE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "620": {
+      "name": "El Hadji Malick Diouf",
+      "web_name": "Diouf",
+      "team": "BRE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "657": {
+      "name": "Gustavo Nunes Fernandes Gomes",
+      "web_name": "Nunes",
+      "team": "BRE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "660": {
+      "name": "Benjamin Fredrick",
+      "web_name": "Fredrick",
+      "team": "BRE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "661": {
+      "name": "Ellery Balcombe",
+      "web_name": "Balcombe",
+      "team": "BRE",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "109": {
+      "name": "Bart Verbruggen",
+      "web_name": "Verbruggen",
+      "team": "BHA",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "111": {
+      "name": "Jason Steele",
+      "web_name": "Steele",
+      "team": "BHA",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "113": {
+      "name": "Ferdi Kad\u0131o\u011flu",
+      "web_name": "F.Kad\u0131o\u011flu",
+      "team": "BHA",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "114": {
+      "name": "Olivier Boscagli",
+      "web_name": "Boscagli",
+      "team": "BHA",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "115": {
+      "name": "Maxim De Cuyper",
+      "web_name": "De Cuyper",
+      "team": "BHA",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "116": {
+      "name": "Lewis Dunk",
+      "web_name": "Dunk",
+      "team": "BHA",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "117": {
+      "name": "Diego Coppola",
+      "web_name": "Coppola",
+      "team": "BHA",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "118": {
+      "name": "Igor Julio dos Santos de Paulo",
+      "web_name": "Igor",
+      "team": "BHA",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "119": {
+      "name": "Jo\u00e3o Pedro Loureiro da Costa",
+      "web_name": "Costinha",
+      "team": "BHA",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "120": {
+      "name": "Michael Svoboda",
+      "web_name": "Svoboda",
+      "team": "BHA",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "121": {
+      "name": "Mitoma Kaoru",
+      "web_name": "Mitoma",
+      "team": "BHA",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "122": {
+      "name": "Yankuba Minteh",
+      "web_name": "Minteh",
+      "team": "BHA",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "123": {
+      "name": "Jack Hinshelwood",
+      "web_name": "Hinshelwood",
+      "team": "BHA",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "124": {
+      "name": "Pascal Gro\u00df",
+      "web_name": "Gro\u00df",
+      "team": "BHA",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "125": {
+      "name": "Georginio Rutter",
+      "web_name": "Georginio",
+      "team": "BHA",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "126": {
+      "name": "Matt O'Riley",
+      "web_name": "O'Riley",
+      "team": "BHA",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "127": {
+      "name": "Diego G\u00f3mez Amarilla",
+      "web_name": "Gomez",
+      "team": "BHA",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "128": {
+      "name": "Facundo Buonanotte",
+      "web_name": "Buonanotte",
+      "team": "BHA",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "129": {
+      "name": "Yasin Ayari",
+      "web_name": "Ayari",
+      "team": "BHA",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "130": {
+      "name": "Mats Wieffer",
+      "web_name": "Wieffer",
+      "team": "BHA",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "132": {
+      "name": "Harry Howell",
+      "web_name": "Howell",
+      "team": "BHA",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "133": {
+      "name": "Tom Watson",
+      "web_name": "Watson",
+      "team": "BHA",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "134": {
+      "name": "Nehemiah Oriola",
+      "web_name": "Oriola",
+      "team": "BHA",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "135": {
+      "name": "Zadok Yohanna",
+      "web_name": "Yohanna",
+      "team": "BHA",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "137": {
+      "name": "Stefanos Tzimas",
+      "web_name": "Tzimas",
+      "team": "BHA",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "138": {
+      "name": "Charalampos Kostoulas",
+      "web_name": "Kostoulas",
+      "team": "BHA",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "139": {
+      "name": "Evan Ferguson",
+      "web_name": "Ferguson",
+      "team": "BHA",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "328": {
+      "name": "Pascal Struijk",
+      "web_name": "Struijk",
+      "team": "BHA",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "504": {
+      "name": "Luka Vu\u0161kovi\u0107",
+      "web_name": "Vuskovic",
+      "team": "BHA",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "594": {
+      "name": "Promise David",
+      "web_name": "David",
+      "team": "BHA",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "600": {
+      "name": "Ibrahim Osman",
+      "web_name": "Osman",
+      "team": "BHA",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "605": {
+      "name": "Malick Yalcouy\u00e9",
+      "web_name": "Yalcouy\u00e9",
+      "team": "BHA",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "614": {
+      "name": "Jaouen Hadjam",
+      "web_name": "Hadjam",
+      "team": "BHA",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "624": {
+      "name": "Amario Cozier-Duberry",
+      "web_name": "Cozier-Duberry",
+      "team": "BHA",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "639": {
+      "name": "Jos\u00e9 Mar\u00eda Andr\u00e9s Baixauli",
+      "web_name": "Andr\u00e9s",
+      "team": "BHA",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "652": {
+      "name": "Femi Azeez",
+      "web_name": "Azeez",
+      "team": "BHA",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "658": {
+      "name": "Younes Ibrahim",
+      "web_name": "Ibrahim",
+      "team": "BHA",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "28": {
+      "name": "Emiliano Mart\u00ednez Romero",
+      "web_name": "Martinez",
+      "team": "CHE",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "40": {
+      "name": "Morgan Rogers",
+      "web_name": "Rogers",
+      "team": "CHE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "101": {
+      "name": "Jordan Henderson",
+      "web_name": "Henderson",
+      "team": "CHE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "136": {
+      "name": "Danny Welbeck",
+      "web_name": "Welbeck",
+      "team": "CHE",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "140": {
+      "name": "Robert Lynch S\u00e1nchez",
+      "web_name": "S\u00e1nchez",
+      "team": "CHE",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "141": {
+      "name": "Filip J\u00f6rgensen",
+      "web_name": "J\u00f6rgensen",
+      "team": "CHE",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "142": {
+      "name": "Reece James",
+      "web_name": "James",
+      "team": "CHE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "143": {
+      "name": "Trevoh Chalobah",
+      "web_name": "Chalobah",
+      "team": "CHE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "144": {
+      "name": "Malo Gusto",
+      "web_name": "Gusto",
+      "team": "CHE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "145": {
+      "name": "Wesley Fofana",
+      "web_name": "Fofana",
+      "team": "CHE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "146": {
+      "name": "Beno\u00eet Badiashile Mukinayi",
+      "web_name": "B.Badiashile",
+      "team": "CHE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "148": {
+      "name": "Jorrel Hato",
+      "web_name": "Hato",
+      "team": "CHE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "149": {
+      "name": "Levi Samuels Colwill",
+      "web_name": "Colwill",
+      "team": "CHE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "150": {
+      "name": "Mamadou Sarr",
+      "web_name": "M.Sarr",
+      "team": "CHE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "151": {
+      "name": "Josh Acheampong",
+      "web_name": "Acheampong",
+      "team": "CHE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "152": {
+      "name": "Marco Palestra",
+      "web_name": "Palestra",
+      "team": "CHE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "154": {
+      "name": "Cole Palmer",
+      "web_name": "Palmer",
+      "team": "CHE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "156": {
+      "name": "Pedro Lomba Neto",
+      "web_name": "Neto",
+      "team": "CHE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "157": {
+      "name": "Est\u00eav\u00e3o Almeida de Oliveira Gon\u00e7alves",
+      "web_name": "Est\u00eav\u00e3o",
+      "team": "CHE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "158": {
+      "name": "Jamie Bynoe-Gittens",
+      "web_name": "Gittens",
+      "team": "CHE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "159": {
+      "name": "Mois\u00e9s Caicedo Corozo",
+      "web_name": "Caicedo",
+      "team": "CHE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "161": {
+      "name": "Rom\u00e9o Lavia",
+      "web_name": "Lavia",
+      "team": "CHE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "163": {
+      "name": "D\u00e1rio Lu\u00eds Essugo",
+      "web_name": "D.Essugo",
+      "team": "CHE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "164": {
+      "name": "Geovany Quenda",
+      "web_name": "Quenda",
+      "team": "CHE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "165": {
+      "name": "Jo\u00e3o Pedro Junqueira de Jesus",
+      "web_name": "Jo\u00e3o Pedro",
+      "team": "CHE",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "168": {
+      "name": "Marc Guiu Paz",
+      "web_name": "Marc Guiu",
+      "team": "CHE",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "169": {
+      "name": "Shumaira Mheuka",
+      "web_name": "Mheuka",
+      "team": "CHE",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "170": {
+      "name": "Emmanuel Emegha",
+      "web_name": "Emegha",
+      "team": "CHE",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "200": {
+      "name": "Maxence Lacroix",
+      "web_name": "Lacroix",
+      "team": "CHE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "560": {
+      "name": "Mike Penders",
+      "web_name": "Penders",
+      "team": "CHE",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "561": {
+      "name": "Aaron Anselmino",
+      "web_name": "Anselmino",
+      "team": "CHE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "568": {
+      "name": "Valent\u00edn Barco",
+      "web_name": "Barco",
+      "team": "CHE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "583": {
+      "name": "Pep Chavarr\u00eda",
+      "web_name": "Chavarria",
+      "team": "CHE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "662": {
+      "name": "Mahdi Nicoll-Jazuli",
+      "web_name": "Nicoll-Jazuli",
+      "team": "CHE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "669": {
+      "name": "Teddy Sharman-Lowe",
+      "web_name": "Sharman-Lowe",
+      "team": "CHE",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "670": {
+      "name": "Olutayo Subuloye",
+      "web_name": "Subuloye",
+      "team": "CHE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "91": {
+      "name": "Ethan Pinnock",
+      "web_name": "Pinnock",
+      "team": "COV",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "104": {
+      "name": "Frank Onyeka",
+      "web_name": "Onyeka",
+      "team": "COV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "110": {
+      "name": "Carl Rushworth",
+      "web_name": "Rushworth",
+      "team": "COV",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "171": {
+      "name": "Oliver Dovin",
+      "web_name": "Dovin",
+      "team": "COV",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "172": {
+      "name": "Ben Wilson",
+      "web_name": "Wilson",
+      "team": "COV",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "173": {
+      "name": "Bobby Thomas",
+      "web_name": "Thomas",
+      "team": "COV",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "174": {
+      "name": "Liam Kitching",
+      "web_name": "Kitching",
+      "team": "COV",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "175": {
+      "name": "Milan van Ewijk",
+      "web_name": "van Ewijk",
+      "team": "COV",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "176": {
+      "name": "Jay Dasilva",
+      "web_name": "Dasilva",
+      "team": "COV",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "177": {
+      "name": "Kaine Kesler-Hayden",
+      "web_name": "Kesler-Hayden",
+      "team": "COV",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "178": {
+      "name": "Jake Bidwell",
+      "web_name": "Bidwell",
+      "team": "COV",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "179": {
+      "name": "Joel Latibeaudiere",
+      "web_name": "Latibeaudiere",
+      "team": "COV",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "180": {
+      "name": "Luke Woolfenden",
+      "web_name": "Woolfenden",
+      "team": "COV",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "181": {
+      "name": "Miguel Brau",
+      "web_name": "Brau",
+      "team": "COV",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "182": {
+      "name": "Aur\u00e8le Amenda",
+      "web_name": "Amenda",
+      "team": "COV",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "183": {
+      "name": "Jack Rudoni",
+      "web_name": "Rudoni",
+      "team": "COV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "184": {
+      "name": "Matt Grimes",
+      "web_name": "Grimes",
+      "team": "COV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "185": {
+      "name": "Tatsuhiro Sakamoto",
+      "web_name": "Sakamoto",
+      "team": "COV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "186": {
+      "name": "Ephron Mason-Clark",
+      "web_name": "Mason-Clark",
+      "team": "COV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "187": {
+      "name": "Josh Eccles",
+      "web_name": "Eccles",
+      "team": "COV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "188": {
+      "name": "Victor Torp",
+      "web_name": "Torp",
+      "team": "COV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "189": {
+      "name": "George Shepherd",
+      "web_name": "Shepherd",
+      "team": "COV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "190": {
+      "name": "Loum Tchaouna",
+      "web_name": "Tchaouna",
+      "team": "COV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "191": {
+      "name": "Raphael Borges Rodrigues",
+      "web_name": "Borges Rodrigues",
+      "team": "COV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "192": {
+      "name": "Kai Andrews",
+      "web_name": "Andrews",
+      "team": "COV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "193": {
+      "name": "Haji Wright",
+      "web_name": "Wright",
+      "team": "COV",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "194": {
+      "name": "Brandon Thomas-Asante",
+      "web_name": "Thomas-Asante",
+      "team": "COV",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "195": {
+      "name": "Ellis Simms",
+      "web_name": "Simms",
+      "team": "COV",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "196": {
+      "name": "Jahnoah Markelo",
+      "web_name": "Markelo",
+      "team": "COV",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "197": {
+      "name": "Norman Bassette",
+      "web_name": "Bassette",
+      "team": "COV",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "492": {
+      "name": "Taiwo Awoniyi",
+      "web_name": "Awoniyi",
+      "team": "COV",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "575": {
+      "name": "Caleb Yirenkyi",
+      "web_name": "Yirenkyi",
+      "team": "COV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "584": {
+      "name": "Gustavo Hamer",
+      "web_name": "Hamer",
+      "team": "COV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "599": {
+      "name": "Sidiki Cherif",
+      "web_name": "Cherif",
+      "team": "COV",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "623": {
+      "name": "Dan Bentley",
+      "web_name": "Bentley",
+      "team": "COV",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "655": {
+      "name": "Yann Gboho",
+      "web_name": "Gboho",
+      "team": "COV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "656": {
+      "name": "Stephen Mfuni",
+      "web_name": "Mfuni",
+      "team": "COV",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "42": {
+      "name": "Evann Guessand",
+      "web_name": "Guessand",
+      "team": "CRY",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "153": {
+      "name": "Axel Disasi",
+      "web_name": "Disasi",
+      "team": "CRY",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "198": {
+      "name": "Dean Henderson",
+      "web_name": "Henderson",
+      "team": "CRY",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "199": {
+      "name": "Walter Ben\u00edtez",
+      "web_name": "Benitez",
+      "team": "CRY",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "202": {
+      "name": "Chris Richards",
+      "web_name": "Richards",
+      "team": "CRY",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "203": {
+      "name": "Jaydee Canvot",
+      "web_name": "Canvot",
+      "team": "CRY",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "204": {
+      "name": "Tyrick Mitchell",
+      "web_name": "Mitchell",
+      "team": "CRY",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "205": {
+      "name": "Borna Sosa",
+      "web_name": "Sosa",
+      "team": "CRY",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "206": {
+      "name": "Chadi Riad Dnanou",
+      "web_name": "Chadi Riad",
+      "team": "CRY",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "207": {
+      "name": "Oscar Mingueza",
+      "web_name": "Mingueza",
+      "team": "CRY",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "208": {
+      "name": "Isma\u00efla Sarr",
+      "web_name": "Sarr",
+      "team": "CRY",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "210": {
+      "name": "Adam Wharton",
+      "web_name": "Wharton",
+      "team": "CRY",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "211": {
+      "name": "Y\u00e9remy Pino Santos",
+      "web_name": "Yeremy",
+      "team": "CRY",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "212": {
+      "name": "Will Hughes",
+      "web_name": "Hughes",
+      "team": "CRY",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "213": {
+      "name": "Jefferson Lerma Sol\u00eds",
+      "web_name": "Lerma",
+      "team": "CRY",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "214": {
+      "name": "Daichi Kamada",
+      "web_name": "Kamada",
+      "team": "CRY",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "215": {
+      "name": "Justin Devenny",
+      "web_name": "Devenny",
+      "team": "CRY",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "216": {
+      "name": "Romain Esse",
+      "web_name": "Esse",
+      "team": "CRY",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "217": {
+      "name": "Matheus Fran\u00e7a de Oliveira",
+      "web_name": "M.Fran\u00e7a",
+      "team": "CRY",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "218": {
+      "name": "Cheick Doucour\u00e9",
+      "web_name": "Doucour\u00e9",
+      "team": "CRY",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "219": {
+      "name": "Jesurun Rak-Sakyi",
+      "web_name": "J.Rak-Sakyi",
+      "team": "CRY",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "220": {
+      "name": "Rio Cardines",
+      "web_name": "Cardines",
+      "team": "CRY",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "221": {
+      "name": "Jo\u00e9l Drakes-Thomas",
+      "web_name": "Drakes-Thomas",
+      "team": "CRY",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "222": {
+      "name": "J\u00f8rgen Strand Larsen",
+      "web_name": "Strand Larsen",
+      "team": "CRY",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "223": {
+      "name": "Jean-Philippe Mateta",
+      "web_name": "Mateta",
+      "team": "CRY",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "224": {
+      "name": "Eddie Nketiah",
+      "web_name": "Nketiah",
+      "team": "CRY",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "225": {
+      "name": "Christantus Uche",
+      "web_name": "Uche",
+      "team": "CRY",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "241": {
+      "name": "Dwight McNeil",
+      "web_name": "McNeil",
+      "team": "CRY",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "555": {
+      "name": "Remi Matthews",
+      "web_name": "Matthews",
+      "team": "CRY",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "577": {
+      "name": "Takehiro Tomiyasu",
+      "web_name": "Tomiyasu",
+      "team": "CRY",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "588": {
+      "name": "Anan Khalaili",
+      "web_name": "Khalaili",
+      "team": "CRY",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "595": {
+      "name": "Zavier Gozo",
+      "web_name": "Gozo",
+      "team": "CRY",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "633": {
+      "name": "Honest Ahanor",
+      "web_name": "Ahanor",
+      "team": "CRY",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "643": {
+      "name": "Ben Chilwell",
+      "web_name": "Chilwell",
+      "team": "CRY",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "644": {
+      "name": "Quinten Timber",
+      "web_name": "Timber",
+      "team": "CRY",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "647": {
+      "name": "Dar\u00edo Osorio",
+      "web_name": "Osorio",
+      "team": "CRY",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "21": {
+      "name": "Christian N\u00f8rgaard",
+      "web_name": "N\u00f8rgaard",
+      "team": "EVE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "209": {
+      "name": "Brennan Johnson",
+      "web_name": "Johnson",
+      "team": "EVE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "226": {
+      "name": "Jordan Pickford",
+      "web_name": "Pickford",
+      "team": "EVE",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "227": {
+      "name": "Mark Travers",
+      "web_name": "Travers",
+      "team": "EVE",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "228": {
+      "name": "Tom King",
+      "web_name": "King",
+      "team": "EVE",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "229": {
+      "name": "James Tarkowski",
+      "web_name": "Tarkowski",
+      "team": "EVE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "230": {
+      "name": "Jarrad Branthwaite",
+      "web_name": "Branthwaite",
+      "team": "EVE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "231": {
+      "name": "Michael Keane",
+      "web_name": "Keane",
+      "team": "EVE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "232": {
+      "name": "Jake O'Brien",
+      "web_name": "O'Brien",
+      "team": "EVE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "233": {
+      "name": "Vitalii Mykolenko",
+      "web_name": "Mykolenko",
+      "team": "EVE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "234": {
+      "name": "Nathan Patterson",
+      "web_name": "Patterson",
+      "team": "EVE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "235": {
+      "name": "Adam Aznou",
+      "web_name": "Aznou",
+      "team": "EVE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "236": {
+      "name": "Kiernan Dewsbury-Hall",
+      "web_name": "Dewsbury-Hall",
+      "team": "EVE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "238": {
+      "name": "Jack Grealish",
+      "web_name": "Grealish",
+      "team": "EVE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "239": {
+      "name": "James Garner",
+      "web_name": "Garner",
+      "team": "EVE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "242": {
+      "name": "Tyrique George",
+      "web_name": "George",
+      "team": "EVE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "243": {
+      "name": "Carlos Alcaraz Dur\u00e1n",
+      "web_name": "Alcaraz",
+      "team": "EVE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "244": {
+      "name": "Harrison Armstrong",
+      "web_name": "Armstrong",
+      "team": "EVE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "245": {
+      "name": "Tyler Dibling",
+      "web_name": "Dibling",
+      "team": "EVE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "246": {
+      "name": "Merlin R\u00f6hl",
+      "web_name": "R\u00f6hl",
+      "team": "EVE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "247": {
+      "name": "Hayden Hackney",
+      "web_name": "Hackney",
+      "team": "EVE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "248": {
+      "name": "Norberto Bercique Gomes Betuncal",
+      "web_name": "Beto",
+      "team": "EVE",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "249": {
+      "name": "Thierno Barry",
+      "web_name": "Barry",
+      "team": "EVE",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "649": {
+      "name": "Ainsley Maitland-Niles",
+      "web_name": "Maitland-Niles",
+      "team": "EVE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "654": {
+      "name": "Braiden Graham",
+      "web_name": "Graham",
+      "team": "EVE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "250": {
+      "name": "Bernd Leno",
+      "web_name": "Leno",
+      "team": "FUL",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "251": {
+      "name": "Benjamin Lecomte",
+      "web_name": "Lecomte",
+      "team": "FUL",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "252": {
+      "name": "Alfie McNally",
+      "web_name": "McNally",
+      "team": "FUL",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "253": {
+      "name": "Joachim Andersen",
+      "web_name": "Andersen",
+      "team": "FUL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "254": {
+      "name": "Antonee Robinson",
+      "web_name": "Robinson",
+      "team": "FUL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "255": {
+      "name": "Jorge Cuenca Barreno",
+      "web_name": "J.Cuenca",
+      "team": "FUL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "256": {
+      "name": "Kenny Tete",
+      "web_name": "Tete",
+      "team": "FUL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "257": {
+      "name": "Calvin Bassey",
+      "web_name": "Bassey",
+      "team": "FUL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "258": {
+      "name": "Timothy Castagne",
+      "web_name": "Castagne",
+      "team": "FUL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "261": {
+      "name": "Alex Iwobi",
+      "web_name": "Iwobi",
+      "team": "FUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "262": {
+      "name": "Emile Smith Rowe",
+      "web_name": "Smith Rowe",
+      "team": "FUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "263": {
+      "name": "Kevin Santos Lopes de Macedo",
+      "web_name": "Kevin",
+      "team": "FUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "264": {
+      "name": "Oscar Bobb",
+      "web_name": "Bobb",
+      "team": "FUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "265": {
+      "name": "Sander Berge",
+      "web_name": "Berge",
+      "team": "FUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "266": {
+      "name": "Tom Cairney",
+      "web_name": "Cairney",
+      "team": "FUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "268": {
+      "name": "Josh King",
+      "web_name": "King",
+      "team": "FUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "269": {
+      "name": "Ryan Sessegnon",
+      "web_name": "Sessegnon",
+      "team": "FUL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "270": {
+      "name": "Harrison Reed",
+      "web_name": "Reed",
+      "team": "FUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "271": {
+      "name": "Rodrigo Muniz Carvalho",
+      "web_name": "Muniz",
+      "team": "FUL",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "272": {
+      "name": "Jonah Kusi-Asare",
+      "web_name": "Kusi-Asare",
+      "team": "FUL",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "569": {
+      "name": "Gonzalo Garc\u00eda",
+      "web_name": "Gonzalo",
+      "team": "FUL",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "570": {
+      "name": "C\u00e9sar Palacios",
+      "web_name": "Palacios",
+      "team": "FUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "580": {
+      "name": "Shea Charles",
+      "web_name": "Charles",
+      "team": "FUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "610": {
+      "name": "Luc De Fougerolles",
+      "web_name": "De Fougerolles",
+      "team": "FUL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "626": {
+      "name": "Macaulay Zepa",
+      "web_name": "Zepa",
+      "team": "FUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "635": {
+      "name": "Hugo Larsson",
+      "web_name": "Larsson",
+      "team": "FUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "636": {
+      "name": "Manuel \u00c1ngel Mor\u00e1n Ib\u00e1\u00f1ez",
+      "web_name": "\u00c1ngel",
+      "team": "FUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "650": {
+      "name": "David Affengruber",
+      "web_name": "Affengruber",
+      "team": "FUL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "674": {
+      "name": "Dino Kaiser",
+      "web_name": "Kaiser",
+      "team": "FUL",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "240": {
+      "name": "Tim Iroegbunam",
+      "web_name": "Iroegbunam",
+      "team": "HUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "273": {
+      "name": "Dillon Phillips",
+      "web_name": "Phillips",
+      "team": "HUL",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "274": {
+      "name": "Jack Butland",
+      "web_name": "Butland",
+      "team": "HUL",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "275": {
+      "name": "Harvey Cartwright",
+      "web_name": "Cartwright",
+      "team": "HUL",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "276": {
+      "name": "Thimoth\u00e9e Lo-Tutala",
+      "web_name": "Lo-Tutala",
+      "team": "HUL",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "277": {
+      "name": "John Egan",
+      "web_name": "Egan",
+      "team": "HUL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "278": {
+      "name": "Charlie Hughes",
+      "web_name": "Hughes",
+      "team": "HUL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "279": {
+      "name": "Semi Ajayi",
+      "web_name": "Ajayi",
+      "team": "HUL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "280": {
+      "name": "Lewie Coyle",
+      "web_name": "Coyle",
+      "team": "HUL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "281": {
+      "name": "Cody Drameh",
+      "web_name": "Drameh",
+      "team": "HUL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "282": {
+      "name": "Ryan Giles",
+      "web_name": "Giles",
+      "team": "HUL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "283": {
+      "name": "Matty Jacob",
+      "web_name": "Jacob",
+      "team": "HUL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "284": {
+      "name": "Cathal McCarthy",
+      "web_name": "McCarthy",
+      "team": "HUL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "285": {
+      "name": "Paddy McNair",
+      "web_name": "McNair",
+      "team": "HUL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "286": {
+      "name": "Mohamed Belloumi",
+      "web_name": "Belloumi",
+      "team": "HUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "287": {
+      "name": "Liam Millar",
+      "web_name": "Millar",
+      "team": "HUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "288": {
+      "name": "Kieran Dowell",
+      "web_name": "Dowell",
+      "team": "HUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "289": {
+      "name": "Matt Crooks",
+      "web_name": "Crooks",
+      "team": "HUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "290": {
+      "name": "Regan Slater",
+      "web_name": "Slater",
+      "team": "HUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "291": {
+      "name": "Eliot Matazo",
+      "web_name": "Matazo",
+      "team": "HUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "292": {
+      "name": "Abd\u00fclkadir \u00d6m\u00fcr",
+      "web_name": "\u00d6m\u00fcr",
+      "team": "HUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "293": {
+      "name": "Abu Kamara",
+      "web_name": "Kamara",
+      "team": "HUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "294": {
+      "name": "\u00d3scar Zambrano",
+      "web_name": "Zambrano",
+      "team": "HUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "295": {
+      "name": "Oli McBurnie",
+      "web_name": "McBurnie",
+      "team": "HUL",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "296": {
+      "name": "David Akintola",
+      "web_name": "Akintola",
+      "team": "HUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "297": {
+      "name": "Darko Gyabi",
+      "web_name": "Gyabi",
+      "team": "HUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "298": {
+      "name": "Enis Destan",
+      "web_name": "Destan",
+      "team": "HUL",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "299": {
+      "name": "Mason Burstow",
+      "web_name": "Burstow",
+      "team": "HUL",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "340": {
+      "name": "Joe Gelhardt",
+      "web_name": "Gelhardt",
+      "team": "HUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "556": {
+      "name": "Matt Targett",
+      "web_name": "Targett",
+      "team": "HUL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "563": {
+      "name": "Hidemasa Morita",
+      "web_name": "Morita",
+      "team": "HUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "572": {
+      "name": "Konstantinos Tzolakis",
+      "web_name": "Tzolakis",
+      "team": "HUL",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "574": {
+      "name": "Jens Hjert\u00f8-Dahl",
+      "web_name": "Hjert\u00f8-Dahl",
+      "team": "HUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "576": {
+      "name": "Elliot Stroud",
+      "web_name": "Stroud",
+      "team": "HUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "585": {
+      "name": "Lucas Herrington",
+      "web_name": "Herrington",
+      "team": "HUL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "586": {
+      "name": "Nobel Mendy",
+      "web_name": "Mendy",
+      "team": "HUL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "589": {
+      "name": "Lucas Gourna-Douath",
+      "web_name": "Gourna-Douath",
+      "team": "HUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "617": {
+      "name": "Mohamed-Ali Cho",
+      "web_name": "Cho",
+      "team": "HUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "632": {
+      "name": "Ilyas Ansah",
+      "web_name": "Ansah",
+      "team": "HUL",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "637": {
+      "name": "Robinio Vaz",
+      "web_name": "Vaz",
+      "team": "HUL",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "638": {
+      "name": "Brooke Norton-Cuffy",
+      "web_name": "Norton-Cuffy",
+      "team": "HUL",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "642": {
+      "name": "Sorba Thomas",
+      "web_name": "Thomas",
+      "team": "HUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "645": {
+      "name": "Christos Mouzakitis",
+      "web_name": "Mouzakitis",
+      "team": "HUL",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "259": {
+      "name": "Issa Diop",
+      "web_name": "Diop",
+      "team": "IPS",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "267": {
+      "name": "Sa\u0161a Luki\u0107",
+      "web_name": "Luki\u0107",
+      "team": "IPS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "300": {
+      "name": "Christian Walton",
+      "web_name": "Walton",
+      "team": "IPS",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "301": {
+      "name": "Alex Palmer",
+      "web_name": "Palmer",
+      "team": "IPS",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "302": {
+      "name": "David Button",
+      "web_name": "Button",
+      "team": "IPS",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "303": {
+      "name": "C\u00e9dric Kipr\u00e9",
+      "web_name": "Kipr\u00e9",
+      "team": "IPS",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "304": {
+      "name": "Dara O'Shea",
+      "web_name": "O'Shea",
+      "team": "IPS",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "305": {
+      "name": "Leif Davis",
+      "web_name": "Davis",
+      "team": "IPS",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "306": {
+      "name": "Jacob Greaves",
+      "web_name": "Greaves",
+      "team": "IPS",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "307": {
+      "name": "Ben Johnson",
+      "web_name": "Johnson",
+      "team": "IPS",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "308": {
+      "name": "Darnell Furlong",
+      "web_name": "Furlong",
+      "team": "IPS",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "309": {
+      "name": "Marcelino N\u00fa\u00f1ez",
+      "web_name": "N\u00fa\u00f1ez",
+      "team": "IPS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "310": {
+      "name": "Azor Matusiwa",
+      "web_name": "Matusiwa",
+      "team": "IPS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "311": {
+      "name": "Wes Burns",
+      "web_name": "Burns",
+      "team": "IPS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "312": {
+      "name": "Jack Taylor",
+      "web_name": "Taylor",
+      "team": "IPS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "313": {
+      "name": "Jack Clarke",
+      "web_name": "Clarke",
+      "team": "IPS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "314": {
+      "name": "Chiedozie Ogbene",
+      "web_name": "Ogbene",
+      "team": "IPS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "315": {
+      "name": "Abdul Fatawu",
+      "web_name": "Fatawu",
+      "team": "IPS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "316": {
+      "name": "Emersonn Correia da Silva",
+      "web_name": "Emersonn",
+      "team": "IPS",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "317": {
+      "name": "George Hirst",
+      "web_name": "Hirst",
+      "team": "IPS",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "318": {
+      "name": "Jaden Philogene",
+      "web_name": "Philogene",
+      "team": "IPS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "319": {
+      "name": "Sam Szmodics",
+      "web_name": "Szmodics",
+      "team": "IPS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "320": {
+      "name": "Chuba Akpom",
+      "web_name": "Akpom",
+      "team": "IPS",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "321": {
+      "name": "Sindre Walle Egeli",
+      "web_name": "Walle Egeli",
+      "team": "IPS",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "322": {
+      "name": "Ali Al-Hamadi",
+      "web_name": "Al-Hamadi",
+      "team": "IPS",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "323": {
+      "name": "Kasey McAteer",
+      "web_name": "McAteer",
+      "team": "IPS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "324": {
+      "name": "Anis Mehmeti",
+      "web_name": "Mehmeti",
+      "team": "IPS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "554": {
+      "name": "Kayne van Oevelen",
+      "web_name": "Van Oevelen",
+      "team": "IPS",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "562": {
+      "name": "Daizen Maeda",
+      "web_name": "Maeda",
+      "team": "IPS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "564": {
+      "name": "Kjell Scherpen",
+      "web_name": "Scherpen",
+      "team": "IPS",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "571": {
+      "name": "Florentino Ibrain Morris Lu\u00eds",
+      "web_name": "Florentino",
+      "team": "IPS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "591": {
+      "name": "Julio Enciso",
+      "web_name": "Enciso",
+      "team": "IPS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "592": {
+      "name": "Abdoul Ouattara",
+      "web_name": "Ouattara",
+      "team": "IPS",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "602": {
+      "name": "Cameron Humphreys",
+      "web_name": "Humphreys",
+      "team": "IPS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "619": {
+      "name": "Exequiel Palacios",
+      "web_name": "Palacios",
+      "team": "IPS",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "640": {
+      "name": "Zian Flemming",
+      "web_name": "Flemming",
+      "team": "IPS",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "260": {
+      "name": "Harry Wilson",
+      "web_name": "Wilson",
+      "team": "LEE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "326": {
+      "name": "Lucas Estella Perri",
+      "web_name": "Perri",
+      "team": "LEE",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "327": {
+      "name": "Jaka Bijol",
+      "web_name": "Bijol",
+      "team": "LEE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "329": {
+      "name": "Joe Rodon",
+      "web_name": "Rodon",
+      "team": "LEE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "330": {
+      "name": "Jayden Bogle",
+      "web_name": "Bogle",
+      "team": "LEE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "331": {
+      "name": "Gabriel Gudmundsson",
+      "web_name": "Gudmundsson",
+      "team": "LEE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "332": {
+      "name": "James Justin",
+      "web_name": "Justin",
+      "team": "LEE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "333": {
+      "name": "Sebastiaan Bornauw",
+      "web_name": "Bornauw",
+      "team": "LEE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "334": {
+      "name": "Tarik Muharemovi\u0107",
+      "web_name": "Muharemovi\u0107",
+      "team": "LEE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "335": {
+      "name": "Anton Stach",
+      "web_name": "Stach",
+      "team": "LEE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "336": {
+      "name": "Noah Okafor",
+      "web_name": "Okafor",
+      "team": "LEE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "337": {
+      "name": "Brenden Aaronson",
+      "web_name": "Aaronson",
+      "team": "LEE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "338": {
+      "name": "Ethan Ampadu",
+      "web_name": "Ampadu",
+      "team": "LEE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "339": {
+      "name": "Sean Longstaff",
+      "web_name": "Longstaff",
+      "team": "LEE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "341": {
+      "name": "Wilfried Gnonto",
+      "web_name": "Gnonto",
+      "team": "LEE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "342": {
+      "name": "Jack Harrison",
+      "web_name": "Harrison",
+      "team": "LEE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "343": {
+      "name": "Daniel James",
+      "web_name": "James",
+      "team": "LEE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "344": {
+      "name": "Ilia Gruev",
+      "web_name": "Gruev",
+      "team": "LEE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "345": {
+      "name": "Tanaka Ao",
+      "web_name": "Tanaka",
+      "team": "LEE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "346": {
+      "name": "Dominic Calvert-Lewin",
+      "web_name": "Calvert-Lewin",
+      "team": "LEE",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "347": {
+      "name": "Lukas Nmecha",
+      "web_name": "Nmecha",
+      "team": "LEE",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "348": {
+      "name": "Jo\u00ebl Piroe",
+      "web_name": "Piroe",
+      "team": "LEE",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "349": {
+      "name": "Mateo Joseph Fern\u00e1ndez-Regatillo",
+      "web_name": "Mateo Joseph",
+      "team": "LEE",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "385": {
+      "name": "James Trafford",
+      "web_name": "Trafford",
+      "team": "LEE",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "598": {
+      "name": "Nico Elvedi",
+      "web_name": "Elvedi",
+      "team": "LEE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "603": {
+      "name": "Jayden Lienou",
+      "web_name": "Lienou",
+      "team": "LEE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "604": {
+      "name": "Alfie Cresswell",
+      "web_name": "Cresswell",
+      "team": "LEE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "625": {
+      "name": "Alex Cairns",
+      "web_name": "Cairns",
+      "team": "LEE",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "629": {
+      "name": "Michael Zetterer",
+      "web_name": "Zetterer",
+      "team": "LEE",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "641": {
+      "name": "Melvin Bard",
+      "web_name": "Bard",
+      "team": "LEE",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "648": {
+      "name": "Jean-Matt\u00e9o Bahoya",
+      "web_name": "Bahoya",
+      "team": "LEE",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "350": {
+      "name": "Alisson Becker",
+      "web_name": "A.Becker",
+      "team": "LIV",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "351": {
+      "name": "Giorgi Mamardashvili",
+      "web_name": "Mamardashvili",
+      "team": "LIV",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "352": {
+      "name": "Freddie Woodman",
+      "web_name": "Woodman",
+      "team": "LIV",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "353": {
+      "name": "Armin Pecsi",
+      "web_name": "Pecsi",
+      "team": "LIV",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "354": {
+      "name": "Vitezslav Jaros",
+      "web_name": "Jaros",
+      "team": "LIV",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "355": {
+      "name": "Harvey Davies",
+      "web_name": "Davies",
+      "team": "LIV",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "356": {
+      "name": "Virgil van Dijk",
+      "web_name": "Virgil",
+      "team": "LIV",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "357": {
+      "name": "Jeremie Frimpong",
+      "web_name": "Frimpong",
+      "team": "LIV",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "358": {
+      "name": "Milos Kerkez",
+      "web_name": "Kerkez",
+      "team": "LIV",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "359": {
+      "name": "Joe Gomez",
+      "web_name": "Gomez",
+      "team": "LIV",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "360": {
+      "name": "Conor Bradley",
+      "web_name": "Bradley",
+      "team": "LIV",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "361": {
+      "name": "Wellity Lucky",
+      "web_name": "Lucky",
+      "team": "LIV",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "362": {
+      "name": "Jeremy Jacquet",
+      "web_name": "Jacquet",
+      "team": "LIV",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "363": {
+      "name": "Giovanni Leoni",
+      "web_name": "Leoni",
+      "team": "LIV",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "364": {
+      "name": "Kostas Tsimikas",
+      "web_name": "Tsimikas",
+      "team": "LIV",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "365": {
+      "name": "Calvin Ramsay",
+      "web_name": "Ramsay",
+      "team": "LIV",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "366": {
+      "name": "Florian Wirtz",
+      "web_name": "Wirtz",
+      "team": "LIV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "367": {
+      "name": "Cody Gakpo",
+      "web_name": "Gakpo",
+      "team": "LIV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "368": {
+      "name": "Dominik Szoboszlai",
+      "web_name": "Szoboszlai",
+      "team": "LIV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "369": {
+      "name": "Rio Ngumoha",
+      "web_name": "Ngumoha",
+      "team": "LIV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "370": {
+      "name": "Federico Chiesa",
+      "web_name": "Chiesa",
+      "team": "LIV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "371": {
+      "name": "Ryan Gravenberch",
+      "web_name": "Gravenberch",
+      "team": "LIV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "372": {
+      "name": "Alexis Mac Allister",
+      "web_name": "Mac Allister",
+      "team": "LIV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "373": {
+      "name": "Curtis Jones",
+      "web_name": "C.Jones",
+      "team": "LIV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "374": {
+      "name": "Endo Wataru",
+      "web_name": "Endo",
+      "team": "LIV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "375": {
+      "name": "Trey Nyoni",
+      "web_name": "Nyoni",
+      "team": "LIV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "376": {
+      "name": "Stefan Baj\u010deti\u0107 Maquieira",
+      "web_name": "Bajcetic",
+      "team": "LIV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "377": {
+      "name": "Victor Munoz",
+      "web_name": "Munoz",
+      "team": "LIV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "378": {
+      "name": "James McConnell",
+      "web_name": "McConnell",
+      "team": "LIV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "379": {
+      "name": "Alexander Isak",
+      "web_name": "Isak",
+      "team": "LIV",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "380": {
+      "name": "Hugo Ekitik\u00e9",
+      "web_name": "Ekitik\u00e9",
+      "team": "LIV",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "381": {
+      "name": "Lewis Koumas",
+      "web_name": "Koumas",
+      "team": "LIV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "382": {
+      "name": "Jayden Danns",
+      "web_name": "Danns",
+      "team": "LIV",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "383": {
+      "name": "Harvey Elliott",
+      "web_name": "Elliott",
+      "team": "LIV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "579": {
+      "name": "Ronald Araujo",
+      "web_name": "Araujo",
+      "team": "LIV",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "627": {
+      "name": "Bradley Barcola",
+      "web_name": "Barcola",
+      "team": "LIV",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "155": {
+      "name": "Enzo Fern\u00e1ndez",
+      "web_name": "Enzo",
+      "team": "MCI",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "237": {
+      "name": "Iliman Ndiaye",
+      "web_name": "Ndiaye",
+      "team": "MCI",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "384": {
+      "name": "Gianluigi Donnarumma",
+      "web_name": "Donnarumma",
+      "team": "MCI",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "386": {
+      "name": "Marcus Bettinelli",
+      "web_name": "Bettinelli",
+      "team": "MCI",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "387": {
+      "name": "Nico O'Reilly",
+      "web_name": "O'Reilly",
+      "team": "MCI",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "388": {
+      "name": "Marc Gu\u00e9hi",
+      "web_name": "Gu\u00e9hi",
+      "team": "MCI",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "389": {
+      "name": "Matheus Nunes",
+      "web_name": "Matheus N.",
+      "team": "MCI",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "390": {
+      "name": "R\u00faben dos Santos Gato Alves Dias",
+      "web_name": "R\u00faben",
+      "team": "MCI",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "391": {
+      "name": "Jo\u0161ko Gvardiol",
+      "web_name": "Gvardiol",
+      "team": "MCI",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "392": {
+      "name": "Rayan A\u00eft-Nouri",
+      "web_name": "A\u00eft-Nouri",
+      "team": "MCI",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "393": {
+      "name": "Abdukodir Khusanov",
+      "web_name": "Khusanov",
+      "team": "MCI",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "394": {
+      "name": "Max Alleyne",
+      "web_name": "Alleyne",
+      "team": "MCI",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "395": {
+      "name": "Rico Lewis",
+      "web_name": "Lewis",
+      "team": "MCI",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "396": {
+      "name": "Vitor de Oliveira Nunes dos Reis",
+      "web_name": "Vitor Reis",
+      "team": "MCI",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "397": {
+      "name": "Antoine Semenyo",
+      "web_name": "Semenyo",
+      "team": "MCI",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "398": {
+      "name": "Phil Foden",
+      "web_name": "Foden",
+      "team": "MCI",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "399": {
+      "name": "Rayan Cherki",
+      "web_name": "Cherki",
+      "team": "MCI",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "400": {
+      "name": "J\u00e9r\u00e9my Doku",
+      "web_name": "Doku",
+      "team": "MCI",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "402": {
+      "name": "Rodrigo 'Rodri' Hernandez Cascante",
+      "web_name": "Rodrigo",
+      "team": "MCI",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "404": {
+      "name": "Tijjani Reijnders",
+      "web_name": "Reijnders",
+      "team": "MCI",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "406": {
+      "name": "Mateo Kova\u010di\u0107",
+      "web_name": "Kova\u010di\u0107",
+      "team": "MCI",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "407": {
+      "name": "Claudio Echeverri",
+      "web_name": "Echeverri",
+      "team": "MCI",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "408": {
+      "name": "Kalvin Phillips",
+      "web_name": "Phillips",
+      "team": "MCI",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "409": {
+      "name": "Divine Mukasa",
+      "web_name": "Mukasa",
+      "team": "MCI",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "410": {
+      "name": "Jeremy Monga",
+      "web_name": "Monga",
+      "team": "MCI",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "411": {
+      "name": "Erling Haaland",
+      "web_name": "Haaland",
+      "team": "MCI",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "481": {
+      "name": "Elliot Anderson",
+      "web_name": "Anderson",
+      "team": "MCI",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "587": {
+      "name": "Ger\u00f3nimo Rulli",
+      "web_name": "Rulli",
+      "team": "MCI",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "616": {
+      "name": "Ayyoub Bouaddi",
+      "web_name": "Bouaddi",
+      "team": "MCI",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "621": {
+      "name": "Ryan McAidoo",
+      "web_name": "McAidoo",
+      "team": "MCI",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "622": {
+      "name": "Kaden Braithwaite",
+      "web_name": "Braithwaite",
+      "team": "MCI",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "628": {
+      "name": "Allan Andrade Elias",
+      "web_name": "Allan",
+      "team": "MCI",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "653": {
+      "name": "Floyd Samba",
+      "web_name": "Samba",
+      "team": "MCI",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "43": {
+      "name": "Youri Tielemans",
+      "web_name": "Tielemans",
+      "team": "MUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "131": {
+      "name": "Carlos Baleba",
+      "web_name": "Baleba",
+      "team": "MUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "162": {
+      "name": "Andrey Nascimento dos Santos",
+      "web_name": "Andrey Santos",
+      "team": "MUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "325": {
+      "name": "Karl Darlow",
+      "web_name": "Darlow",
+      "team": "MUN",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "412": {
+      "name": "Senne Lammens",
+      "web_name": "Lammens",
+      "team": "MUN",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "413": {
+      "name": "Altay Bay\u0131nd\u0131r",
+      "web_name": "Bayindir",
+      "team": "MUN",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "414": {
+      "name": "Tom Heaton",
+      "web_name": "Heaton",
+      "team": "MUN",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "415": {
+      "name": "Patrick Dorgu",
+      "web_name": "Dorgu",
+      "team": "MUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "416": {
+      "name": "Matthijs de Ligt",
+      "web_name": "De Ligt",
+      "team": "MUN",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "417": {
+      "name": "Diogo Dalot Teixeira",
+      "web_name": "Dalot",
+      "team": "MUN",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "418": {
+      "name": "Harry Maguire",
+      "web_name": "Maguire",
+      "team": "MUN",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "419": {
+      "name": "Lisandro Mart\u00ednez",
+      "web_name": "Martinez",
+      "team": "MUN",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "420": {
+      "name": "Leny Yoro",
+      "web_name": "Yoro",
+      "team": "MUN",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "421": {
+      "name": "Ayden Heaven",
+      "web_name": "Heaven",
+      "team": "MUN",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "422": {
+      "name": "Noussair Mazraoui",
+      "web_name": "Mazraoui",
+      "team": "MUN",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "423": {
+      "name": "Luke Shaw",
+      "web_name": "Shaw",
+      "team": "MUN",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "424": {
+      "name": "Harry Amass",
+      "web_name": "Amass",
+      "team": "MUN",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "425": {
+      "name": "Tyler Fredricson",
+      "web_name": "Fredricson",
+      "team": "MUN",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "426": {
+      "name": "Bruno Borges Fernandes",
+      "web_name": "B.Fernandes",
+      "team": "MUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "427": {
+      "name": "Bryan Mbeumo",
+      "web_name": "Mbeumo",
+      "team": "MUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "428": {
+      "name": "Matheus Santos Carneiro da Cunha",
+      "web_name": "Cunha",
+      "team": "MUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "429": {
+      "name": "Marcus Rashford",
+      "web_name": "Rashford",
+      "team": "MUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "430": {
+      "name": "Mason Mount",
+      "web_name": "Mount",
+      "team": "MUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "431": {
+      "name": "Amad Diallo",
+      "web_name": "Amad",
+      "team": "MUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "432": {
+      "name": "Kobbie Mainoo",
+      "web_name": "Mainoo",
+      "team": "MUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "433": {
+      "name": "Manuel Ugarte Ribeiro",
+      "web_name": "Ugarte",
+      "team": "MUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "434": {
+      "name": "Jack Fletcher",
+      "web_name": "J.Fletcher",
+      "team": "MUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "435": {
+      "name": "Shea Lacey",
+      "web_name": "Lacey",
+      "team": "MUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "436": {
+      "name": "Toby Collyer",
+      "web_name": "Collyer",
+      "team": "MUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "437": {
+      "name": "Bendito Mantato",
+      "web_name": "Bendito Mantato",
+      "team": "MUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "438": {
+      "name": "Tyler Fletcher",
+      "web_name": "Fletcher",
+      "team": "MUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "439": {
+      "name": "Benjamin Sesko",
+      "web_name": "\u0160e\u0161ko",
+      "team": "MUN",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "440": {
+      "name": "Joshua Zirkzee",
+      "web_name": "Zirkzee",
+      "team": "MUN",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "441": {
+      "name": "Chido Obi",
+      "web_name": "Obi",
+      "team": "MUN",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "405": {
+      "name": "Nico Gonz\u00e1lez Iglesias",
+      "web_name": "N.Gonzalez",
+      "team": "NEW",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "442": {
+      "name": "Nick Pope",
+      "web_name": "Pope",
+      "team": "NEW",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "443": {
+      "name": "Mark Gillespie",
+      "web_name": "Gillespie",
+      "team": "NEW",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "444": {
+      "name": "Ewen Jaouen",
+      "web_name": "Jaouen",
+      "team": "NEW",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "445": {
+      "name": "Malick Thiaw",
+      "web_name": "Thiaw",
+      "team": "NEW",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "446": {
+      "name": "Fabian Sch\u00e4r",
+      "web_name": "Sch\u00e4r",
+      "team": "NEW",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "447": {
+      "name": "Sven Botman",
+      "web_name": "Botman",
+      "team": "NEW",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "448": {
+      "name": "Dan Burn",
+      "web_name": "Burn",
+      "team": "NEW",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "449": {
+      "name": "Lewis Hall",
+      "web_name": "Hall",
+      "team": "NEW",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "450": {
+      "name": "Tino Livramento",
+      "web_name": "Livramento",
+      "team": "NEW",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "451": {
+      "name": "Alex Murphy",
+      "web_name": "A.Murphy",
+      "team": "NEW",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "453": {
+      "name": "Harvey Barnes",
+      "web_name": "Barnes",
+      "team": "NEW",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "454": {
+      "name": "Anthony Elanga",
+      "web_name": "Elanga",
+      "team": "NEW",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "456": {
+      "name": "Jacob Ramsey",
+      "web_name": "J.Ramsey",
+      "team": "NEW",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "457": {
+      "name": "Jacob Murphy",
+      "web_name": "J.Murphy",
+      "team": "NEW",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "458": {
+      "name": "Joelinton C\u00e1ssio Apolin\u00e1rio de Lira",
+      "web_name": "Joelinton",
+      "team": "NEW",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "459": {
+      "name": "Lewis Miley",
+      "web_name": "L.Miley",
+      "team": "NEW",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "460": {
+      "name": "Joe Willock",
+      "web_name": "Willock",
+      "team": "NEW",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "461": {
+      "name": "Bazoumana Tour\u00e9",
+      "web_name": "Tour\u00e9",
+      "team": "NEW",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "462": {
+      "name": "Sean Steur",
+      "web_name": "Steur",
+      "team": "NEW",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "463": {
+      "name": "Nick Woltemade",
+      "web_name": "Woltemade",
+      "team": "NEW",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "464": {
+      "name": "Yoane Wissa",
+      "web_name": "Wissa",
+      "team": "NEW",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "465": {
+      "name": "William Osula",
+      "web_name": "Osula",
+      "team": "NEW",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "466": {
+      "name": "Sean Neave",
+      "web_name": "Neave",
+      "team": "NEW",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "559": {
+      "name": "Aladji Bamba",
+      "web_name": "Bamba",
+      "team": "NEW",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "567": {
+      "name": "Luk\u00e1s Horn\u00edcek",
+      "web_name": "Horn\u00ed\u010dek",
+      "team": "NEW",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "593": {
+      "name": "Amar Dedic",
+      "web_name": "Dedi\u0107",
+      "team": "NEW",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "609": {
+      "name": "Leo Shahar",
+      "web_name": "Shahar",
+      "team": "NEW",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "634": {
+      "name": "Matias Fernandez-Pardo",
+      "web_name": "Fernandez-Pardo",
+      "team": "NEW",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "659": {
+      "name": "Mason Miley",
+      "web_name": "Miley",
+      "team": "NEW",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "663": {
+      "name": "Miodrag Pivas",
+      "web_name": "Pivas",
+      "team": "NEW",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "664": {
+      "name": "Vakhtang Salia",
+      "web_name": "Salia",
+      "team": "NEW",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "665": {
+      "name": "Michael Mills",
+      "web_name": "Mills",
+      "team": "NEW",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "666": {
+      "name": "Kyran Thompson",
+      "web_name": "Thompson",
+      "team": "NEW",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "167": {
+      "name": "Liam Delap",
+      "web_name": "Delap",
+      "team": "NFO",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "201": {
+      "name": "Daniel Mu\u00f1oz Mej\u00eda",
+      "web_name": "Mu\u00f1oz",
+      "team": "NFO",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "467": {
+      "name": "Matz Sels",
+      "web_name": "Sels",
+      "team": "NFO",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "468": {
+      "name": "John Victor Maciel Furtado",
+      "web_name": "John",
+      "team": "NFO",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "469": {
+      "name": "Neco Williams",
+      "web_name": "N.Williams",
+      "team": "NFO",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "470": {
+      "name": "Felipe Rodrigues da Silva",
+      "web_name": "Morato",
+      "team": "NFO",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "471": {
+      "name": "Nikola Milenkovi\u0107",
+      "web_name": "Milenkovi\u0107",
+      "team": "NFO",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "472": {
+      "name": "Murillo Costa dos Santos",
+      "web_name": "Murillo",
+      "team": "NFO",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "473": {
+      "name": "Ola Aina",
+      "web_name": "Aina",
+      "team": "NFO",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "474": {
+      "name": "Jair Paula da Cunha Filho",
+      "web_name": "Jair Cunha",
+      "team": "NFO",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "475": {
+      "name": "Nicol\u00f2 Savona",
+      "web_name": "Savona",
+      "team": "NFO",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "476": {
+      "name": "Omar Richards",
+      "web_name": "O.Richards",
+      "team": "NFO",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "477": {
+      "name": "Zach Abbott",
+      "web_name": "Abbott",
+      "team": "NFO",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "478": {
+      "name": "Luca Netz",
+      "web_name": "Netz",
+      "team": "NFO",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "479": {
+      "name": "Tyler Bindon",
+      "web_name": "Bindon",
+      "team": "NFO",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "480": {
+      "name": "Morgan Gibbs-White",
+      "web_name": "Gibbs-White",
+      "team": "NFO",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "482": {
+      "name": "Callum Hudson-Odoi",
+      "web_name": "Hudson-Odoi",
+      "team": "NFO",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "483": {
+      "name": "Dan Ndoye",
+      "web_name": "Ndoye",
+      "team": "NFO",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "484": {
+      "name": "Omari Hutchinson",
+      "web_name": "Hutchinson",
+      "team": "NFO",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "485": {
+      "name": "Dilane Bakwa",
+      "web_name": "Bakwa",
+      "team": "NFO",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "486": {
+      "name": "James McAtee",
+      "web_name": "McAtee",
+      "team": "NFO",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "487": {
+      "name": "Nicol\u00e1s Dom\u00ednguez",
+      "web_name": "Dominguez",
+      "team": "NFO",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "488": {
+      "name": "Ibrahim Sangar\u00e9",
+      "web_name": "I.Sangar\u00e9",
+      "team": "NFO",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "489": {
+      "name": "Ryan Yates",
+      "web_name": "Yates",
+      "team": "NFO",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "490": {
+      "name": "Chris Wood",
+      "web_name": "Wood",
+      "team": "NFO",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "491": {
+      "name": "Igor Jesus Maciel da Cruz",
+      "web_name": "Igor Jesus",
+      "team": "NFO",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "493": {
+      "name": "Arnaud Kalimuendo",
+      "web_name": "Kalimuendo",
+      "team": "NFO",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "558": {
+      "name": "Xaver Schlager",
+      "web_name": "Schlager",
+      "team": "NFO",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "581": {
+      "name": "Ousmane Diomande",
+      "web_name": "Diomande",
+      "team": "NFO",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "590": {
+      "name": "Steven Benda",
+      "web_name": "Benda",
+      "team": "NFO",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "112": {
+      "name": "Jan Paul van Hecke",
+      "web_name": "Van Hecke",
+      "team": "TOT",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "147": {
+      "name": "Tosin Adarabioyo",
+      "web_name": "Tosin",
+      "team": "TOT",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "401": {
+      "name": "Omar Marmoush",
+      "web_name": "Marmoush",
+      "team": "TOT",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "403": {
+      "name": "S\u00e1vio Moreira de Oliveira",
+      "web_name": "S\u00e1vio",
+      "team": "TOT",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "455": {
+      "name": "Sandro Tonali",
+      "web_name": "Tonali",
+      "team": "TOT",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "494": {
+      "name": "Guglielmo Vicario",
+      "web_name": "Vicario",
+      "team": "TOT",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "495": {
+      "name": "Brandon Austin",
+      "web_name": "Austin",
+      "team": "TOT",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "496": {
+      "name": "Anton\u00edn Kinsk\u00fd",
+      "web_name": "Kinsky",
+      "team": "TOT",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "497": {
+      "name": "Martin Dubravka",
+      "web_name": "Dubravka",
+      "team": "TOT",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "498": {
+      "name": "Marcos Senesi Bar\u00f3n",
+      "web_name": "Senesi",
+      "team": "TOT",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "499": {
+      "name": "Pedro Porro Sauceda",
+      "web_name": "Pedro Porro",
+      "team": "TOT",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "500": {
+      "name": "Cristian Romero",
+      "web_name": "Romero",
+      "team": "TOT",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "502": {
+      "name": "Andrew Robertson",
+      "web_name": "Robertson",
+      "team": "TOT",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "503": {
+      "name": "Micky van de Ven",
+      "web_name": "Van de Ven",
+      "team": "TOT",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "505": {
+      "name": "Djed Spence",
+      "web_name": "Spence",
+      "team": "TOT",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "506": {
+      "name": "Destiny Udogie",
+      "web_name": "Udogie",
+      "team": "TOT",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "507": {
+      "name": "Ashley Phillips",
+      "web_name": "Phillips",
+      "team": "TOT",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "508": {
+      "name": "Ben Davies",
+      "web_name": "Davies",
+      "team": "TOT",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "509": {
+      "name": "Jun'ai Byfield",
+      "web_name": "Byfield",
+      "team": "TOT",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "510": {
+      "name": "James Rowswell",
+      "web_name": "Rowswell",
+      "team": "TOT",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "511": {
+      "name": "Jo\u00e3o Victor de Souza Menezes",
+      "web_name": "Souza",
+      "team": "TOT",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "512": {
+      "name": "Mohammed Kudus",
+      "web_name": "Kudus",
+      "team": "TOT",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "513": {
+      "name": "Xavi Simons",
+      "web_name": "Xavi",
+      "team": "TOT",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "514": {
+      "name": "Mathys Tel",
+      "web_name": "Tel",
+      "team": "TOT",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "515": {
+      "name": "James Maddison",
+      "web_name": "Maddison",
+      "team": "TOT",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "516": {
+      "name": "Rodrigo Bentancur",
+      "web_name": "Bentancur",
+      "team": "TOT",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "517": {
+      "name": "Wilson Odobert",
+      "web_name": "Odobert",
+      "team": "TOT",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "518": {
+      "name": "Pape Matar Sarr",
+      "web_name": "P.M.Sarr",
+      "team": "TOT",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "519": {
+      "name": "Conor Gallagher",
+      "web_name": "Gallagher",
+      "team": "TOT",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "520": {
+      "name": "Lucas Bergvall",
+      "web_name": "Bergvall",
+      "team": "TOT",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "521": {
+      "name": "Dejan Kulusevski",
+      "web_name": "Kulusevski",
+      "team": "TOT",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "522": {
+      "name": "Archie Gray",
+      "web_name": "Gray",
+      "team": "TOT",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "523": {
+      "name": "Mikey Moore",
+      "web_name": "Moore",
+      "team": "TOT",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "524": {
+      "name": "Callum Olusesi",
+      "web_name": "Olusesi",
+      "team": "TOT",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "525": {
+      "name": "Mateus Fernandes",
+      "web_name": "Fernandes",
+      "team": "TOT",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "526": {
+      "name": "Dominic Solanke-Mitchell",
+      "web_name": "Solanke",
+      "team": "TOT",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "527": {
+      "name": "Richarlison de Andrade",
+      "web_name": "Richarlison",
+      "team": "TOT",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "528": {
+      "name": "Dane Scarlett",
+      "web_name": "Scarlett",
+      "team": "TOT",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "578": {
+      "name": "Mykhailo Mudryk",
+      "web_name": "Mudryk",
+      "team": "TOT",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "601": {
+      "name": "Luca Williams-Barnett",
+      "web_name": "Williams-Barnett",
+      "team": "TOT",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "671": {
+      "name": "Luca Gunter",
+      "web_name": "Gunter",
+      "team": "TOT",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "501": {
+      "name": "Kevin Danso",
+      "web_name": "Danso",
+      "team": "SUN",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "529": {
+      "name": "Robin Roefs",
+      "web_name": "Roefs",
+      "team": "SUN",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "530": {
+      "name": "Anthony Patterson",
+      "web_name": "Patterson",
+      "team": "SUN",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "531": {
+      "name": "Melker Ellborg",
+      "web_name": "Ellborg",
+      "team": "SUN",
+      "fpl_pos": "GKP",
+      "role": null
+    },
+    "532": {
+      "name": "Daniel Ballard",
+      "web_name": "Ballard",
+      "team": "SUN",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "533": {
+      "name": "Nordi Mukiele",
+      "web_name": "Mukiele",
+      "team": "SUN",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "534": {
+      "name": "Trai Hume",
+      "web_name": "Hume",
+      "team": "SUN",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "535": {
+      "name": "Omar Alderete",
+      "web_name": "Alderete",
+      "team": "SUN",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "536": {
+      "name": "Reinildo Mandava",
+      "web_name": "Reinildo",
+      "team": "SUN",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "537": {
+      "name": "Jenson Seelt",
+      "web_name": "Seelt",
+      "team": "SUN",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "538": {
+      "name": "Leo Fuhr Hjelde",
+      "web_name": "Hjelde",
+      "team": "SUN",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "539": {
+      "name": "Luke O'Nien",
+      "web_name": "O'Nien",
+      "team": "SUN",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "540": {
+      "name": "Arthur Masuaku",
+      "web_name": "Masuaku",
+      "team": "SUN",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "541": {
+      "name": "Thomas Meunier",
+      "web_name": "Meunier",
+      "team": "SUN",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "542": {
+      "name": "Enzo Le F\u00e9e",
+      "web_name": "E.Le F\u00e9e",
+      "team": "SUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "543": {
+      "name": "Habib Diarra",
+      "web_name": "Diarra",
+      "team": "SUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "544": {
+      "name": "Granit Xhaka",
+      "web_name": "Xhaka",
+      "team": "SUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "545": {
+      "name": "Noah Sadiki",
+      "web_name": "Sadiki",
+      "team": "SUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "546": {
+      "name": "Simon Adingra",
+      "web_name": "Adingra",
+      "team": "SUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "547": {
+      "name": "Romaine Mundle",
+      "web_name": "Mundle",
+      "team": "SUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "548": {
+      "name": "Chris Rigg",
+      "web_name": "Rigg",
+      "team": "SUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "549": {
+      "name": "Chemsdine Talbi",
+      "web_name": "Talbi",
+      "team": "SUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "550": {
+      "name": "Djiamgone Jocelin Ta Bi",
+      "web_name": "Jocelin.T",
+      "team": "SUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "551": {
+      "name": "Nilson Angulo",
+      "web_name": "N.Angulo",
+      "team": "SUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "552": {
+      "name": "Brian Brobbey",
+      "web_name": "Brobbey",
+      "team": "SUN",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "553": {
+      "name": "Wilson Isidor",
+      "web_name": "Isidor",
+      "team": "SUN",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "612": {
+      "name": "Dayann M\u00e9thalie",
+      "web_name": "Methalie",
+      "team": "SUN",
+      "fpl_pos": "DEF",
+      "role": null
+    },
+    "613": {
+      "name": "Jules Ahoka",
+      "web_name": "Ahoka",
+      "team": "SUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "646": {
+      "name": "Malick Fofana",
+      "web_name": "Fofana",
+      "team": "SUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "651": {
+      "name": "Juan Angulo",
+      "web_name": "J.Angulo",
+      "team": "SUN",
+      "fpl_pos": "FWD",
+      "role": null
+    },
+    "668": {
+      "name": "Tymur Tutierov",
+      "web_name": "Tutierov",
+      "team": "SUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "673": {
+      "name": "Alan Browne",
+      "web_name": "Browne",
+      "team": "SUN",
+      "fpl_pos": "MID",
+      "role": null
+    },
+    "675": {
+      "name": "Tom Proctor",
+      "web_name": "Proctor",
+      "team": "SUN",
+      "fpl_pos": "MID",
+      "role": null
+    }
+  }
+}

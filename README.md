@@ -67,6 +67,11 @@ fpl-planner lineup 1234567 --horizon 6
 fpl-planner concede "Hull City 2-0 Brighton" --side left --side center
 fpl-planner concede --show
 
+# Specific roles. Names come from FPL; the role is one you set.
+fpl-planner roles sync
+fpl-planner roles set Salah "right winger"
+fpl-planner roles show --unset
+
 # Projections table / CSV
 fpl-planner project --pos MID --max-price 8 --top 20
 fpl-planner project --csv projections.csv
