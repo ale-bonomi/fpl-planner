@@ -21,7 +21,8 @@ from scipy.stats import nbinom, poisson
 
 from .config import DEF, FWD, GKP, MID, ModelParams, Scoring
 from .data import GameData
-from .team_strength import TeamRatings, difficulty, fixture_edge, fit_team_ratings, with_form
+from .market import TEAM_NAMES
+from .team_strength import TeamRatings, difficulty, fixture_edge, fit_team_ratings
 
 MONTHS = {m: i for i, m in enumerate(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
@@ -49,7 +50,8 @@ class Projections:
     detail: pd.DataFrame      # per-player components for the first gameweek
     fixture_text: pd.DataFrame  # team x gameweek, e.g. "ARS(H), che(a)"
     ratings: TeamRatings
-    official_gw: int | None = None  # gameweek whose points are FPL's published xP
+    official_gw: int | None = None  # gameweek FPL published an ep_next for
+    official_xp: pd.Series | None = None  # that number, kept off the objective
 
 
 # --------------------------------------------------------------------- rates
@@ -232,13 +234,39 @@ def _fixture_text(data: GameData, gws: list[int], ratings: TeamRatings) -> pd.Da
     return ft
 
 
+def _market_goals(teams: pd.DataFrame, market: pd.DataFrame | None) -> dict[tuple[int, int], tuple[float, float]]:
+    """Closing-line expected goals keyed by (home id, away id).
+
+    Missing teams are left unmatched. The caller then keeps the fitted lambda.
+    """
+    if market is None or len(market) == 0 or "lam_home" not in market.columns:
+        return {}
+    names: dict[str, int] = {}
+    for tid, row in teams.iterrows():
+        for col in ("name", "short_name"):
+            if col not in teams.columns or pd.isna(row[col]):
+                continue
+            raw = str(row[col])
+            names[raw] = int(tid)
+            names[TEAM_NAMES.get(raw, raw)] = int(tid)
+    out = {}
+    for match in market.itertuples(index=False):
+        home, away = names.get(str(match.home)), names.get(str(match.away))
+        if home is None or away is None:
+            continue
+        out[(home, away)] = (float(match.lam_home), float(match.lam_away))
+    return out
+
+
 def project(data: GameData, gws: list[int] | None = None, histories: dict | None = None,
-            scoring: Scoring | None = None, params: ModelParams | None = None) -> Projections:
+            scoring: Scoring | None = None, params: ModelParams | None = None,
+            market: pd.DataFrame | None = None) -> Projections:
     scoring = scoring or Scoring()
     p = params or ModelParams()
     gws = gws or data.remaining_gws
     pl = data.players
-    ratings = with_form(fit_team_ratings(pl, data.teams, data.fixtures, p), data.fixtures)
+    ratings = fit_team_ratings(pl, data.teams, data.fixtures, p, histories=histories)
+    market_goals = _market_goals(data.teams, market)
     rates = player_rates(pl, p)
     mm = minutes_model(data, histories, p)
     av = availability(data, gws)
@@ -260,21 +288,27 @@ def project(data: GameData, gws: list[int] | None = None, histories: dict | None
     fx = data.fixtures[data.fixtures["event"].isin(gws)]
     for gw in gws:
         gfx = fx[fx["event"] == gw]
-        # team -> list of (lam_for, lam_against)
-        per_team: dict[int, list[tuple[float, float]]] = {}
+        # team -> list of (fitted for, fitted against, against used for CS / conceded / saves)
+        per_team: dict[int, list[tuple[float, float, float]]] = {}
         for _, f in gfx.iterrows():
-            lh, la = ratings.expected_goals(int(f["team_h"]), int(f["team_a"]))
-            per_team.setdefault(int(f["team_h"]), []).append((lh, la))
-            per_team.setdefault(int(f["team_a"]), []).append((la, lh))
+            home_id, away_id = int(f["team_h"]), int(f["team_a"])
+            lh, la = ratings.expected_goals(home_id, away_id)
+            quoted = market_goals.get((home_id, away_id))
+            # Closing odds move clean sheets, goals conceded and saves only.
+            # Chance creation stays on the xG-fit lambda.
+            home_against = quoted[1] if quoted else la
+            away_against = quoted[0] if quoted else lh
+            per_team.setdefault(home_id, []).append((lh, la, home_against))
+            per_team.setdefault(away_id, []).append((la, lh, away_against))
         max_n = max((len(v) for v in per_team.values()), default=0)
         tot = np.zeros(len(pl)); tot_min = np.zeros(len(pl))
         comp = {k: np.zeros(len(pl)) for k in ("xg", "xa", "cs", "app", "defcon", "bonus", "saves")}
         a = av[gw].to_numpy()
         for k in range(max_n):
             lam_for = np.array([per_team[t][k][0] if t in per_team and len(per_team[t]) > k else np.nan for t in team])
-            lam_ag = np.array([per_team[t][k][1] if t in per_team and len(per_team[t]) > k else np.nan for t in team])
+            lam_def = np.array([per_team[t][k][2] if t in per_team and len(per_team[t]) > k else np.nan for t in team])
             plays = ~np.isnan(lam_for)
-            lam_for = np.nan_to_num(lam_for); lam_ag = np.nan_to_num(lam_ag)
+            lam_for = np.nan_to_num(lam_for); lam_def = np.nan_to_num(lam_def)
             rot = 1.0 if k == 0 else p.dgw_rotation
             ps = mm["p_start"].to_numpy() * a * rot * plays
             psub = mm["p_sub"].to_numpy() * a * plays
@@ -285,14 +319,14 @@ def project(data: GameData, gws: list[int] | None = None, histories: dict | None
             emins = ps * mps + psub * mm["sub_mins"].to_numpy()
             frac = emins / 90.0
             att_mult = np.where(avg_for > 0, lam_for / avg_for, 1.0)
-            opp_mult = np.where(avg_against > 0, lam_ag / avg_against, 1.0)
+            opp_mult = np.where(avg_against > 0, lam_def / avg_against, 1.0)
 
             xg = rates["xg90"].to_numpy() * frac * att_mult
             xa = rates["xa90"].to_numpy() * frac * att_mult
             app = p60 * scoring.appearance_60 + (p_any - p60) * scoring.appearance_lt60
             on_frac = np.clip(mps / 90.0, 0, 1)
-            cs = p60 * np.exp(-lam_ag * on_frac) * cs_pts
-            gc = ps * _expected_floor_div(lam_ag * on_frac, 2) * gc_pts
+            cs = p60 * np.exp(-lam_def * on_frac) * cs_pts
+            gc = ps * _expected_floor_div(lam_def * on_frac, 2) * gc_pts
             sv = ps * _expected_floor_div(rates["saves90"].to_numpy() * on_frac * opp_mult, 3) * scoring.saves_per_3
             dc_lam = rates["defcon90"].to_numpy() * on_frac
             dc = np.where(dthr > 0, ps * _prob_at_least(dc_lam, np.maximum(dthr, 1), p.defcon_dispersion), 0) * scoring.defcon_points
@@ -317,28 +351,25 @@ def project(data: GameData, gws: list[int] | None = None, histories: dict | None
     if detail is None:
         detail = pd.DataFrame(index=pl.index)
     ev = ev.round(3)
-    official_gw = _use_official_xp(ev, pl, data.next_gw, detail, gws)
+    official_gw, official_xp = _official_xp(pl, data.next_gw)
     return Projections(ev=ev, xmins=xm.round(1), detail=detail,
                        fixture_text=_fixture_text(data, gws, ratings), ratings=ratings,
-                       official_gw=official_gw)
+                       official_gw=official_gw, official_xp=official_xp)
 
 
-def _use_official_xp(ev: pd.DataFrame, players: pd.DataFrame, next_gw: int,
-                     detail: pd.DataFrame, gws: list[int]) -> int | None:
-    """Replace the upcoming gameweek with FPL's published expected points.
+def _official_xp(players: pd.DataFrame, next_gw: int) -> tuple[int | None, pd.Series | None]:
+    """FPL's published ``ep_next``, recorded and then left unused.
 
-    The API only publishes that number for the next gameweek (``ep_next``).
-    Later gameweeks keep the model.
+    It is almost the same number as ``ep_this`` and does not follow the fixture,
+    so a one-week squad built from it chases the wrong players. Every gameweek,
+    including a Free Hit, is scored with this model instead.
     """
-    if next_gw not in ev.columns or "ep_next" not in players.columns:
-        return None
+    if "ep_next" not in players.columns:
+        return None, None
     xp = pd.to_numeric(players["ep_next"], errors="coerce")
     if int(xp.notna().sum()) < 20:
-        return None
-    ev[next_gw] = xp.reindex(ev.index).where(xp.reindex(ev.index).notna(), ev[next_gw])
-    if gws and gws[0] == next_gw and "xpts" in detail.columns:
-        detail["xpts"] = ev[next_gw]
-    return next_gw
+        return None, None
+    return next_gw, xp
 
 
 def fetch_histories(client, data: GameData, ids) -> dict[int, dict]:

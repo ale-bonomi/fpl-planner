@@ -15,7 +15,7 @@ $ fpl-planner plan 1234567
 Team: Bonomi FC  |  bank £0.4m  |  FT 2  |  chips: wildcard(GW14-19), freehit(GW14-19), ...
 
 === GW14: what to do now ===
-  OUT Player A (ABC MID £7.5)  ->  IN Player B (XYZ MID £8.0)   (+6.8 xPts over horizon)
+  OUT Player A (ABC MID £7.5)  ->  IN Player B (XYZ MID £8.0)   (+1.4 xPts this week, +5.4 later)  XYZ(H) 2
   Captain: ...   Vice: ...
   Starting XI: ...
   Bench (order): ...
@@ -49,9 +49,13 @@ Python 3.10+. Dependencies are only `numpy`, `pandas`, `scipy` (its bundled HiGH
 Your team ID is the number in the URL of your FPL "Points" page: `fantasy.premierleague.com/entry/<ID>/event/14`.
 
 ```bash
-# Transfer + chip plan (6 GW horizon by default)
+# Transfer + chip plan. Default is short term (6 gameweeks).
 fpl-planner plan 1234567
-fpl-planner plan 1234567 --horizon 8 --ft 2          # override free transfers
+fpl-planner plan 1234567 --mode single              # this gameweek only
+fpl-planner plan 1234567 --mode 3                   # next 3 gameweeks (also 2 or 4)
+fpl-planner plan 1234567 --mode medium              # 12 gameweeks
+fpl-planner plan 1234567 --mode long                # every remaining gameweek
+fpl-planner plan 1234567 --horizon 8 --ft 2          # override the mode's length
 fpl-planner plan 1234567 --chip fh:16 --chip bb:25   # force chips (wc / fh / bb / tc)
 fpl-planner plan 1234567 --ban Haaland --lock Salah  # by web name or player id
 fpl-planner plan 1234567 --no-chips --json plan.json
@@ -114,13 +118,23 @@ fpl-planner --offline /tmp/fpl-demo plan 999
 
 ### 2. Transfer optimizer (`optimizer.py`)
 
-A mixed-integer program over the horizon (default 6 GWs) solved with HiGHS:
+A mixed-integer program solved with HiGHS. `--mode` chooses how far it looks:
+
+| mode | gameweeks | later weeks |
+|---|---|---|
+| `single` | this one | ignored. This is also how a Free Hit squad is chosen |
+| `2`, `3`, `4` | that many | discounted by 0.95 per week |
+| `short` | 6 (default) | discounted by 0.88 per week |
+| `medium` | 12 | discounted by 0.94 per week |
+| `long` | the rest of the season | discounted by 0.97 per week |
+
+`--horizon` overrides the length. In every mode the solver has:
 
 - variables per player/GW: in squad, in XI, captain, transferred in/out, plus Triple Captain and Bench Boost variables in eligible weeks
 - exact rules: 15-man squad 2/5/5/3, valid formation, max 3 per club, budget using your real **selling prices** (half of any rise, rounded down), free transfers +1/week capped at 5, −4 per extra transfer, Wildcard makes the week's transfers free, one chip per week, chip windows
-- objective: discounted xPts (default 0.88 per week, since far-away projections are less reliable) for the XI and captain, plus chip effects and a small weight on bench players (auto-subs), minus hits, plus a value for free transfers still banked at the end
+- objective: discounted xPts for the XI and captain, plus chip effects and a small weight on bench players (auto-subs), minus hits, plus a value for free transfers still banked at the end. Single-gameweek mode does not pay you for banking a transfer
 
-**Free Hit** is evaluated as a scenario: for the most promising weeks the model is re-solved with the real squad frozen that week and the best one-week squad's points added. This is exact for a one-week chip and far faster than modelling two squads at once.
+**Free Hit** is a one-week squad. The players are chosen to maximise that gameweek only: a goalkeeper who scores later, or who looks good on FPL's published `ep_next`, is not brought in for this week. The real squad is frozen and restored the week after. FPL's `ep_next` is stored and not used, because it barely moves from this week's published number and does not follow the fixture.
 
 Re-run every week. Only this week's moves are firm, and the later weeks show where the plan is heading.
 

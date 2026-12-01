@@ -77,6 +77,34 @@ class ModelParams:
     bonus_attack_share: float = 0.4 # share of bonus that scales with fixture attack
 
 
+# horizon, per-week discount, value of a free transfer still banked at the end.
+# ``None`` horizon means every remaining gameweek.
+# Single looks at this gameweek only, which is also how a Free Hit squad is chosen.
+# 2, 3 and 4 look a few weeks ahead, discounted a little less than the 6-week plan.
+# Short is the default. Medium and long let later weeks count, with a milder discount
+# so the extra weeks are not ignored.
+_FEW = (0.95, 1.2)  # discount, value of a banked free transfer
+PLAN_MODES = {
+    "single": (1, 1.0, 0.0),
+    "2": (2, *_FEW),
+    "3": (3, *_FEW),
+    "4": (4, *_FEW),
+    "short": (6, 0.88, 1.5),
+    "medium": (12, 0.94, 1.5),
+    "long": (None, 0.97, 1.5),
+}
+
+MODE_LABELS = {
+    "single": "this gameweek only",
+    "2": "next 2 gameweeks",
+    "3": "next 3 gameweeks",
+    "4": "next 4 gameweeks",
+    "short": "short term",
+    "medium": "medium term",
+    "long": "long term",
+}
+
+
 @dataclass
 class PlannerParams:
     horizon: int = 6
@@ -90,5 +118,18 @@ class PlannerParams:
     time_limit: float = 60.0
     mip_gap: float = 0.005
     allow_chips: bool = True
+    mode: str = "short"
     # Assumption: FTs are kept (and still accrue +1) on Wildcard/Free Hit weeks.
     ft_accrue_on_chip: bool = True
+
+
+def apply_plan_mode(pp: PlannerParams, mode: str, remaining: int) -> PlannerParams:
+    """Set horizon, discount and banked-transfer value from a named mode."""
+    horizon, discount, ft_value = PLAN_MODES[mode]
+    pp.mode = mode
+    pp.horizon = remaining if horizon is None else min(remaining, horizon)
+    pp.discount = discount
+    pp.ft_value = ft_value
+    if mode == "long":
+        pp.mip_gap = max(pp.mip_gap, 0.01)
+    return pp

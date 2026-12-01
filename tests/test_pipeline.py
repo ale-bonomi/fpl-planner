@@ -6,9 +6,10 @@ import pytest
 from fplplanner.api import FPLClient
 from fplplanner.chips import chip_calendar
 from fplplanner.cli import main
-from fplplanner.config import MAX_PER_TEAM, SQUAD_LIMITS, PlannerParams
+from fplplanner.config import MAX_PER_TEAM, SQUAD_LIMITS, PlannerParams, apply_plan_mode
 from fplplanner.data import load_game_data
-from fplplanner.optimizer import best_squad_value, optimize, plan_with_chips
+from fplplanner.optimizer import best_squad_value, best_xi_points, optimize, plan_with_chips, squad_sell_value
+from fplplanner.report import free_hit_moves, plan_report, split_free_hit
 from fplplanner.projections import fetch_histories, project
 from fplplanner.squad import derive_free_transfers, load_manager_team, selling_price
 from tests.synthetic import ENTRY_ID, NEXT_GW, generate
@@ -46,16 +47,59 @@ def test_projections_sane(env):
     assert (ev.loc[inj, NEXT_GW] == 0).all()
 
 
-def test_official_xp_replaces_the_next_gameweek(env):
+def test_official_xp_does_not_replace_the_model(env):
     _, _, data, _, _ = env
     data.players["ep_next"] = "3.5"
     try:
         proj = project(data, histories={}, gws=[data.next_gw, data.next_gw + 1])
         assert proj.official_gw == data.next_gw
-        assert (proj.ev[data.next_gw] == 3.5).all()
-        assert not (proj.ev[data.next_gw + 1] == 3.5).all()
+        assert (proj.official_xp == 3.5).all()
+        assert not (proj.ev[data.next_gw] == 3.5).all()
     finally:
         del data.players["ep_next"]
+
+
+def test_plan_modes():
+    pp = PlannerParams()
+    apply_plan_mode(pp, "single", 26)
+    assert (pp.horizon, pp.discount, pp.ft_value) == (1, 1.0, 0.0)
+    apply_plan_mode(pp, "2", 26)
+    assert (pp.horizon, pp.discount, pp.ft_value) == (2, 0.95, 1.2)
+    apply_plan_mode(pp, "3", 26)
+    assert pp.horizon == 3 and pp.discount == 0.95
+    apply_plan_mode(pp, "4", 26)
+    assert pp.horizon == 4
+    apply_plan_mode(pp, "4", 2)
+    assert pp.horizon == 2
+    apply_plan_mode(pp, "short", 26)
+    assert pp.horizon == 6 and pp.discount == 0.88
+    apply_plan_mode(pp, "medium", 26)
+    assert pp.horizon == 12 and pp.discount == 0.94
+    apply_plan_mode(pp, "long", 26)
+    assert pp.horizon == 26 and pp.discount == 0.97
+    apply_plan_mode(pp, "medium", 4)
+    assert pp.horizon == 4
+
+
+def test_free_hit_uses_only_this_gameweek(env):
+    _, _, data, team, proj = env
+    gws = data.remaining_gws[:4]
+    ev = proj.ev[gws].copy()
+    gks = data.players.index[data.players["element_type"] == 1]
+    later, now = int(gks[0]), int(gks[1])
+    ev.loc[later, gws[0]] = 0.1
+    ev.loc[later, gws[1:]] = 30
+    ev.loc[now, gws[0]] = 30
+    ev.loc[now, gws[1:]] = 0.1
+    pp = PlannerParams(horizon=4, time_limit=60, mode="single")
+    plan = plan_with_chips(ev, data.players, team.players, team.bank, team.free_transfers,
+                           team.chips_available, team.selling_price, pp,
+                           force_chips={gws[0]: "freehit"})
+    fh = plan.gws[0]
+    assert fh.chip == "freehit"
+    assert now in fh.lineup
+    assert later not in fh.lineup
+    assert any("this gameweek only" in n for n in plan.notes)
 
 
 def test_blank_and_double(env):
@@ -130,10 +174,43 @@ def test_chips_and_free_hit(env):
     fh = plan.gws[2]
     assert fh.chip == "freehit"
     _check_squad(data, fh.squad)
+    text = plan_report(data, plan, proj, team.players)
+    assert "Free Hit" in text and f"GW{fh.gw}" in text
     # the real squad is unchanged across the free hit week
     assert set(plan.gws[3].squad) - set(plan.gws[3].transfers_in) <= set(plan.gws[1].squad)
     used = [g.chip for g in plan.gws if g.chip]
     assert len(used) == len(set(used))
+
+
+def test_free_hit_report_pairs_starters_with_starters():
+    import pandas as pd
+    players = pd.DataFrame({
+        "element_type": [4, 4, 3, 3],
+        "web_name": ["Haaland", "McBurnie", "Rogers", "Wharton"],
+        "pos": ["FWD", "FWD", "MID", "MID"],
+        "price": [15.7, 5.6, 8.2, 5.3],
+        "team": [1, 2, 3, 4],
+    }, index=[1, 2, 3, 4])
+
+    class Data:
+        pass
+
+    class Proj:
+        ev = pd.DataFrame({13: [5.5, 4.2, 7.1, 3.3]}, index=[1, 2, 3, 4])
+
+    data = Data()
+    data.players = players
+    data.teams = pd.DataFrame({"short_name": ["AAA", "BBB", "CCC", "DDD"]}, index=[1, 2, 3, 4])
+    data.name = lambda pid: players.loc[pid, "web_name"]
+    # McBurnie would start, Wharton is only there to fill the bench.
+    pairs, funding, bench = split_free_hit(data, Proj(), 13, outs=[1, 3], ins=[2, 4], lineup=[2])
+    assert pairs == [(1, 2)]
+    assert funding == [3]
+    assert bench == [4]
+    text = "\n".join(free_hit_moves(data, Proj(), 13, [1, 3], [2, 4], [2]))
+    assert "Haaland" in text and "McBurnie" in text
+    assert "Wharton" in text and "to fill the squad" in text
+    assert "Rogers" in text and "fund the XI" in text
 
 
 def test_free_hit_budget(env):
@@ -142,6 +219,38 @@ def test_free_hit_budget(env):
     pts, sq, _ = best_squad_value(proj.ev[NEXT_GW], data.players, 100.0, pool)
     _check_squad(data, sq)
     assert data.players.loc[sq, "price"].sum() <= 100.0 + 1e-6
+    assert pts == pytest.approx(best_xi_points(proj.ev[NEXT_GW], data.players, sq)[0])
+
+
+def test_prefer_bonus_is_not_reported_as_points():
+    import pandas as pd
+    ids = [101, 102, 103, *range(201, 206), *range(301, 306), *range(401, 404)]
+    pos = [1, 1, 1, *([2] * 5), *([3] * 5), *([4] * 3)]
+    players = pd.DataFrame({
+        "element_type": pos,
+        "team": [i % 6 + 1 for i in range(len(ids))],
+        "price": 5.0,
+    }, index=ids)
+    ev = pd.Series(0.4, index=ids)
+    ev[101], ev[102], ev[103] = 2.0, 0.4, 0.4
+    plain, squad, _ = best_squad_value(ev, players, 100.0, ids)
+    kept, owned, _ = best_squad_value(ev, players, 100.0, ids, prefer=[102])
+    assert plain == pytest.approx(kept)
+    assert plain == pytest.approx(best_xi_points(ev, players, squad)[0])
+    assert 102 in owned and 103 not in owned
+
+
+def test_free_hit_budget_uses_the_squad_held_that_week():
+    import pandas as pd
+    players = pd.DataFrame({"price": [10.0, 8.0, 6.0]}, index=[1, 2, 3])
+    # Started with player 1, who now sells for less than he costs.
+    # A later squad that bought player 3 can only sell him for the price paid.
+    original = squad_sell_value(players, [1], bank=2.0, selling_price={1: 9.0}, original={1})
+    later = squad_sell_value(players, [3], bank=5.0, selling_price={1: 9.0}, original={1})
+    assert original == pytest.approx(11.0)
+    assert later == pytest.approx(11.0)
+    rebought = squad_sell_value(players, [1], bank=0.5, selling_price={1: 9.0}, original={1})
+    assert rebought == pytest.approx(9.5)
 
 
 def test_chip_calendar(env):

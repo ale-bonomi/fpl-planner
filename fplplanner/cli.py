@@ -1,7 +1,7 @@
 """Command line interface.
 
     fpl-planner project  [--pos MID] [--top 30] [--max-price 7.5]
-    fpl-planner plan     <team_id> [--horizon 6] [--ft 2] [--no-chips] [--chip wildcard:15]
+    fpl-planner plan     <team_id> [--mode 2|3|4|short|medium|long|single] [--horizon N]
     fpl-planner lineup   <team_id> [--horizon 6]
     fpl-planner chips    <team_id>
     fpl-planner concede  "Hull City 2-0 Brighton" --side left --side center
@@ -22,7 +22,7 @@ import sys
 from .api import DEFAULT_CACHE, FPLClient
 from .concessions import format_summary, goal_rows, load_log, normalise_side, parse_scoreline, record_match
 from .chips import chip_calendar
-from .config import PlannerParams
+from .config import MODE_LABELS, PlannerParams, apply_plan_mode
 from .data import load_game_data
 from .matchups import format_matchups
 from .optimizer import best_xi_points, plan_with_chips
@@ -33,7 +33,7 @@ from .report import (
 )
 from .roles import DEFAULT_PATH, format_roles, import_squad_positions, load_roles, set_role, sync_players
 from .squad import load_manager_team, load_squad_file
-from .team_strength import fit_team_ratings, with_form
+from .team_strength import fit_team_ratings
 
 
 def _client(args) -> FPLClient:
@@ -75,8 +75,6 @@ def cmd_project(args):
     data = load_game_data(client)
     proj = _projections(client, data, history_top=args.history_top)
     print(f"Projected points from GW{data.next_gw}")
-    if proj.official_gw:
-        print(f"GW{proj.official_gw} is FPL's published expected points. Later gameweeks use our model.")
     print(projections_table(data, proj, top=args.top, pos=args.pos, max_price=args.max_price,
                             horizon=args.horizon))
     if args.csv:
@@ -89,7 +87,11 @@ def cmd_plan(args):
     data = load_game_data(client)
     team = _team(client, data, args)
     proj = _projections(client, data, extra_ids=team.players, history_top=args.history_top)
-    pp = PlannerParams(horizon=args.horizon, time_limit=args.time_limit, allow_chips=not args.no_chips)
+    pp = PlannerParams(allow_chips=not args.no_chips)
+    apply_plan_mode(pp, args.mode, len(data.remaining_gws))
+    if args.horizon is not None:
+        pp.horizon = min(args.horizon, len(data.remaining_gws))
+    pp.time_limit = args.time_limit if args.time_limit is not None else (120.0 if args.mode == "long" else 60.0)
     if args.hit_cost is not None:
         pp.hit_cost = args.hit_cost
     gws = [g for g in data.remaining_gws][:pp.horizon]
@@ -100,10 +102,9 @@ def cmd_plan(args):
         force[int(gw)] = {"wc": "wildcard", "fh": "freehit", "bb": "bboost", "tc": "3xc"}.get(name, name)
     print(f"Team: {team.name}  |  bank £{team.bank:.1f}m  |  FT {team.free_transfers}  |  chips: "
           + (", ".join(f"{c}(GW{s}-{e})" for c, s, e in team.chips_available) or "none"))
+    print(f"Mode: {MODE_LABELS[pp.mode]}, {len(gws)} gameweek{'s' if len(gws) != 1 else ''}")
     for n in team.notes:
         print(f"  note: {n}")
-    if proj.official_gw:
-        print(f"GW{proj.official_gw} uses FPL's published expected points. Later gameweeks use our model.")
     print("Optimising...", flush=True)
     plan = plan_with_chips(ev, data.players, team.players, team.bank, team.free_transfers,
                            team.chips_available, team.selling_price, pp, force_chips=force,
@@ -135,8 +136,6 @@ def cmd_lineup(args):
     proj = _projections(client, data, extra_ids=team.players, history_top=args.history_top)
     gws = [g for g in data.remaining_gws][:args.horizon]
     print(f"Team: {team.name}  |  starting XI by expected points")
-    if proj.official_gw:
-        print(f"GW{proj.official_gw} uses FPL's published expected points. Later gameweeks use our model.")
     for n in team.notes:
         print(f"  note: {n}")
     for gw in gws:
@@ -172,7 +171,7 @@ def _ask_sides(home, hs, away, aws) -> list[str]:
 def cmd_fixtures(args):
     client = _client(args)
     data = load_game_data(client)
-    ratings = with_form(fit_team_ratings(data.players, data.teams, data.fixtures), data.fixtures)
+    ratings = fit_team_ratings(data.players, data.teams, data.fixtures)
     gws = data.remaining_gws[:args.horizon]
     print(fixture_difficulty_table(data, ratings, gws))
 
@@ -280,8 +279,10 @@ def main(argv=None):
 
     p = sub.add_parser("plan", help="transfer + chip plan for your team")
     team_args(p)
-    p.add_argument("--horizon", type=int, default=6)
-    p.add_argument("--time-limit", type=float, default=60)
+    p.add_argument("--mode", choices=["single", "2", "3", "4", "short", "medium", "long"], default="short",
+                   help="single = this gameweek; 2, 3, or 4 = that many gameweeks; short = 6; medium = 12; long = the rest of the season")
+    p.add_argument("--horizon", type=int, help="override how many gameweeks the mode looks ahead")
+    p.add_argument("--time-limit", type=float, help="solver seconds (60, or 120 for long)")
     p.add_argument("--hit-cost", type=float)
     p.add_argument("--no-chips", action="store_true", help="never play chips in the horizon")
     p.add_argument("--chip", action="append", help="force a chip, e.g. wc:15, fh:18, bb:24, tc:24")
