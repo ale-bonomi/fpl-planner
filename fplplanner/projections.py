@@ -21,7 +21,7 @@ from scipy.stats import nbinom, poisson
 
 from .config import DEF, FWD, GKP, MID, ModelParams, Scoring
 from .data import GameData
-from .team_strength import TeamRatings, fit_team_ratings
+from .team_strength import TeamRatings, difficulty, fixture_edge, fit_team_ratings, with_form
 
 MONTHS = {m: i for i, m in enumerate(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
@@ -49,6 +49,7 @@ class Projections:
     detail: pd.DataFrame      # per-player components for the first gameweek
     fixture_text: pd.DataFrame  # team x gameweek, e.g. "ARS(H), che(a)"
     ratings: TeamRatings
+    official_gw: int | None = None  # gameweek whose points are FPL's published xP
 
 
 # --------------------------------------------------------------------- rates
@@ -218,14 +219,15 @@ def availability(data: GameData, gws: list[int]) -> pd.DataFrame:
 
 
 # --------------------------------------------------------------- projection
-def _fixture_text(data: GameData, gws: list[int]) -> pd.DataFrame:
+def _fixture_text(data: GameData, gws: list[int], ratings: TeamRatings) -> pd.DataFrame:
     short = data.teams["short_name"] if "short_name" in data.teams else data.teams.index.astype(str)
     ft = pd.DataFrame("", index=data.teams.index, columns=gws)
     fx = data.fixtures[data.fixtures["event"].isin(gws)]
     for _, f in fx.sort_values("kickoff_time" if "kickoff_time" in fx else "id").iterrows():
         g = int(f["event"])
         for team, opp, tag in ((f["team_h"], f["team_a"], "H"), (f["team_a"], f["team_h"], "a")):
-            s = f"{short[opp]}({tag})"
+            mark = difficulty(fixture_edge(ratings, int(team), int(opp), tag == "H"))
+            s = f"{short[opp]}({tag}) {mark}"
             ft.at[team, g] = s if not ft.at[team, g] else ft.at[team, g] + ", " + s
     return ft
 
@@ -236,7 +238,7 @@ def project(data: GameData, gws: list[int] | None = None, histories: dict | None
     p = params or ModelParams()
     gws = gws or data.remaining_gws
     pl = data.players
-    ratings = fit_team_ratings(pl, data.teams, data.fixtures, p)
+    ratings = with_form(fit_team_ratings(pl, data.teams, data.fixtures, p), data.fixtures)
     rates = player_rates(pl, p)
     mm = minutes_model(data, histories, p)
     av = availability(data, gws)
@@ -314,8 +316,29 @@ def project(data: GameData, gws: list[int] | None = None, histories: dict | None
 
     if detail is None:
         detail = pd.DataFrame(index=pl.index)
-    return Projections(ev=ev.round(3), xmins=xm.round(1), detail=detail,
-                       fixture_text=_fixture_text(data, gws), ratings=ratings)
+    ev = ev.round(3)
+    official_gw = _use_official_xp(ev, pl, data.next_gw, detail, gws)
+    return Projections(ev=ev, xmins=xm.round(1), detail=detail,
+                       fixture_text=_fixture_text(data, gws, ratings), ratings=ratings,
+                       official_gw=official_gw)
+
+
+def _use_official_xp(ev: pd.DataFrame, players: pd.DataFrame, next_gw: int,
+                     detail: pd.DataFrame, gws: list[int]) -> int | None:
+    """Replace the upcoming gameweek with FPL's published expected points.
+
+    The API only publishes that number for the next gameweek (``ep_next``).
+    Later gameweeks keep the model.
+    """
+    if next_gw not in ev.columns or "ep_next" not in players.columns:
+        return None
+    xp = pd.to_numeric(players["ep_next"], errors="coerce")
+    if int(xp.notna().sum()) < 20:
+        return None
+    ev[next_gw] = xp.reindex(ev.index).where(xp.reindex(ev.index).notna(), ev[next_gw])
+    if gws and gws[0] == next_gw and "xpts" in detail.columns:
+        detail["xpts"] = ev[next_gw]
+    return next_gw
 
 
 def fetch_histories(client, data: GameData, ids) -> dict[int, dict]:

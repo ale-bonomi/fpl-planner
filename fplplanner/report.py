@@ -9,12 +9,45 @@ from .data import GameData
 from .lineup import WeekXI, suggest_lineup
 from .optimizer import Plan
 from .projections import Projections
+from .team_strength import TeamRatings, difficulty, fixture_edge
 
 
 def _n(data: GameData, pid: int) -> str:
     r = data.players.loc[pid]
     short = data.teams.loc[r["team"], "short_name"] if "short_name" in data.teams else r["team"]
     return f"{r['web_name']} ({short} {r['pos']} £{r['price']:.1f})"
+
+
+def fixture_difficulty_table(data: GameData, ratings: TeamRatings, gws: list[int]) -> str:
+    """Our 1–5 mark for each remaining fixture. 1 is easiest, 5 is hardest.
+
+    The mark comes from expected goals for minus expected goals against, after
+    the last six results have been allowed to move each team's rating. FPL's
+    own mark is shown when the feed includes it.
+    """
+    short = data.teams["short_name"] if "short_name" in data.teams.columns else data.teams.index.astype(str)
+    has_fpl = "team_h_difficulty" in data.fixtures.columns
+    lines = ["Difficulty is 1 (easiest) to 5 (hardest), from recent form. FPL's mark is in parentheses.", ""]
+    fx = data.fixtures[data.fixtures["event"].isin(gws)].sort_values(["event", "id"] if "id" in data.fixtures.columns else ["event"])
+    current = None
+    for _, f in fx.iterrows():
+        gw = int(f["event"])
+        if gw != current:
+            if current is not None:
+                lines.append("")
+            lines.append(f"GW{gw}")
+            current = gw
+        for team, opp, at_home, fpl_col in (
+            (f["team_h"], f["team_a"], True, "team_h_difficulty"),
+            (f["team_a"], f["team_h"], False, "team_a_difficulty"),
+        ):
+            mark = difficulty(fixture_edge(ratings, int(team), int(opp), at_home))
+            venue = "H" if at_home else "A"
+            fpl = ""
+            if has_fpl and pd.notna(f[fpl_col]):
+                fpl = f"  (FPL {int(f[fpl_col])})"
+            lines.append(f"  {short[team]} ({venue}) vs {short[opp]:<4} {mark}{fpl}")
+    return "\n".join(lines)
 
 
 def projections_table(data: GameData, proj: Projections, top: int = 30, pos: str | None = None,

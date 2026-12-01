@@ -46,6 +46,18 @@ def test_projections_sane(env):
     assert (ev.loc[inj, NEXT_GW] == 0).all()
 
 
+def test_official_xp_replaces_the_next_gameweek(env):
+    _, _, data, _, _ = env
+    data.players["ep_next"] = "3.5"
+    try:
+        proj = project(data, histories={}, gws=[data.next_gw, data.next_gw + 1])
+        assert proj.official_gw == data.next_gw
+        assert (proj.ev[data.next_gw] == 3.5).all()
+        assert not (proj.ev[data.next_gw + 1] == 3.5).all()
+    finally:
+        del data.players["ep_next"]
+
+
 def test_blank_and_double(env):
     _, _, data, _, proj = env
     fx = data.fixtures

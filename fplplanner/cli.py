@@ -7,6 +7,7 @@
     fpl-planner concede  "Hull City 2-0 Brighton" --side left --side center
     fpl-planner roles sync
     fpl-planner roles set Salah "right winger"
+    fpl-planner fixtures [--horizon 6]
     fpl-planner matchups [--gw 15]
     fpl-planner snapshot <out_dir> [--team <team_id>]
 
@@ -26,9 +27,13 @@ from .data import load_game_data
 from .matchups import format_matchups
 from .optimizer import best_xi_points, plan_with_chips
 from .projections import fetch_histories, project, quick_candidates
-from .report import chip_report, format_sheet, plan_report, plan_to_dict, projections_table, week_sheet
+from .report import (
+    chip_report, fixture_difficulty_table, format_sheet, plan_report, plan_to_dict,
+    projections_table, week_sheet,
+)
 from .roles import DEFAULT_PATH, format_roles, import_squad_positions, load_roles, set_role, sync_players
 from .squad import load_manager_team, load_squad_file
+from .team_strength import fit_team_ratings, with_form
 
 
 def _client(args) -> FPLClient:
@@ -70,6 +75,8 @@ def cmd_project(args):
     data = load_game_data(client)
     proj = _projections(client, data, history_top=args.history_top)
     print(f"Projected points from GW{data.next_gw}")
+    if proj.official_gw:
+        print(f"GW{proj.official_gw} is FPL's published expected points. Later gameweeks use our model.")
     print(projections_table(data, proj, top=args.top, pos=args.pos, max_price=args.max_price,
                             horizon=args.horizon))
     if args.csv:
@@ -95,6 +102,8 @@ def cmd_plan(args):
           + (", ".join(f"{c}(GW{s}-{e})" for c, s, e in team.chips_available) or "none"))
     for n in team.notes:
         print(f"  note: {n}")
+    if proj.official_gw:
+        print(f"GW{proj.official_gw} uses FPL's published expected points. Later gameweeks use our model.")
     print("Optimising...", flush=True)
     plan = plan_with_chips(ev, data.players, team.players, team.bank, team.free_transfers,
                            team.chips_available, team.selling_price, pp, force_chips=force,
@@ -126,6 +135,8 @@ def cmd_lineup(args):
     proj = _projections(client, data, extra_ids=team.players, history_top=args.history_top)
     gws = [g for g in data.remaining_gws][:args.horizon]
     print(f"Team: {team.name}  |  starting XI by expected points")
+    if proj.official_gw:
+        print(f"GW{proj.official_gw} uses FPL's published expected points. Later gameweeks use our model.")
     for n in team.notes:
         print(f"  note: {n}")
     for gw in gws:
@@ -156,6 +167,14 @@ def _ask_sides(home, hs, away, aws) -> list[str]:
             except ValueError as e:
                 print(e)
     return sides
+
+
+def cmd_fixtures(args):
+    client = _client(args)
+    data = load_game_data(client)
+    ratings = with_form(fit_team_ratings(data.players, data.teams, data.fixtures), data.fixtures)
+    gws = data.remaining_gws[:args.horizon]
+    print(fixture_difficulty_table(data, ratings, gws))
 
 
 def cmd_concede(args):
@@ -297,6 +316,10 @@ def main(argv=None):
     p.add_argument("--role-filter", help="only players with this role")
     p.add_argument("--file", help="JSON file (default: data/player_roles.json)")
     p.set_defaults(func=cmd_roles)
+
+    p = sub.add_parser("fixtures", help="form-based fixture difficulty for the coming weeks")
+    p.add_argument("--horizon", type=int, default=6)
+    p.set_defaults(func=cmd_fixtures)
 
     p = sub.add_parser("matchups", help="who last week's starters face, by role")
     p.add_argument("--gw", type=int, help="gameweek (default: the next one)")
