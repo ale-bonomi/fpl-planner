@@ -67,6 +67,10 @@ fpl-planner chips 1234567
 fpl-planner lineup 1234567
 fpl-planner lineup 1234567 --horizon 6
 
+# Squad rating out of 100. 100 is the best 15 your squad value can buy.
+fpl-planner rate 1234567
+fpl-planner rate 1234567 --horizon 5
+
 # Which side of the goal a team conceded. Left is the conceding team's left.
 fpl-planner concede "Hull City 2-0 Brighton" --side left --side center
 fpl-planner concede --show

@@ -3,6 +3,7 @@
     fpl-planner project  [--pos MID] [--top 30] [--max-price 7.5]
     fpl-planner plan     <team_id> [--mode 2|3|4|short|medium|long|single] [--horizon N]
     fpl-planner lineup   <team_id> [--horizon 6]
+    fpl-planner rate     <team_id> [--horizon 5]
     fpl-planner chips    <team_id>
     fpl-planner concede  "Hull City 2-0 Brighton" --side left --side center
     fpl-planner roles sync
@@ -26,10 +27,11 @@ from .config import MODE_LABELS, PlannerParams, apply_plan_mode
 from .data import load_game_data
 from .matchups import format_matchups
 from .optimizer import best_xi_points, plan_with_chips
+from .rating import rate_team
 from .projections import fetch_histories, project, quick_candidates
 from .report import (
     chip_report, fixture_difficulty_table, format_sheet, plan_report, plan_to_dict,
-    projections_table, week_sheet,
+    projections_table, team_rating_report, week_sheet,
 )
 from .roles import DEFAULT_PATH, format_roles, import_squad_positions, load_roles, set_role, sync_players
 from .squad import load_manager_team, load_squad_file
@@ -142,6 +144,21 @@ def cmd_lineup(args):
         sheet = week_sheet(data, proj, team.players, gw)
         print(f"\nGW{gw}  ({sheet.xpts:.1f} xPts with captain)")
         print("\n".join(format_sheet(data, sheet)))
+
+
+def cmd_rate(args):
+    client = _client(args)
+    data = load_game_data(client)
+    team = _team(client, data, args)
+    gws = data.remaining_gws[:args.horizon]
+    proj = _projections(client, data, extra_ids=team.players, history_top=args.history_top, gws=gws)
+    print(f"Team: {team.name}  |  bank £{team.bank:.1f}m")
+    for n in team.notes:
+        print(f"  note: {n}")
+    print(f"Rating GW{gws[0]}–GW{gws[-1]} against the best squad this budget can buy...", flush=True)
+    rating = rate_team(proj.ev[gws], data.players, team.players, team.bank, team.selling_price)
+    print()
+    print(team_rating_report(data, rating))
 
 
 def cmd_chips(args):
@@ -298,6 +315,11 @@ def main(argv=None):
     p.add_argument("--horizon", type=int, default=6)
     p.set_defaults(func=cmd_lineup)
 
+    p = sub.add_parser("rate", help="score your squad out of 100 against the best squad your money can buy")
+    team_args(p)
+    p.add_argument("--horizon", type=int, default=5, help="gameweeks in the team rating (default 5)")
+    p.set_defaults(func=cmd_rate)
+
     p = sub.add_parser("chips", help="season-long chip calendar")
     team_args(p)
     p.set_defaults(func=cmd_chips)
@@ -338,7 +360,7 @@ def main(argv=None):
         ap.error("roles set needs a player and a role")
     if args.cmd == "roles" and args.action == "import" and not args.player:
         ap.error("roles import needs the path of the squad JSON")
-    if args.cmd in ("plan", "chips", "lineup") and not (args.team_id or args.squad_file):
+    if args.cmd in ("plan", "chips", "lineup", "rate") and not (args.team_id or args.squad_file):
         ap.error("give a team ID or --squad-file")
     args.func(args)
 
