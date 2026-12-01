@@ -59,6 +59,23 @@ fpl-planner plan 1234567 --no-chips --json plan.json
 # Season-long chip calendar only
 fpl-planner chips 1234567
 
+# Who to start, and the bench order if someone does not play
+fpl-planner lineup 1234567
+fpl-planner lineup 1234567 --horizon 6
+
+# Which side of the goal a team conceded. Left is the conceding team's left.
+fpl-planner concede "Hull City 2-0 Brighton" --side left --side center
+fpl-planner concede --show
+
+# Specific roles. Names come from FPL; the role is one you set.
+fpl-planner roles sync
+fpl-planner roles import squad_positions.json
+fpl-planner roles set Salah "right winger"
+fpl-planner roles show --unset
+
+# Starters from each club's previous match, and who they face
+fpl-planner matchups
+
 # Projections table / CSV
 fpl-planner project --pos MID --max-price 8 --top 20
 fpl-planner project --csv projections.csv

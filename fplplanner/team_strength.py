@@ -37,6 +37,75 @@ class TeamRatings:
         return float(np.exp(self.mu + self.dfn[team]) * (1 + np.exp(self.home)) / 2)
 
 
+# Recent matches pulled toward the season rating. Six games is half the weight.
+FORM_MATCHES = 6
+FORM_PRIOR = 6
+
+
+def with_form(ratings: TeamRatings, fixtures: pd.DataFrame, matches: int = FORM_MATCHES) -> TeamRatings:
+    """Shift attack and defence toward the last few results.
+
+    The season fit already discounts old games a little. This adds the thing
+    that discount misses: a side that has suddenly started scoring, or
+    shipping goals, moves before a full season of results has caught up.
+    """
+    done = fixtures[fixtures["finished"].fillna(False) & fixtures["team_h_score"].notna()]
+    done = done.sort_values("event" if "event" in done.columns else "id")
+    scored: dict[int, list[float]] = {int(t): [] for t in ratings.att.index}
+    conceded: dict[int, list[float]] = {int(t): [] for t in ratings.att.index}
+    for row in done.itertuples(index=False):
+        home, away = int(row.team_h), int(row.team_a)
+        if home not in scored or away not in scored:
+            continue
+        scored[home].append(float(row.team_h_score))
+        conceded[home].append(float(row.team_a_score))
+        scored[away].append(float(row.team_a_score))
+        conceded[away].append(float(row.team_h_score))
+
+    att = ratings.att.copy().astype(float)
+    dfn = ratings.dfn.copy().astype(float)
+    for team in att.index:
+        recent_for = scored[int(team)][-matches:]
+        recent_against = conceded[int(team)][-matches:]
+        n = len(recent_for)
+        if n == 0:
+            continue
+        weight = n / (n + FORM_PRIOR)
+        att[team] = att[team] + weight * _log_ratio(float(np.mean(recent_for)), ratings.avg_for(int(team)))
+        dfn[team] = dfn[team] + weight * _log_ratio(float(np.mean(recent_against)), ratings.avg_against(int(team)))
+    att = att - att.mean()
+    dfn = dfn - dfn.mean()
+    return TeamRatings(ratings.mu, ratings.home, att, dfn)
+
+
+def _log_ratio(recent: float, usual: float) -> float:
+    recent = float(np.clip(recent, 0.25, 3.5))
+    usual = float(np.clip(usual, 0.25, 3.5))
+    return float(np.log(recent / usual))
+
+
+def difficulty(edge: float) -> int:
+    """1 is the easiest fixture, 5 the hardest, from expected goals for minus against."""
+    if edge >= 0.70:
+        return 1
+    if edge >= 0.25:
+        return 2
+    if edge >= -0.25:
+        return 3
+    if edge >= -0.70:
+        return 4
+    return 5
+
+
+def fixture_edge(ratings: TeamRatings, team: int, opponent: int, at_home: bool) -> float:
+    """Expected goals for ``team`` minus expected goals against, in this venue."""
+    if at_home:
+        scored, conceded = ratings.expected_goals(int(team), int(opponent))
+    else:
+        conceded, scored = ratings.expected_goals(int(opponent), int(team))
+    return scored - conceded
+
+
 def _fit_goals(fixtures: pd.DataFrame, team_ids: list[int], p: ModelParams):
     done = fixtures[fixtures["finished"] & fixtures["team_h_score"].notna()]
     n = len(team_ids)
