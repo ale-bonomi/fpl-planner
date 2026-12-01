@@ -4,10 +4,10 @@ from __future__ import annotations
 import pandas as pd
 
 from .chips import ChipCalendar
-from .config import CHIP_NAMES
+from .config import CHIP_NAMES, MODE_LABELS
 from .data import GameData
-from .lineup import WeekXI, suggest_lineup
-from .optimizer import Plan
+from .lineup import WeekXI, resolve_xi, suggest_lineup
+from .optimizer import Plan, best_xi_points
 from .projections import Projections
 from .team_strength import TeamRatings, difficulty, fixture_edge
 
@@ -21,13 +21,12 @@ def _n(data: GameData, pid: int) -> str:
 def fixture_difficulty_table(data: GameData, ratings: TeamRatings, gws: list[int]) -> str:
     """Our 1–5 mark for each remaining fixture. 1 is easiest, 5 is hardest.
 
-    The mark comes from expected goals for minus expected goals against, after
-    the last six results have been allowed to move each team's rating. FPL's
+    The mark comes from expected goals for minus expected goals against. FPL's
     own mark is shown when the feed includes it.
     """
     short = data.teams["short_name"] if "short_name" in data.teams.columns else data.teams.index.astype(str)
     has_fpl = "team_h_difficulty" in data.fixtures.columns
-    lines = ["Difficulty is 1 (easiest) to 5 (hardest), from recent form. FPL's mark is in parentheses.", ""]
+    lines = ["Difficulty is 1 (easiest) to 5 (hardest), from expected goals for minus against. FPL's mark is in parentheses.", ""]
     fx = data.fixtures[data.fixtures["event"].isin(gws)].sort_values(["event", "id"] if "id" in data.fixtures.columns else ["event"])
     current = None
     for _, f in fx.iterrows():
@@ -108,36 +107,311 @@ def plan_report(data: GameData, plan: Plan, proj: Projections, squad: list[int])
         return f"Optimizer failed: {plan.status}"
     out = []
     g0 = plan.gws[0]
-    sheet0 = week_sheet(data, proj, g0.squad, g0.gw)
-    out.append(f"=== GW{g0.gw}: what to do now ===")
+    span = MODE_LABELS.get(plan.mode, plan.mode)
+    if len(plan.gws) == 1:
+        out.append(f"=== GW{g0.gw}: what to do now (this gameweek only) ===")
+    else:
+        out.append(f"=== GW{g0.gw}: what to do now ({span}, {len(plan.gws)} gameweeks) ===")
     if g0.chip:
         out.append(f"PLAY CHIP: {CHIP_NAMES[g0.chip]}")
+    if g0.chip == "freehit":
+        out.append("  This squad is picked to score the most points this gameweek. "
+                   "Later gameweeks are ignored.")
+    deals = None
     if g0.transfers_in:
-        for o, i in pair_transfers(data, g0.transfers_out, g0.transfers_in):
-            gain = proj.ev.loc[i, plan_gws(plan)].sum() - proj.ev.loc[o, plan_gws(plan)].sum()
-            out.append(f"  OUT {_n(data, o)}  ->  IN {_n(data, i)}   ({gain:+.1f} xPts over horizon)")
-        if g0.hits:
-            out.append(f"  Hits: {g0.hits} (-{4 * g0.hits} pts)")
+        if g0.chip == "freehit":
+            kept = _kept_squad(g0.squad, g0.transfers_out, g0.transfers_in)
+            out.extend(free_hit_moves(
+                data, proj, g0.gw, g0.transfers_out, g0.transfers_in, g0.lineup,
+                xpts=g0.xpts, kept=kept))
+        else:
+            lines, deals = _ordinary_moves(data, proj, plan)
+            out.extend(lines)
     else:
         out.append(f"  No transfer: roll the free transfer ({g0.free_transfers} available -> "
                    f"{min(5, g0.free_transfers + 1)} next week)")
-    out.extend(format_sheet(data, sheet0, g0.chip))
+    out.extend(format_plan_sheet(data, proj, g0))
     out.append(f"  Bank after transfers: £{g0.bank:.1f}m   Expected points: {g0.xpts:.1f}")
     out.append("")
-    out.append("=== Rolling plan (re-run every week; later weeks are provisional) ===")
-    for g in plan.gws:
+    if len(plan.gws) > 1:
+        out.append("=== Rolling plan (re-run every week; later weeks are provisional) ===")
+    else:
+        out.append("=== Rolling plan (re-run every week) ===")
+    for i, g in enumerate(plan.gws):
         chip = f" [{CHIP_NAMES[g.chip]}]" if g.chip else ""
-        tr = ", ".join(f"{data.name(o)} -> {data.name(i)}"
-                       for o, i in pair_transfers(data, g.transfers_out, g.transfers_in)) or "roll"
-        sheet = sheet0 if g is g0 else week_sheet(data, proj, g.squad, g.gw)
-        out.append(f"  GW{g.gw}{chip}: FT {g.free_transfers}, {tr}"
-                   f"{f' ({g.hits} hit)' if g.hits else ''} | C: {data.name(sheet.captain)} | xPts {g.xpts:.1f}")
-        out.extend(format_sheet(data, sheet, g.chip))
-    total = sum(g.xpts for g in plan.gws)
-    out.append(f"  Horizon total: {total:.1f} xPts (no-transfer baseline: {plan.baseline_xpts:.1f})")
-    for n in plan.notes:
-        out.append(f"  note: {n}")
+        when = " provisional" if i else ""
+        tr = _move_summary(data, proj, g)
+        hit = f" ({g.hits} hit)" if g.hits else ""
+        out.append(f"  GW{g.gw}{when}{chip}: FT {g.free_transfers}, {tr}{hit}"
+                   f" | C: {data.name(g.captain)} | xPts {g.xpts:.1f}")
+    if deals is not None:
+        out.append(f"  {deals[1]}")
+    n = len(plan.gws)
+    delta = sum(g.xpts for g in plan.gws) - plan.baseline_xpts
+    later = ", including later provisional moves" if n > 1 else ""
+    out.append(f"  {delta:+.1f} versus no transfers over {n} week{'s' if n != 1 else ''}{later}.")
+    for note in plan.notes:
+        out.append(f"  note: {note}")
     return "\n".join(out)
+
+
+def _week_xp(proj: Projections, pid: int, gw: int) -> float:
+    ev = proj.ev
+    if gw not in ev.columns or pid not in ev.index:
+        return 0.0
+    return float(ev.at[pid, gw])
+
+
+def split_free_hit(data: GameData, proj: Projections, gw: int, outs: list[int], ins: list[int],
+                   lineup: list[int]) -> tuple[list[tuple[int, int]], list[int], list[int]]:
+    """Pair players who actually start. Bench arrivals are not a replacement for anyone.
+
+    A free hit buys several starters and a few cheap players to fill the 15.
+    Pairing each sale with the next same-position purchase makes a starter
+    look like he was bought to replace Haaland. Starters are paired, best
+    with best, within position. Whatever is left was sold to fund that XI.
+    """
+    playing = set(lineup)
+    xi_in = sorted((p for p in ins if p in playing), key=lambda p: -_week_xp(proj, p, gw))
+    bench_in = sorted((p for p in ins if p not in playing), key=lambda p: -_week_xp(proj, p, gw))
+    left = set(outs)
+    pairs = []
+    for i in xi_in:
+        pos = data.players.loc[i, "element_type"]
+        same = [o for o in left if data.players.loc[o, "element_type"] == pos]
+        pool = same or list(left)
+        if not pool:
+            break
+        o = max(pool, key=lambda p: _week_xp(proj, p, gw))
+        left.remove(o)
+        pairs.append((o, i))
+    funding = sorted(left, key=lambda p: -_week_xp(proj, p, gw))
+    return pairs, funding, bench_in
+
+
+def free_hit_moves(data: GameData, proj: Projections, gw: int, outs: list[int], ins: list[int],
+                   lineup: list[int], xpts: float | None = None,
+                   kept: list[int] | None = None) -> list[str]:
+    pairs, funding, bench = split_free_hit(data, proj, gw, outs, ins, lineup)
+    lines = [f"  OUT {_n(data, o)}  ->  IN {_n(data, i)}" for o, i in pairs]
+    if funding:
+        sold = ", ".join(f"{data.name(p)} ({_week_xp(proj, p, gw):.1f})" for p in funding)
+        lines.append(f"  Sold to fund the XI: {sold}")
+    if bench:
+        held = ", ".join(f"{data.name(p)} ({_week_xp(proj, p, gw):.1f})" for p in bench)
+        lines.append(f"  On the bench, to fill the squad: {held}")
+    if xpts is not None and kept:
+        base = best_xi_points(proj.ev[gw], data.players, kept)[0]
+        gap = float(xpts) - float(base)
+        if gap >= 0:
+            lines.append(f"  {gap:.1f} more than your current XI this week")
+        else:
+            lines.append(f"  {abs(gap):.1f} less than your current XI this week")
+    return lines
+
+
+def _kept_squad(squad: list[int], outs: list[int], ins: list[int]) -> list[int]:
+    """The 15 you would have kept: free-hit sales, plus anyone not bought."""
+    bought = set(ins)
+    kept = []
+    for pid in list(outs) + [p for p in squad if p not in bought]:
+        if pid not in kept:
+            kept.append(pid)
+    return kept
+
+
+def _move_parts(data: GameData, proj: Projections, g) -> tuple[list[tuple[int, int]], list[int], list[int]]:
+    """Starter pairs, players sold to fund them, and bench fillers.
+
+    One transfer stays one pair. More than one uses the free-hit split so a
+    starter is not shown as a swap for bench fodder.
+    """
+    if len(g.transfers_in) > 1:
+        return split_free_hit(data, proj, g.gw, g.transfers_out, g.transfers_in, g.lineup)
+    if not g.transfers_in:
+        return [], [], []
+    return pair_transfers(data, g.transfers_out, g.transfers_in), [], []
+
+
+def _move_summary(data: GameData, proj: Projections, g) -> str:
+    pairs, funding, bench = _move_parts(data, proj, g)
+    if not pairs and not funding and not bench:
+        return "roll"
+    text = ", ".join(f"{data.name(o)} -> {data.name(i)}" for o, i in pairs) or "no XI change"
+    if funding:
+        text += " | sold " + ", ".join(data.name(p) for p in funding)
+    if bench:
+        text += " | bench " + ", ".join(data.name(p) for p in bench)
+    return text
+
+
+def _holding_weeks(plan: Plan, incoming: int, outgoing: int) -> list[int]:
+    weeks = []
+    for g in plan.gws:
+        squad = {int(p) for p in g.squad}
+        if incoming in squad and outgoing not in squad:
+            weeks.append(g.gw)
+    return weeks
+
+
+def _pair_points(proj: Projections, plan: Plan, outgoing: int, incoming: int) -> tuple[float, float]:
+    this_gw = plan.gws[0].gw
+    this = 0.0
+    later = 0.0
+    for gw in _holding_weeks(plan, incoming, outgoing):
+        gap = _week_xp(proj, incoming, gw) - _week_xp(proj, outgoing, gw)
+        if gw == this_gw:
+            this += gap
+        else:
+            later += gap
+    return this, later
+
+
+def _fixture_for(data: GameData, proj: Projections, pid: int, gw: int) -> str:
+    team = data.players.loc[pid, "team"]
+    text = proj.fixture_text
+    if text is None or gw not in text.columns or team not in text.index:
+        return "blank"
+    raw = text.at[team, gw]
+    if raw is None or (isinstance(raw, float) and pd.isna(raw)) or not str(raw).strip():
+        return "blank"
+    return str(raw).strip()
+
+
+def _ordinary_moves(data: GameData, proj: Projections, plan: Plan) -> tuple[list[str], tuple[float, str]]:
+    """Pair lines for this week's ordinary transfers, and the one hit line.
+
+    The hit is taken off the combined deals once. The second string restates
+    that net without printing the hit cost again.
+    """
+    g0 = plan.gws[0]
+    pairs, funding, bench = _move_parts(data, proj, g0)
+    lines = []
+    this_total = 0.0
+    later_total = 0.0
+    one_week = len(plan.gws) == 1
+    for outgoing, incoming in pairs:
+        this, later = _pair_points(proj, plan, outgoing, incoming)
+        this_total += this
+        later_total += later
+        if one_week:
+            gain = f"{this:+.1f} xPts this week"
+        else:
+            gain = f"{this:+.1f} xPts this week, {later:+.1f} later"
+        fix = _fixture_for(data, proj, incoming, g0.gw)
+        lines.append(f"  OUT {_n(data, outgoing)}  ->  IN {_n(data, incoming)}   ({gain})  {fix}")
+    for outgoing in funding:
+        for i, g in enumerate(plan.gws):
+            if outgoing in set(g.squad):
+                continue
+            gap = -_week_xp(proj, outgoing, g.gw)
+            if i == 0:
+                this_total += gap
+            else:
+                later_total += gap
+    for incoming in bench:
+        for i, g in enumerate(plan.gws):
+            if incoming not in set(g.squad):
+                continue
+            gap = _week_xp(proj, incoming, g.gw)
+            if i == 0:
+                this_total += gap
+            else:
+                later_total += gap
+    if funding:
+        lines.append("  Sold to fund the XI: " + ", ".join(data.name(p) for p in funding))
+    if bench:
+        lines.append("  On the bench, to fill the squad: " + ", ".join(data.name(p) for p in bench))
+    hold = this_total + later_total
+    after = hold - 4 * g0.hits
+    if g0.hits:
+        lines.append(
+            f"  This week's deals while you hold them: {hold:+.1f}, after the −{4 * g0.hits:g} hit: {after:+.1f}")
+        restated = f"This week's deals: {hold:+.1f} while you hold them, {after:+.1f} after the hit."
+    else:
+        lines.append(f"  This week's deals while you hold them: {hold:+.1f}")
+        restated = f"This week's deals: {hold:+.1f} while you hold them."
+    return lines, (hold, restated)
+
+
+def _minutes_suffix(proj: Projections, pid: int, gw: int) -> str:
+    try:
+        minutes = float(proj.xmins.at[pid, gw])
+    except (KeyError, TypeError, ValueError):
+        return ""
+    if pd.isna(minutes) or minutes >= 60:
+        return ""
+    return f" ~{int(round(minutes))}m"
+
+
+def _with_minutes(data: GameData, proj: Projections, pid: int, gw: int) -> str:
+    return data.name(pid) + _minutes_suffix(proj, pid, gw)
+
+
+def _ordered_lineup(data: GameData, lineup: list[int]) -> list[int]:
+    pos = {int(p): int(data.players.loc[p, "element_type"]) for p in lineup}
+    return [p for p in lineup if pos[p] == 1] + [p for p in lineup if pos[p] != 1]
+
+
+def _cover_map(data: GameData, proj: Projections, g) -> dict[int, int | None]:
+    """Who comes on if one starter misses. The printed XI stays the plan's."""
+    try:
+        ev = proj.ev[g.gw] if g.gw in proj.ev.columns else proj.ev.iloc[:, 0] * 0
+        suggested = suggest_lineup(data.players, g.squad, ev, pd.Series(1.0, index=ev.index))
+        if set(suggested.lineup) == set(g.lineup):
+            return suggested.covers
+    except (ValueError, KeyError, IndexError):
+        pass
+    lineup = _ordered_lineup(data, g.lineup)
+    bench = list(g.bench)
+    pos = {int(p): int(data.players.loc[p, "element_type"]) for p in lineup + bench}
+    covers = {}
+    for starter in lineup:
+        minutes = {pid: 90.0 for pid in lineup + bench}
+        minutes[starter] = 0.0
+        resolved = resolve_xi(lineup, bench, minutes, pos)
+        entered = [pid for pid in bench if pid in resolved]
+        covers[starter] = entered[0] if entered else None
+    return covers
+
+
+def format_plan_sheet(data: GameData, proj: Projections, g) -> list[str]:
+    """The plan's XI, bench, captain and vice. Covers use the autosub rule."""
+    lineup = _ordered_lineup(data, g.lineup)
+    pos = {int(p): int(data.players.loc[p, "element_type"]) for p in lineup}
+    defs = [p for p in lineup if pos[p] == 2]
+    mids = [p for p in lineup if pos[p] == 3]
+    fwds = [p for p in lineup if pos[p] == 4]
+    gk = next(p for p in lineup if pos[p] == 1)
+    lines = [
+        f"  {len(defs)}-{len(mids)}-{len(fwds)}  "
+        f"Captain: {_n(data, g.captain)}{_minutes_suffix(proj, g.captain, g.gw)}   "
+        f"Vice: {_n(data, g.vice)}{_minutes_suffix(proj, g.vice, g.gw)}"
+    ]
+    lines.append("  XI: " + " | ".join([
+        _with_minutes(data, proj, gk, g.gw),
+        ", ".join(_with_minutes(data, proj, p, g.gw) for p in defs),
+        ", ".join(_with_minutes(data, proj, p, g.gw) for p in mids),
+        ", ".join(_with_minutes(data, proj, p, g.gw) for p in fwds),
+    ]))
+    bench = list(g.bench)
+    slots = [f"{_with_minutes(data, proj, bench[0], g.gw)} (GK)"] if bench else []
+    slots += [
+        f"{i} {_with_minutes(data, proj, pid, g.gw)} ({data.players.loc[pid, 'pos']})"
+        for i, pid in enumerate(bench[1:], 1)
+    ]
+    lines.append("  Bench: " + "; ".join(slots))
+    grouped: dict[int | None, list[int]] = {}
+    for starter, sub in _cover_map(data, proj, g).items():
+        grouped.setdefault(sub, []).append(starter)
+    parts = []
+    for sub, starters in grouped.items():
+        names = ", ".join(data.name(s) for s in starters)
+        parts.append(f"{names} -> {data.name(sub) if sub is not None else 'no substitute'}")
+    lines.append("  If they don't play: " + "; ".join(parts))
+    if g.chip == "bboost":
+        lines.append("  Bench Boost: every player scores, so this split does not change the points.")
+    return lines
 
 
 def pair_transfers(data: GameData, outs: list[int], ins: list[int]) -> list[tuple[int, int]]:
@@ -175,25 +449,31 @@ def chip_report(cal: ChipCalendar) -> str:
 
 
 def plan_to_dict(data: GameData, plan: Plan, proj: Projections | None = None) -> dict:
-    sheets = {}
-    if proj is not None:
-        sheets = {g.gw: week_sheet(data, proj, g.squad, g.gw) for g in plan.gws}
     gameweeks = []
     for g in plan.gws:
-        sheet = sheets.get(g.gw)
-        lineup = sheet.lineup if sheet else g.lineup
-        bench = sheet.bench if sheet else g.bench
-        captain = sheet.captain if sheet else g.captain
-        vice = sheet.vice if sheet else g.vice
+        if proj is not None and (len(g.transfers_in) > 1 or g.chip == "freehit"):
+            pairs, funding, bench_in = split_free_hit(
+                data, proj, g.gw, g.transfers_out, g.transfers_in, g.lineup)
+        elif proj is not None:
+            pairs, funding, bench_in = pair_transfers(data, g.transfers_out, g.transfers_in), [], []
+        else:
+            pairs, funding, bench_in = list(zip(g.transfers_out, g.transfers_in)), [], []
         row = {"gw": g.gw, "chip": g.chip, "free_transfers": g.free_transfers, "hits": g.hits,
                "bank": g.bank, "xpts": g.xpts,
                "transfers": [{"out": data.name(o), "out_id": o, "in": data.name(i), "in_id": i}
-                             for o, i in pair_transfers(data, g.transfers_out, g.transfers_in)],
-               "captain": data.name(captain), "vice": data.name(vice),
-               "lineup": [data.name(p) for p in lineup], "bench": [data.name(p) for p in bench]}
-        if sheet:
-            row["formation"] = sheet.formation
+                             for o, i in pairs],
+               "captain": data.name(g.captain), "vice": data.name(g.vice),
+               "lineup": [data.name(p) for p in g.lineup], "bench": [data.name(p) for p in g.bench]}
+        if g.chip == "freehit" or len(g.transfers_in) > 1:
+            # ``bench_in`` is the QC name for bench fillers. Not duplicated.
+            row["sold_to_fund"] = [data.name(p) for p in funding]
+            row["bench_in"] = [data.name(p) for p in bench_in]
+        if proj is not None:
+            defs = sum(int(data.players.loc[p, "element_type"]) == 2 for p in g.lineup)
+            mids = sum(int(data.players.loc[p, "element_type"]) == 3 for p in g.lineup)
+            fwds = sum(int(data.players.loc[p, "element_type"]) == 4 for p in g.lineup)
+            row["formation"] = f"{defs}-{mids}-{fwds}"
             row["covers"] = [{"starter": data.name(s), "sub": data.name(sub) if sub else None}
-                             for s, sub in sheet.covers.items()]
+                             for s, sub in _cover_map(data, proj, g).items()]
         gameweeks.append(row)
     return {"status": plan.status, "objective": plan.objective, "gameweeks": gameweeks}

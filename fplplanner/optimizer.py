@@ -14,9 +14,10 @@ value for bench players, who come on as auto-subs) minus hit costs, plus a
 value for free transfers still banked at the end of the horizon.
 
 The Free Hit is evaluated as a scenario: for promising weeks the model is
-re-solved with that week's points coming from the best one-week squad while the
-real squad is frozen. That's exact for a one-week chip and much faster than
-modelling a second squad inside the same program.
+re-solved with the real squad frozen, and that week's points come from the best
+squad for that gameweek alone. Later weeks do not decide who is brought in.
+That's exact for a one-week chip and much faster than modelling a second squad
+inside the same program.
 """
 from __future__ import annotations
 
@@ -90,6 +91,7 @@ class Plan:
     status: str
     baseline_xpts: float = 0.0   # roll the current squad, no transfers (for comparison)
     notes: list[str] = field(default_factory=list)
+    mode: str = "short"
 
 
 def select_pool(ev: pd.DataFrame, players: pd.DataFrame, keep: list[int], pp: PlannerParams) -> list[int]:
@@ -117,7 +119,8 @@ def optimize(ev: pd.DataFrame, players: pd.DataFrame, squad: list[int], bank: fl
     """Optimise transfers, lineups, captaincy, Wildcard / Bench Boost / Triple Captain.
 
     A Free Hit is handled as a scenario (``free_hit_gw``): that week's points come
-    from the best one-week squad, while the real squad carries over unchanged.
+    from the best squad for that gameweek alone, while the real squad carries
+    over unchanged.
     ``plan_with_chips`` tries every eligible Free Hit week and keeps the best.
     """
     pp = params or PlannerParams()
@@ -296,7 +299,12 @@ def plan_with_chips(ev: pd.DataFrame, players: pd.DataFrame, squad: list[int], b
                     selling_price: dict[int, float] | None = None, params: PlannerParams | None = None,
                     force_chips: dict[int, str] | None = None, banned=None, locked=None,
                     fh_candidates: int = 2, fh_min_gain: float = 6.0, log=None) -> Plan:
-    """Solve the horizon, then try Free Hit scenarios on the most promising weeks."""
+    """Solve the horizon, then try Free Hit scenarios on the most promising weeks.
+
+    A Free Hit squad is the best squad for that gameweek alone. Players are
+    ranked on that week, not on the rest of the horizon, and a tie keeps the
+    player you already own.
+    """
     pp = params or PlannerParams()
     selling_price = selling_price or {}
     force_chips = dict(force_chips or {})
@@ -304,10 +312,25 @@ def plan_with_chips(ev: pd.DataFrame, players: pd.DataFrame, squad: list[int], b
     forced_fh = [g for g, k in force_chips.items() if k == "freehit"]
     for g in forced_fh:
         force_chips.pop(g)
-    pool = select_pool(ev, players, squad + list(locked or []), pp)
+    owned = squad + list(locked or [])
+    pool = select_pool(ev, players, owned, pp)
     kw = dict(selling_price=selling_price, params=pp, force_chips=force_chips, banned=banned,
               locked=locked, pool=pool)
-    budget = bank + sum(selling_price.get(p, players.loc[p, "price"]) for p in squad)
+    original = set(squad)
+
+    def week_pool(g: int) -> list[int]:
+        # The horizon pool misses a player who is only worth owning for this week.
+        return sorted(set(pool) | set(select_pool(ev[[g]], players, owned, pp)))
+
+    def held_funds(plan: Plan | None, g: int) -> tuple[list[int], float]:
+        """Squad and team value going into ``g``, before that week's transfers."""
+        ids, cash = list(squad), float(bank)
+        if plan is not None and plan.gws and g in gws:
+            t = gws.index(g)
+            if t > 0:
+                prev = plan.gws[t - 1]
+                ids, cash = list(prev.squad), float(prev.bank)
+        return ids, squad_sell_value(players, ids, cash, selling_price, original)
 
     fh_windows = [(s, e) for n, s, e in chips_available if n == "freehit"]
     fh_ok = [g for g in gws if any(s <= g <= e for s, e in fh_windows)] if pp.allow_chips else []
@@ -320,32 +343,43 @@ def plan_with_chips(ev: pd.DataFrame, players: pd.DataFrame, squad: list[int], b
         # rank weeks by how much a one-week squad beats the planned squad's XI
         gains = []
         for g in fh_ok:
-            fh_pts, _, _ = best_squad_value(ev[g], players, budget, pool)
+            held, tv = held_funds(base, g)
+            fh_pts, _, _ = best_squad_value(ev[g], players, tv, week_pool(g), prefer=held)
             planned = next((p for p in base.gws if p.gw == g), None)
             cur = best_xi_points(ev[g], players, planned.squad)[0] if planned else 0
             gains.append((fh_pts - cur, g))
         cands = [g for gain, g in sorted(gains, reverse=True)[:fh_candidates] if gain >= fh_min_gain]
     best = base
     for g in cands:
-        fh_pts, fh_squad, _ = best_squad_value(ev[g], players, budget, pool)
         plan = optimize(ev, players, squad, bank, free_transfers, chips_available,
                         free_hit_gw=g, **kw)
         if not plan.gws:
             continue
         t = gws.index(g)
-        plan.objective += fh_pts * pp.discount ** t
+        prev, tv = held_funds(plan, g)
+        _, fh_squad, _ = best_squad_value(ev[g], players, tv, week_pool(g), prefer=prev)
+        if len(fh_squad) != SQUAD_SIZE:
+            continue
+        xi_pts, _, cap = best_xi_points(ev[g], players, fh_squad)
+        # Points added here are the chosen squad's XI, not the solver objective.
+        # The owned-player tie break must not make a free hit look more valuable.
+        plan.objective += xi_pts * pp.discount ** t
         if log: log(f"  free hit GW{g}: {plan.objective:.1f}")
         if best is None or plan.objective > best.objective + 0.5:
             gp = plan.gws[t]
-            xi_pts, _, cap = best_xi_points(ev[g], players, fh_squad)
             lineup, bench = _xi_from_squad(ev[g], players, fh_squad)
-            prev = set(plan.gws[t - 1].squad) if t > 0 else set(squad)
+            prev_set = set(prev)
             gp.chip = "freehit"; gp.squad = fh_squad; gp.lineup = lineup; gp.bench = bench
             gp.captain = cap; gp.vice = next(p for p in lineup if p != cap)
-            gp.transfers_in = [p for p in fh_squad if p not in prev]
+            gp.transfers_in = [p for p in fh_squad if p not in prev_set]
             gp.transfers_out = [p for p in prev if p not in set(fh_squad)]
             gp.xpts = round(xi_pts, 2)
             best = plan
+    if best is not None:
+        best.mode = pp.mode
+        if any(g.chip == "freehit" for g in best.gws):
+            best.notes.append("Free Hit squad maximises this gameweek only. "
+                              "Points after this week do not decide who comes in.")
     return best
 
 
@@ -368,22 +402,45 @@ def _xi_from_squad(ev_col: pd.Series, players: pd.DataFrame, squad: list[int]):
     return lineup, bench
 
 
-def best_squad_value(ev_col: pd.Series, players: pd.DataFrame, budget: float, pool: list[int],
-                     count_bench: bool = False, time_limit: float = 20.0) -> tuple[float, list[int], float]:
-    """Best single-gameweek squad (e.g. a Free Hit) under a budget.
+def squad_sell_value(players: pd.DataFrame, squad_ids, bank: float,
+                     selling_price: dict[int, float], original: set[int]) -> float:
+    """Bank plus what this squad would sell for.
 
+    Players you started the horizon with sell at their selling price. Anyone
+    bought since sells at the price paid. A free hit in a later week has to
+    use the squad held that week, because an earlier transfer can change it.
+    """
+    total = float(bank)
+    for p in squad_ids:
+        price = float(players.loc[p, "price"])
+        total += float(selling_price.get(p, price)) if p in original else price
+    return total
+
+
+def best_squad_value(ev_col: pd.Series, players: pd.DataFrame, budget: float, pool: list[int],
+                     count_bench: bool = False, time_limit: float = 20.0,
+                     prefer: list[int] | None = None) -> tuple[float, list[int], float]:
+    """Best squad for one gameweek under a budget. Nothing after this week counts.
+
+    ``prefer`` breaks ties toward players already owned, so a free hit does not
+    swap a goalkeeper for someone with the same points this week. That bonus
+    stays in the solver only. The returned points are expected points.
     Returns (xPts of XI+captain [+bench], squad ids, bench xPts)."""
-    E = ev_col.loc[pool].to_numpy(float)
+    E = ev_col.reindex(pool).fillna(0).to_numpy(float)
     pos = players.loc[pool, "element_type"].to_numpy()
     team = players.loc[pool, "team"].to_numpy()
     cost = players.loc[pool, "price"].to_numpy(float)
+    owned = set(prefer or [])
     P = len(pool)
     m = _Model()
     x = m.var((P,)); y = m.var((P,)); c = m.var((P,))
-    for p in range(P):
-        m.obj[y[p]] = E[p]; m.obj[c[p]] = E[p]
+    for p, pid in enumerate(pool):
+        keep = 0.02 if pid in owned else 0.0
+        m.obj[y[p]] = E[p]
+        m.obj[c[p]] = E[p]
+        m.obj[x[p]] = E[p] if count_bench else keep
         if count_bench:
-            m.obj[x[p]] = E[p]; m.obj[y[p]] = 0.0
+            m.obj[y[p]] = keep
         m.add([y[p], x[p]], [1, -1], hi=0); m.add([c[p], y[p]], [1, -1], hi=0)
     m.add(x, 1, SQUAD_SIZE, SQUAD_SIZE)
     for q in SQUAD_LIMITS:
@@ -398,10 +455,23 @@ def best_squad_value(ev_col: pd.Series, players: pd.DataFrame, budget: float, po
     if res.x is None:
         return 0.0, [], 0.0
     v = np.round(res.x).astype(int)
-    sq = [pool[k] for k in np.where(v[x] == 1)[0]]
-    lu = set(np.where(v[y] == 1)[0])
-    bench = sum(E[k] for k in np.where(v[x] == 1)[0] if k not in lu)
-    return float(-res.fun), sq, float(bench)
+    sq_idx = np.where(v[x] == 1)[0]
+    lu = [k for k in sq_idx if v[y[k]] == 1]
+    caps = [k for k in lu if v[c[k]] == 1]
+    bench = float(sum(E[k] for k in sq_idx if k not in set(lu)))
+    if len(sq_idx) == SQUAD_SIZE and len(lu) == LINEUP_SIZE and len(caps) == 1:
+        pts = float(sum(E[k] for k in lu) + E[caps[0]])
+        if count_bench:
+            pts += bench
+        return pts, [pool[k] for k in sq_idx], bench
+    # Fractional leftovers: drop the owned-player bonus and keep the squad.
+    keep = 0.0
+    for p, pid in enumerate(pool):
+        if pid in owned:
+            keep += 0.02 * float(res.x[y[p] if count_bench else x[p]])
+    if len(sq_idx) != SQUAD_SIZE:
+        return 0.0, [], 0.0
+    return float(-res.fun) - keep, [pool[k] for k in sq_idx], bench
 
 
 def best_xi_points(ev_col: pd.Series, players: pd.DataFrame, squad: list[int]) -> tuple[float, float, int]:
