@@ -71,6 +71,9 @@ fpl-planner lineup 1234567 --horizon 6
 fpl-planner rate 1234567
 fpl-planner rate 1234567 --horizon 5
 
+# Where your players shoot, and targets with two or more open flanks in the next 3 weeks.
+fpl-planner channels 1234567
+
 # Which side of the goal a team conceded. Left is the conceding team's left.
 fpl-planner concede "Hull City 2-0 Brighton" --side left --side center
 fpl-planner concede --show
