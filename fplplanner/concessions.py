@@ -53,7 +53,7 @@ def load_log(path: Path) -> dict:
 def save_log(path: Path, data: dict) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2) + "\n")
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
 
 
 def record_match(path: Path, scoreline: str, sides: list[str], when: datetime | None = None) -> dict:

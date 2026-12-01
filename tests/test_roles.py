@@ -1,7 +1,9 @@
+import json
+
 import pandas as pd
 import pytest
 
-from fplplanner.roles import format_roles, load_roles, set_role, sync_players
+from fplplanner.roles import effective_role, format_roles, import_squad_positions, load_roles, set_role, sync_players
 
 
 def _players():
@@ -40,6 +42,27 @@ def test_ambiguous_name_asks_for_an_id(tmp_path):
     sync_players(*_players(), path)
     with pytest.raises(ValueError, match="more than one"):
         set_role("Gabriel", "center back", path)
+
+
+def test_import_matches_within_the_club(tmp_path):
+    path = tmp_path / "roles.json"
+    sync_players(*_players(), path)
+    source = tmp_path / "squad.json"
+    source.write_text(json.dumps({"players": [
+        {"name": "Mohamed Salah", "club": "Liverpool", "position": "RW"},
+        {"name": "Martin Odegaard", "club": "Arsenal", "position": "AM"},
+    ]}))
+    applied, unmatched = import_squad_positions(source, path)
+    assert applied == 1
+    assert unmatched == ["Martin Odegaard (Arsenal) AM"]
+    assert load_roles(path)["players"]["328"]["role"] == "RW"
+
+
+def test_missing_role_uses_the_fpl_position():
+    assert effective_role({"role": None, "fpl_pos": "DEF"}) == "DEF"
+    assert effective_role({"role": "LCB", "fpl_pos": "DEF"}) == "LCB"
+    text = format_roles({"players": {"1": {"web_name": "Stone", "team": "NFO", "fpl_pos": "DEF", "role": None}}})
+    assert "Stone              NFO    DEF  DEF" in text
 
 
 def test_unknown_role_is_rejected(tmp_path):

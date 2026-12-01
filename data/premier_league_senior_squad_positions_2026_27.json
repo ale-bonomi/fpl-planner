@@ -1,0 +1,2332 @@
+{
+  "season": "2026/27",
+  "league": "Premier League",
+  "scope": "Senior first-team squad players listed in the Premier League's 2026/27 registered 25-player squad lists; U21 supplemental lists excluded.",
+  "position_codes": [
+    "AM",
+    "CB",
+    "CM",
+    "DM",
+    "GK",
+    "LB",
+    "LCB",
+    "LM",
+    "LW",
+    "LWB",
+    "RB",
+    "RCB",
+    "RM",
+    "RW",
+    "RWB",
+    "ST"
+  ],
+  "position_assignment_note": "One primary tactical role per player. Role assignments are editorial classifications, not official Premier League position labels.",
+  "player_count": 461,
+  "players": [
+    {
+      "name": "Max Aarons",
+      "club": "AFC Bournemouth",
+      "position": "RB"
+    },
+    {
+      "name": "Tyler Adams",
+      "club": "AFC Bournemouth",
+      "position": "DM"
+    },
+    {
+      "name": "Amine Adli",
+      "club": "AFC Bournemouth",
+      "position": "LW"
+    },
+    {
+      "name": "Julian Araujo",
+      "club": "AFC Bournemouth",
+      "position": "RB"
+    },
+    {
+      "name": "David Brooks",
+      "club": "AFC Bournemouth",
+      "position": "RW"
+    },
+    {
+      "name": "Ryan Christie",
+      "club": "AFC Bournemouth",
+      "position": "CM"
+    },
+    {
+      "name": "Lewis Cook",
+      "club": "AFC Bournemouth",
+      "position": "CM"
+    },
+    {
+      "name": "Evanilson",
+      "club": "AFC Bournemouth",
+      "position": "ST"
+    },
+    {
+      "name": "Michele Di Gregorio",
+      "club": "AFC Bournemouth",
+      "position": "GK"
+    },
+    {
+      "name": "Bafode Diakite",
+      "club": "AFC Bournemouth",
+      "position": "RCB"
+    },
+    {
+      "name": "Fraser Forster",
+      "club": "AFC Bournemouth",
+      "position": "GK"
+    },
+    {
+      "name": "James Hill",
+      "club": "AFC Bournemouth",
+      "position": "CB"
+    },
+    {
+      "name": "Daniel Jebbison",
+      "club": "AFC Bournemouth",
+      "position": "ST"
+    },
+    {
+      "name": "Justin Kluivert",
+      "club": "AFC Bournemouth",
+      "position": "AM"
+    },
+    {
+      "name": "Joao Pedro",
+      "club": "AFC Bournemouth",
+      "position": "ST"
+    },
+    {
+      "name": "Djordje Petrovic",
+      "club": "AFC Bournemouth",
+      "position": "GK"
+    },
+    {
+      "name": "Alvaro Rodriguez",
+      "club": "AFC Bournemouth",
+      "position": "ST"
+    },
+    {
+      "name": "Juanlu Sanchez",
+      "club": "AFC Bournemouth",
+      "position": "RB"
+    },
+    {
+      "name": "Alex Scott",
+      "club": "AFC Bournemouth",
+      "position": "CM"
+    },
+    {
+      "name": "Adam Smith",
+      "club": "AFC Bournemouth",
+      "position": "RB"
+    },
+    {
+      "name": "Marcus Tavernier",
+      "club": "AFC Bournemouth",
+      "position": "LW"
+    },
+    {
+      "name": "Adrien Truffert",
+      "club": "AFC Bournemouth",
+      "position": "LB"
+    },
+    {
+      "name": "Ben Winterburn",
+      "club": "AFC Bournemouth",
+      "position": "LB"
+    },
+    {
+      "name": "Kepa Arrizabalaga",
+      "club": "Arsenal",
+      "position": "GK"
+    },
+    {
+      "name": "Riccardo Calafiori",
+      "club": "Arsenal",
+      "position": "LCB"
+    },
+    {
+      "name": "Gabriel Magalhaes",
+      "club": "Arsenal",
+      "position": "LCB"
+    },
+    {
+      "name": "Eberechi Eze",
+      "club": "Arsenal",
+      "position": "AM"
+    },
+    {
+      "name": "Bruno Guimaraes",
+      "club": "Arsenal",
+      "position": "CM"
+    },
+    {
+      "name": "Viktor Gyokeres",
+      "club": "Arsenal",
+      "position": "ST"
+    },
+    {
+      "name": "Kai Havertz",
+      "club": "Arsenal",
+      "position": "ST"
+    },
+    {
+      "name": "Piero Hincapie",
+      "club": "Arsenal",
+      "position": "LCB"
+    },
+    {
+      "name": "Ezri Konsa",
+      "club": "Arsenal",
+      "position": "RCB"
+    },
+    {
+      "name": "Noni Madueke",
+      "club": "Arsenal",
+      "position": "RW"
+    },
+    {
+      "name": "Mikel Merino",
+      "club": "Arsenal",
+      "position": "CM"
+    },
+    {
+      "name": "Illan Meslier",
+      "club": "Arsenal",
+      "position": "GK"
+    },
+    {
+      "name": "Cristhian Mosquera",
+      "club": "Arsenal",
+      "position": "RCB"
+    },
+    {
+      "name": "Martin Odegaard",
+      "club": "Arsenal",
+      "position": "AM"
+    },
+    {
+      "name": "David Raya",
+      "club": "Arsenal",
+      "position": "GK"
+    },
+    {
+      "name": "Declan Rice",
+      "club": "Arsenal",
+      "position": "CM"
+    },
+    {
+      "name": "Bukayo Saka",
+      "club": "Arsenal",
+      "position": "RW"
+    },
+    {
+      "name": "William Saliba",
+      "club": "Arsenal",
+      "position": "RCB"
+    },
+    {
+      "name": "Jurrien Timber",
+      "club": "Arsenal",
+      "position": "RB"
+    },
+    {
+      "name": "Christos Tzolis",
+      "club": "Arsenal",
+      "position": "LW"
+    },
+    {
+      "name": "Ben White",
+      "club": "Arsenal",
+      "position": "RB"
+    },
+    {
+      "name": "Martin Zubimendi",
+      "club": "Arsenal",
+      "position": "DM"
+    },
+    {
+      "name": "Tammy Abraham",
+      "club": "Aston Villa",
+      "position": "ST"
+    },
+    {
+      "name": "Ross Barkley",
+      "club": "Aston Villa",
+      "position": "CM"
+    },
+    {
+      "name": "Marco Bizot",
+      "club": "Aston Villa",
+      "position": "GK"
+    },
+    {
+      "name": "Lamare Bogarde",
+      "club": "Aston Villa",
+      "position": "RB"
+    },
+    {
+      "name": "Emiliano Buendia",
+      "club": "Aston Villa",
+      "position": "AM"
+    },
+    {
+      "name": "Matty Cash",
+      "club": "Aston Villa",
+      "position": "RB"
+    },
+    {
+      "name": "Pau Torres",
+      "club": "Aston Villa",
+      "position": "LCB"
+    },
+    {
+      "name": "Alejandro Garnacho",
+      "club": "Aston Villa",
+      "position": "LW"
+    },
+    {
+      "name": "Joao Gomes",
+      "club": "Aston Villa",
+      "position": "CM"
+    },
+    {
+      "name": "Leon Goretzka",
+      "club": "Aston Villa",
+      "position": "CM"
+    },
+    {
+      "name": "Taylor Harwood-Bellis",
+      "club": "Aston Villa",
+      "position": "RCB"
+    },
+    {
+      "name": "Nicolas Jackson",
+      "club": "Aston Villa",
+      "position": "ST"
+    },
+    {
+      "name": "Boubacar Kamara",
+      "club": "Aston Villa",
+      "position": "DM"
+    },
+    {
+      "name": "Ian Maatsen",
+      "club": "Aston Villa",
+      "position": "LB"
+    },
+    {
+      "name": "John McGinn",
+      "club": "Aston Villa",
+      "position": "RM"
+    },
+    {
+      "name": "Tyrone Mings",
+      "club": "Aston Villa",
+      "position": "LCB"
+    },
+    {
+      "name": "Amadou Onana",
+      "club": "Aston Villa",
+      "position": "DM"
+    },
+    {
+      "name": "Victor Lindelof",
+      "club": "Aston Villa",
+      "position": "RCB"
+    },
+    {
+      "name": "Matteo Ruggeri",
+      "club": "Aston Villa",
+      "position": "LB"
+    },
+    {
+      "name": "Zion Suzuki",
+      "club": "Aston Villa",
+      "position": "GK"
+    },
+    {
+      "name": "Aaron Wan-Bissaka",
+      "club": "Aston Villa",
+      "position": "RB"
+    },
+    {
+      "name": "James Wright",
+      "club": "Aston Villa",
+      "position": "GK"
+    },
+    {
+      "name": "Kristoffer Ajer",
+      "club": "Brentford",
+      "position": "RCB"
+    },
+    {
+      "name": "Jaidon Anthony",
+      "club": "Brentford",
+      "position": "LW"
+    },
+    {
+      "name": "Caelan Avenell",
+      "club": "Brentford",
+      "position": "GK"
+    },
+    {
+      "name": "Ellery Balcombe",
+      "club": "Brentford",
+      "position": "GK"
+    },
+    {
+      "name": "Nathan Collins",
+      "club": "Brentford",
+      "position": "RCB"
+    },
+    {
+      "name": "Mikkel Damsgaard",
+      "club": "Brentford",
+      "position": "AM"
+    },
+    {
+      "name": "Josh Dasilva",
+      "club": "Brentford",
+      "position": "CM"
+    },
+    {
+      "name": "El Hadji Malick Diouf",
+      "club": "Brentford",
+      "position": "LWB"
+    },
+    {
+      "name": "Fabio Carvalho",
+      "club": "Brentford",
+      "position": "AM"
+    },
+    {
+      "name": "Rico Henry",
+      "club": "Brentford",
+      "position": "LB"
+    },
+    {
+      "name": "Aaron Hickey",
+      "club": "Brentford",
+      "position": "RB"
+    },
+    {
+      "name": "Vitaly Janelt",
+      "club": "Brentford",
+      "position": "CM"
+    },
+    {
+      "name": "Mathias Jensen",
+      "club": "Brentford",
+      "position": "CM"
+    },
+    {
+      "name": "Michael Kayode",
+      "club": "Brentford",
+      "position": "RB"
+    },
+    {
+      "name": "Caoimhin Kelleher",
+      "club": "Brentford",
+      "position": "GK"
+    },
+    {
+      "name": "Ji-Soo Kim",
+      "club": "Brentford",
+      "position": "CB"
+    },
+    {
+      "name": "Keane Lewis-Potter",
+      "club": "Brentford",
+      "position": "LW"
+    },
+    {
+      "name": "Igor Thiago",
+      "club": "Brentford",
+      "position": "ST"
+    },
+    {
+      "name": "Dango Ouattara",
+      "club": "Brentford",
+      "position": "RW"
+    },
+    {
+      "name": "Mamadou Sangare",
+      "club": "Brentford",
+      "position": "DM"
+    },
+    {
+      "name": "Kevin Schade",
+      "club": "Brentford",
+      "position": "LW"
+    },
+    {
+      "name": "Hakon Valdimarsson",
+      "club": "Brentford",
+      "position": "GK"
+    },
+    {
+      "name": "Sepp van den Berg",
+      "club": "Brentford",
+      "position": "RCB"
+    },
+    {
+      "name": "Callum Wilson",
+      "club": "Brentford",
+      "position": "ST"
+    },
+    {
+      "name": "Yehor Yarmoliuk",
+      "club": "Brentford",
+      "position": "CM"
+    },
+    {
+      "name": "Yasin Ayari",
+      "club": "Brighton & Hove Albion",
+      "position": "CM"
+    },
+    {
+      "name": "Javier Azeez",
+      "club": "Brighton & Hove Albion",
+      "position": "RW"
+    },
+    {
+      "name": "James Beadle",
+      "club": "Brighton & Hove Albion",
+      "position": "GK"
+    },
+    {
+      "name": "Olivier Boscagli",
+      "club": "Brighton & Hove Albion",
+      "position": "LCB"
+    },
+    {
+      "name": "Promise David",
+      "club": "Brighton & Hove Albion",
+      "position": "ST"
+    },
+    {
+      "name": "Maxim De Cuyper",
+      "club": "Brighton & Hove Albion",
+      "position": "LB"
+    },
+    {
+      "name": "Lewis Dunk",
+      "club": "Brighton & Hove Albion",
+      "position": "RCB"
+    },
+    {
+      "name": "Evan Ferguson",
+      "club": "Brighton & Hove Albion",
+      "position": "ST"
+    },
+    {
+      "name": "Diego Gomez",
+      "club": "Brighton & Hove Albion",
+      "position": "AM"
+    },
+    {
+      "name": "Pascal Gross",
+      "club": "Brighton & Hove Albion",
+      "position": "CM"
+    },
+    {
+      "name": "Jaouen Hadjam",
+      "club": "Brighton & Hove Albion",
+      "position": "LB"
+    },
+    {
+      "name": "Ferdi Kadioglu",
+      "club": "Brighton & Hove Albion",
+      "position": "RB"
+    },
+    {
+      "name": "Joao Pedro",
+      "club": "Brighton & Hove Albion",
+      "position": "ST"
+    },
+    {
+      "name": "Thomas McGill",
+      "club": "Brighton & Hove Albion",
+      "position": "GK"
+    },
+    {
+      "name": "Yankuba Minteh",
+      "club": "Brighton & Hove Albion",
+      "position": "RW"
+    },
+    {
+      "name": "Kaoru Mitoma",
+      "club": "Brighton & Hove Albion",
+      "position": "LW"
+    },
+    {
+      "name": "Matt O'Riley",
+      "club": "Brighton & Hove Albion",
+      "position": "CM"
+    },
+    {
+      "name": "Ibrahim Osman",
+      "club": "Brighton & Hove Albion",
+      "position": "LW"
+    },
+    {
+      "name": "Georginio Rutter",
+      "club": "Brighton & Hove Albion",
+      "position": "AM"
+    },
+    {
+      "name": "Jason Steele",
+      "club": "Brighton & Hove Albion",
+      "position": "GK"
+    },
+    {
+      "name": "Pascal Struijk",
+      "club": "Brighton & Hove Albion",
+      "position": "LCB"
+    },
+    {
+      "name": "Michael Svoboda",
+      "club": "Brighton & Hove Albion",
+      "position": "RCB"
+    },
+    {
+      "name": "Bart Verbruggen",
+      "club": "Brighton & Hove Albion",
+      "position": "GK"
+    },
+    {
+      "name": "Mats Wieffer",
+      "club": "Brighton & Hove Albion",
+      "position": "DM"
+    },
+    {
+      "name": "Valentin Barco",
+      "club": "Chelsea",
+      "position": "LB"
+    },
+    {
+      "name": "Jamie Bynoe-Gittens",
+      "club": "Chelsea",
+      "position": "LW"
+    },
+    {
+      "name": "Moises Caicedo",
+      "club": "Chelsea",
+      "position": "DM"
+    },
+    {
+      "name": "Josep Chavarria",
+      "club": "Chelsea",
+      "position": "CB"
+    },
+    {
+      "name": "Emmanuel Emegha",
+      "club": "Chelsea",
+      "position": "ST"
+    },
+    {
+      "name": "Wesley Fofana",
+      "club": "Chelsea",
+      "position": "RCB"
+    },
+    {
+      "name": "Malo Gusto",
+      "club": "Chelsea",
+      "position": "RB"
+    },
+    {
+      "name": "Jordan Henderson",
+      "club": "Chelsea",
+      "position": "CM"
+    },
+    {
+      "name": "Reece James",
+      "club": "Chelsea",
+      "position": "RB"
+    },
+    {
+      "name": "Joao Pedro",
+      "club": "Chelsea",
+      "position": "ST"
+    },
+    {
+      "name": "Maxence Lacroix",
+      "club": "Chelsea",
+      "position": "RCB"
+    },
+    {
+      "name": "Romeo Lavia",
+      "club": "Chelsea",
+      "position": "DM"
+    },
+    {
+      "name": "Pedro Neto",
+      "club": "Chelsea",
+      "position": "RW"
+    },
+    {
+      "name": "Emiliano Martinez",
+      "club": "Chelsea",
+      "position": "GK"
+    },
+    {
+      "name": "Cole Palmer",
+      "club": "Chelsea",
+      "position": "AM"
+    },
+    {
+      "name": "Morgan Rogers",
+      "club": "Chelsea",
+      "position": "AM"
+    },
+    {
+      "name": "Levi Colwill",
+      "club": "Chelsea",
+      "position": "LCB"
+    },
+    {
+      "name": "Teddy Sharman-Lowe",
+      "club": "Chelsea",
+      "position": "GK"
+    },
+    {
+      "name": "Gabriel Slonina",
+      "club": "Chelsea",
+      "position": "GK"
+    },
+    {
+      "name": "Danny Welbeck",
+      "club": "Chelsea",
+      "position": "ST"
+    },
+    {
+      "name": "Aurele Amenda",
+      "club": "Coventry City",
+      "position": "RCB"
+    },
+    {
+      "name": "Taiwo Awoniyi",
+      "club": "Coventry City",
+      "position": "ST"
+    },
+    {
+      "name": "Daniel Bentley",
+      "club": "Coventry City",
+      "position": "GK"
+    },
+    {
+      "name": "Jay Dasilva",
+      "club": "Coventry City",
+      "position": "LB"
+    },
+    {
+      "name": "Josh Eccles",
+      "club": "Coventry City",
+      "position": "CM"
+    },
+    {
+      "name": "Matt Grimes",
+      "club": "Coventry City",
+      "position": "DM"
+    },
+    {
+      "name": "Gustavo Hamer",
+      "club": "Coventry City",
+      "position": "CM"
+    },
+    {
+      "name": "Kaine Kesler-Hayden",
+      "club": "Coventry City",
+      "position": "RB"
+    },
+    {
+      "name": "Joel Latibeaudiere",
+      "club": "Coventry City",
+      "position": "CB"
+    },
+    {
+      "name": "Ephron Mason-Clark",
+      "club": "Coventry City",
+      "position": "LW"
+    },
+    {
+      "name": "Frank Onyeka",
+      "club": "Coventry City",
+      "position": "DM"
+    },
+    {
+      "name": "Victor Torp",
+      "club": "Coventry City",
+      "position": "CM"
+    },
+    {
+      "name": "Ethan Pinnock",
+      "club": "Coventry City",
+      "position": "LCB"
+    },
+    {
+      "name": "Jack Rudoni",
+      "club": "Coventry City",
+      "position": "AM"
+    },
+    {
+      "name": "Carl Rushworth",
+      "club": "Coventry City",
+      "position": "GK"
+    },
+    {
+      "name": "Tatsuhiro Sakamoto",
+      "club": "Coventry City",
+      "position": "RW"
+    },
+    {
+      "name": "Ellis Simms",
+      "club": "Coventry City",
+      "position": "ST"
+    },
+    {
+      "name": "Loum Tchaouna",
+      "club": "Coventry City",
+      "position": "RW"
+    },
+    {
+      "name": "Bobby Thomas",
+      "club": "Coventry City",
+      "position": "RCB"
+    },
+    {
+      "name": "Solomon Thomas-Asante",
+      "club": "Coventry City",
+      "position": "ST"
+    },
+    {
+      "name": "Milan van Ewijk",
+      "club": "Coventry City",
+      "position": "RWB"
+    },
+    {
+      "name": "Ben Wilson",
+      "club": "Coventry City",
+      "position": "GK"
+    },
+    {
+      "name": "Luke Woolfenden",
+      "club": "Coventry City",
+      "position": "RCB"
+    },
+    {
+      "name": "Haji Wright",
+      "club": "Coventry City",
+      "position": "ST"
+    },
+    {
+      "name": "Walter Benitez",
+      "club": "Crystal Palace",
+      "position": "GK"
+    },
+    {
+      "name": "Ben Chilwell",
+      "club": "Crystal Palace",
+      "position": "LB"
+    },
+    {
+      "name": "Axel Disasi",
+      "club": "Crystal Palace",
+      "position": "RCB"
+    },
+    {
+      "name": "Cheick Doucoure",
+      "club": "Crystal Palace",
+      "position": "DM"
+    },
+    {
+      "name": "Matheus Franca",
+      "club": "Crystal Palace",
+      "position": "AM"
+    },
+    {
+      "name": "Evann Guessand",
+      "club": "Crystal Palace",
+      "position": "RW"
+    },
+    {
+      "name": "Dean Henderson",
+      "club": "Crystal Palace",
+      "position": "GK"
+    },
+    {
+      "name": "Will Hughes",
+      "club": "Crystal Palace",
+      "position": "CM"
+    },
+    {
+      "name": "Daichi Kamada",
+      "club": "Crystal Palace",
+      "position": "AM"
+    },
+    {
+      "name": "Anan Khalaili",
+      "club": "Crystal Palace",
+      "position": "RW"
+    },
+    {
+      "name": "Jorgen Strand Larsen",
+      "club": "Crystal Palace",
+      "position": "ST"
+    },
+    {
+      "name": "Jefferson Lerma",
+      "club": "Crystal Palace",
+      "position": "DM"
+    },
+    {
+      "name": "Jean-Philippe Mateta",
+      "club": "Crystal Palace",
+      "position": "ST"
+    },
+    {
+      "name": "Remi Matthews",
+      "club": "Crystal Palace",
+      "position": "GK"
+    },
+    {
+      "name": "Dwight McNeil",
+      "club": "Crystal Palace",
+      "position": "LW"
+    },
+    {
+      "name": "Oscar Mingueza",
+      "club": "Crystal Palace",
+      "position": "RB"
+    },
+    {
+      "name": "Tyrick Mitchell",
+      "club": "Crystal Palace",
+      "position": "LB"
+    },
+    {
+      "name": "Eddie Nketiah",
+      "club": "Crystal Palace",
+      "position": "ST"
+    },
+    {
+      "name": "Dario Osorio",
+      "club": "Crystal Palace",
+      "position": "RW"
+    },
+    {
+      "name": "Yeremy Pino",
+      "club": "Crystal Palace",
+      "position": "LW"
+    },
+    {
+      "name": "Chris Richards",
+      "club": "Crystal Palace",
+      "position": "RCB"
+    },
+    {
+      "name": "Ismaila Sarr",
+      "club": "Crystal Palace",
+      "position": "RW"
+    },
+    {
+      "name": "Quinten Timber",
+      "club": "Crystal Palace",
+      "position": "CM"
+    },
+    {
+      "name": "Takehiro Tomiyasu",
+      "club": "Crystal Palace",
+      "position": "RB"
+    },
+    {
+      "name": "Adam Wharton",
+      "club": "Crystal Palace",
+      "position": "CM"
+    },
+    {
+      "name": "Carlos Alcaraz",
+      "club": "Everton",
+      "position": "AM"
+    },
+    {
+      "name": "Fraser Barnsley",
+      "club": "Everton",
+      "position": "GK"
+    },
+    {
+      "name": "Thierno Barry",
+      "club": "Everton",
+      "position": "ST"
+    },
+    {
+      "name": "Christian Barsøe Nørgaard",
+      "club": "Everton",
+      "position": "DM"
+    },
+    {
+      "name": "Jarrad Branthwaite",
+      "club": "Everton",
+      "position": "LCB"
+    },
+    {
+      "name": "Kiernan Dewsbury-Hall",
+      "club": "Everton",
+      "position": "CM"
+    },
+    {
+      "name": "James Garner",
+      "club": "Everton",
+      "position": "CM"
+    },
+    {
+      "name": "Jack Grealish",
+      "club": "Everton",
+      "position": "LW"
+    },
+    {
+      "name": "Hayden Hackney",
+      "club": "Everton",
+      "position": "CM"
+    },
+    {
+      "name": "Brennan Johnson",
+      "club": "Everton",
+      "position": "RW"
+    },
+    {
+      "name": "Michael Keane",
+      "club": "Everton",
+      "position": "RCB"
+    },
+    {
+      "name": "Tom King",
+      "club": "Everton",
+      "position": "GK"
+    },
+    {
+      "name": "Ainsley Maitland-Niles",
+      "club": "Everton",
+      "position": "RB"
+    },
+    {
+      "name": "Vitalii Mykolenko",
+      "club": "Everton",
+      "position": "LB"
+    },
+    {
+      "name": "Jake O'Brien",
+      "club": "Everton",
+      "position": "RCB"
+    },
+    {
+      "name": "Jordan Pickford",
+      "club": "Everton",
+      "position": "GK"
+    },
+    {
+      "name": "Merlin Rohl",
+      "club": "Everton",
+      "position": "CM"
+    },
+    {
+      "name": "James Tarkowski",
+      "club": "Everton",
+      "position": "RCB"
+    },
+    {
+      "name": "Mark Travers",
+      "club": "Everton",
+      "position": "GK"
+    },
+    {
+      "name": "David Affengruber",
+      "club": "Fulham",
+      "position": "RCB"
+    },
+    {
+      "name": "Michael Allen",
+      "club": "Fulham",
+      "position": "GK"
+    },
+    {
+      "name": "Joachim Andersen",
+      "club": "Fulham",
+      "position": "RCB"
+    },
+    {
+      "name": "Calvin Bassey",
+      "club": "Fulham",
+      "position": "LCB"
+    },
+    {
+      "name": "Sander Berge",
+      "club": "Fulham",
+      "position": "DM"
+    },
+    {
+      "name": "Oscar Bobb",
+      "club": "Fulham",
+      "position": "RW"
+    },
+    {
+      "name": "Tom Cairney",
+      "club": "Fulham",
+      "position": "CM"
+    },
+    {
+      "name": "Timothy Castagne",
+      "club": "Fulham",
+      "position": "RB"
+    },
+    {
+      "name": "Shea Charles",
+      "club": "Fulham",
+      "position": "CM"
+    },
+    {
+      "name": "Jorge Cuenca",
+      "club": "Fulham",
+      "position": "LCB"
+    },
+    {
+      "name": "Gonzalo Garcia",
+      "club": "Fulham",
+      "position": "ST"
+    },
+    {
+      "name": "Alex Iwobi",
+      "club": "Fulham",
+      "position": "LM"
+    },
+    {
+      "name": "Hugo Larsson",
+      "club": "Fulham",
+      "position": "CM"
+    },
+    {
+      "name": "Benjamin Lecomte",
+      "club": "Fulham",
+      "position": "GK"
+    },
+    {
+      "name": "Bernd Leno",
+      "club": "Fulham",
+      "position": "GK"
+    },
+    {
+      "name": "Manuel Moran",
+      "club": "Fulham",
+      "position": "AM"
+    },
+    {
+      "name": "Rodrigo Muniz",
+      "club": "Fulham",
+      "position": "ST"
+    },
+    {
+      "name": "Cesar Palacios",
+      "club": "Fulham",
+      "position": "AM"
+    },
+    {
+      "name": "Harrison Reed",
+      "club": "Fulham",
+      "position": "DM"
+    },
+    {
+      "name": "Antonee Robinson",
+      "club": "Fulham",
+      "position": "LB"
+    },
+    {
+      "name": "Kevin Santos",
+      "club": "Fulham",
+      "position": "RW"
+    },
+    {
+      "name": "Ryan Sessegnon",
+      "club": "Fulham",
+      "position": "LWB"
+    },
+    {
+      "name": "Emile Smith Rowe",
+      "club": "Fulham",
+      "position": "AM"
+    },
+    {
+      "name": "Kenny Tete",
+      "club": "Fulham",
+      "position": "RB"
+    },
+    {
+      "name": "Terrell Works",
+      "club": "Fulham",
+      "position": "ST"
+    },
+    {
+      "name": "Semilogo Ajayi",
+      "club": "Hull City",
+      "position": "RCB"
+    },
+    {
+      "name": "Ilyas Ansah",
+      "club": "Hull City",
+      "position": "ST"
+    },
+    {
+      "name": "Mohamed Belloumi",
+      "club": "Hull City",
+      "position": "RW"
+    },
+    {
+      "name": "Jack Butland",
+      "club": "Hull City",
+      "position": "GK"
+    },
+    {
+      "name": "Mohamed-Ali Cho",
+      "club": "Hull City",
+      "position": "RW"
+    },
+    {
+      "name": "Lewie Coyle",
+      "club": "Hull City",
+      "position": "RB"
+    },
+    {
+      "name": "Matt Crooks",
+      "club": "Hull City",
+      "position": "AM"
+    },
+    {
+      "name": "John Egan",
+      "club": "Hull City",
+      "position": "RCB"
+    },
+    {
+      "name": "Joe Gelhardt",
+      "club": "Hull City",
+      "position": "ST"
+    },
+    {
+      "name": "Ryan Giles",
+      "club": "Hull City",
+      "position": "LB"
+    },
+    {
+      "name": "Lucas Gourna-Douath",
+      "club": "Hull City",
+      "position": "DM"
+    },
+    {
+      "name": "Charlie Hughes",
+      "club": "Hull City",
+      "position": "LCB"
+    },
+    {
+      "name": "Tim Iroegbunam",
+      "club": "Hull City",
+      "position": "CM"
+    },
+    {
+      "name": "Oliver McBurnie",
+      "club": "Hull City",
+      "position": "ST"
+    },
+    {
+      "name": "Patrick McNair",
+      "club": "Hull City",
+      "position": "CB"
+    },
+    {
+      "name": "Nobel Mendy",
+      "club": "Hull City",
+      "position": "LCB"
+    },
+    {
+      "name": "Hidemasa Morita",
+      "club": "Hull City",
+      "position": "DM"
+    },
+    {
+      "name": "Brooke Norton-Cuffy",
+      "club": "Hull City",
+      "position": "RWB"
+    },
+    {
+      "name": "Abdulkadir Omur",
+      "club": "Hull City",
+      "position": "AM"
+    },
+    {
+      "name": "Dillon Phillips",
+      "club": "Hull City",
+      "position": "GK"
+    },
+    {
+      "name": "Regan Slater",
+      "club": "Hull City",
+      "position": "CM"
+    },
+    {
+      "name": "Elliot Stroud",
+      "club": "Hull City",
+      "position": "LM"
+    },
+    {
+      "name": "Matt Targett",
+      "club": "Hull City",
+      "position": "LB"
+    },
+    {
+      "name": "Sorba Thomas",
+      "club": "Hull City",
+      "position": "LW"
+    },
+    {
+      "name": "Konstantinos Tzolakis",
+      "club": "Hull City",
+      "position": "GK"
+    },
+    {
+      "name": "Chuba Akpom",
+      "club": "Ipswich Town",
+      "position": "ST"
+    },
+    {
+      "name": "Jack Clarke",
+      "club": "Ipswich Town",
+      "position": "LW"
+    },
+    {
+      "name": "Emersonn",
+      "club": "Ipswich Town",
+      "position": "ST"
+    },
+    {
+      "name": "Leif Davis",
+      "club": "Ipswich Town",
+      "position": "LB"
+    },
+    {
+      "name": "Issa Diop",
+      "club": "Ipswich Town",
+      "position": "RCB"
+    },
+    {
+      "name": "Julio Enciso",
+      "club": "Ipswich Town",
+      "position": "AM"
+    },
+    {
+      "name": "Abdul Fatawu",
+      "club": "Ipswich Town",
+      "position": "RW"
+    },
+    {
+      "name": "Zian Flemming",
+      "club": "Ipswich Town",
+      "position": "AM"
+    },
+    {
+      "name": "Darnell Furlong",
+      "club": "Ipswich Town",
+      "position": "RB"
+    },
+    {
+      "name": "Jacob Greaves",
+      "club": "Ipswich Town",
+      "position": "LCB"
+    },
+    {
+      "name": "Cedric Kipre",
+      "club": "Ipswich Town",
+      "position": "RCB"
+    },
+    {
+      "name": "Sasa Lukic",
+      "club": "Ipswich Town",
+      "position": "CM"
+    },
+    {
+      "name": "Daizen Maeda",
+      "club": "Ipswich Town",
+      "position": "LW"
+    },
+    {
+      "name": "Azor Matusiwa",
+      "club": "Ipswich Town",
+      "position": "DM"
+    },
+    {
+      "name": "Kasey McAteer",
+      "club": "Ipswich Town",
+      "position": "RW"
+    },
+    {
+      "name": "Anis Mehmeti",
+      "club": "Ipswich Town",
+      "position": "AM"
+    },
+    {
+      "name": "Florentino Luis",
+      "club": "Ipswich Town",
+      "position": "DM"
+    },
+    {
+      "name": "Marcelino Nunez",
+      "club": "Ipswich Town",
+      "position": "CM"
+    },
+    {
+      "name": "Dara O'Shea",
+      "club": "Ipswich Town",
+      "position": "RCB"
+    },
+    {
+      "name": "Exequiel Palacios",
+      "club": "Ipswich Town",
+      "position": "CM"
+    },
+    {
+      "name": "Alex Palmer",
+      "club": "Ipswich Town",
+      "position": "GK"
+    },
+    {
+      "name": "Jaden Philogene",
+      "club": "Ipswich Town",
+      "position": "LW"
+    },
+    {
+      "name": "Kjell Scherpen",
+      "club": "Ipswich Town",
+      "position": "GK"
+    },
+    {
+      "name": "Jack Taylor",
+      "club": "Ipswich Town",
+      "position": "CM"
+    },
+    {
+      "name": "Christian Walton",
+      "club": "Ipswich Town",
+      "position": "GK"
+    },
+    {
+      "name": "Brenden Aaronson",
+      "club": "Leeds United",
+      "position": "AM"
+    },
+    {
+      "name": "Ethan Ampadu",
+      "club": "Leeds United",
+      "position": "DM"
+    },
+    {
+      "name": "Melvin Bard",
+      "club": "Leeds United",
+      "position": "LB"
+    },
+    {
+      "name": "Jaka Bijol",
+      "club": "Leeds United",
+      "position": "RCB"
+    },
+    {
+      "name": "Jayden Bogle",
+      "club": "Leeds United",
+      "position": "RB"
+    },
+    {
+      "name": "Alex Cairns",
+      "club": "Leeds United",
+      "position": "GK"
+    },
+    {
+      "name": "Dominic Calvert-Lewin",
+      "club": "Leeds United",
+      "position": "ST"
+    },
+    {
+      "name": "Nico Elvedi",
+      "club": "Leeds United",
+      "position": "RCB"
+    },
+    {
+      "name": "Ilia Gruev",
+      "club": "Leeds United",
+      "position": "DM"
+    },
+    {
+      "name": "Gabriel Gudmundsson",
+      "club": "Leeds United",
+      "position": "LB"
+    },
+    {
+      "name": "Daniel James",
+      "club": "Leeds United",
+      "position": "RW"
+    },
+    {
+      "name": "Mateo Joseph",
+      "club": "Leeds United",
+      "position": "ST"
+    },
+    {
+      "name": "James Justin",
+      "club": "Leeds United",
+      "position": "RB"
+    },
+    {
+      "name": "Sean Longstaff",
+      "club": "Leeds United",
+      "position": "CM"
+    },
+    {
+      "name": "Tarik Muharemovic",
+      "club": "Leeds United",
+      "position": "LCB"
+    },
+    {
+      "name": "Lukas Nmecha",
+      "club": "Leeds United",
+      "position": "ST"
+    },
+    {
+      "name": "Noah Okafor",
+      "club": "Leeds United",
+      "position": "LW"
+    },
+    {
+      "name": "Joe Rodon",
+      "club": "Leeds United",
+      "position": "RCB"
+    },
+    {
+      "name": "Anton Stach",
+      "club": "Leeds United",
+      "position": "CM"
+    },
+    {
+      "name": "Ao Tanaka",
+      "club": "Leeds United",
+      "position": "CM"
+    },
+    {
+      "name": "James Trafford",
+      "club": "Leeds United",
+      "position": "GK"
+    },
+    {
+      "name": "Harry Wilson",
+      "club": "Leeds United",
+      "position": "RW"
+    },
+    {
+      "name": "Michael Zetterer",
+      "club": "Leeds United",
+      "position": "GK"
+    },
+    {
+      "name": "Ronald Araujo",
+      "club": "Liverpool",
+      "position": "RCB"
+    },
+    {
+      "name": "Bradley Barcola",
+      "club": "Liverpool",
+      "position": "LW"
+    },
+    {
+      "name": "Alisson Becker",
+      "club": "Liverpool",
+      "position": "GK"
+    },
+    {
+      "name": "Conor Bradley",
+      "club": "Liverpool",
+      "position": "RB"
+    },
+    {
+      "name": "Luke Chambers",
+      "club": "Liverpool",
+      "position": "LB"
+    },
+    {
+      "name": "Federico Chiesa",
+      "club": "Liverpool",
+      "position": "RW"
+    },
+    {
+      "name": "Hugo Ekitike",
+      "club": "Liverpool",
+      "position": "ST"
+    },
+    {
+      "name": "Wataru Endo",
+      "club": "Liverpool",
+      "position": "DM"
+    },
+    {
+      "name": "Jeremie Frimpong",
+      "club": "Liverpool",
+      "position": "RWB"
+    },
+    {
+      "name": "Cody Gakpo",
+      "club": "Liverpool",
+      "position": "LW"
+    },
+    {
+      "name": "Joe Gomez",
+      "club": "Liverpool",
+      "position": "RCB"
+    },
+    {
+      "name": "Ryan Gravenberch",
+      "club": "Liverpool",
+      "position": "DM"
+    },
+    {
+      "name": "Alexander Isak",
+      "club": "Liverpool",
+      "position": "ST"
+    },
+    {
+      "name": "Vitezslav Jaros",
+      "club": "Liverpool",
+      "position": "GK"
+    },
+    {
+      "name": "Milos Kerkez",
+      "club": "Liverpool",
+      "position": "LB"
+    },
+    {
+      "name": "Isaac Mabaya",
+      "club": "Liverpool",
+      "position": "RB"
+    },
+    {
+      "name": "Alexis Mac Allister",
+      "club": "Liverpool",
+      "position": "CM"
+    },
+    {
+      "name": "Giorgi Mamardashvili",
+      "club": "Liverpool",
+      "position": "GK"
+    },
+    {
+      "name": "James McConnell",
+      "club": "Liverpool",
+      "position": "CM"
+    },
+    {
+      "name": "Victor Munoz",
+      "club": "Liverpool",
+      "position": "RW"
+    },
+    {
+      "name": "Dominik Szoboszlai",
+      "club": "Liverpool",
+      "position": "AM"
+    },
+    {
+      "name": "Kostas Tsimikas",
+      "club": "Liverpool",
+      "position": "LB"
+    },
+    {
+      "name": "Virgil van Dijk",
+      "club": "Liverpool",
+      "position": "LCB"
+    },
+    {
+      "name": "Florian Wirtz",
+      "club": "Liverpool",
+      "position": "AM"
+    },
+    {
+      "name": "Freddie Woodman",
+      "club": "Liverpool",
+      "position": "GK"
+    },
+    {
+      "name": "Rayan Ait-Nouri",
+      "club": "Manchester City",
+      "position": "LB"
+    },
+    {
+      "name": "Elliot Anderson",
+      "club": "Manchester City",
+      "position": "CM"
+    },
+    {
+      "name": "Allan",
+      "club": "Manchester City",
+      "position": "CM"
+    },
+    {
+      "name": "Marcus Bettinelli",
+      "club": "Manchester City",
+      "position": "GK"
+    },
+    {
+      "name": "Rayan Cherki",
+      "club": "Manchester City",
+      "position": "AM"
+    },
+    {
+      "name": "Jeremy Doku",
+      "club": "Manchester City",
+      "position": "LW"
+    },
+    {
+      "name": "Gianluigi Donnarumma",
+      "club": "Manchester City",
+      "position": "GK"
+    },
+    {
+      "name": "Ruben Dias",
+      "club": "Manchester City",
+      "position": "RCB"
+    },
+    {
+      "name": "Enzo Fernandez",
+      "club": "Manchester City",
+      "position": "CM"
+    },
+    {
+      "name": "Phil Foden",
+      "club": "Manchester City",
+      "position": "RW"
+    },
+    {
+      "name": "Marc Guehi",
+      "club": "Manchester City",
+      "position": "LCB"
+    },
+    {
+      "name": "Josko Gvardiol",
+      "club": "Manchester City",
+      "position": "LCB"
+    },
+    {
+      "name": "Erling Haaland",
+      "club": "Manchester City",
+      "position": "ST"
+    },
+    {
+      "name": "Abdukodir Khusanov",
+      "club": "Manchester City",
+      "position": "RCB"
+    },
+    {
+      "name": "Mateo Kovacic",
+      "club": "Manchester City",
+      "position": "CM"
+    },
+    {
+      "name": "Rico Lewis",
+      "club": "Manchester City",
+      "position": "RB"
+    },
+    {
+      "name": "Iliman Ndiaye",
+      "club": "Manchester City",
+      "position": "LW"
+    },
+    {
+      "name": "Matheus Nunes",
+      "club": "Manchester City",
+      "position": "LB"
+    },
+    {
+      "name": "Geronimo Rulli",
+      "club": "Manchester City",
+      "position": "GK"
+    },
+    {
+      "name": "Antoine Semenyo",
+      "club": "Manchester City",
+      "position": "RW"
+    },
+    {
+      "name": "Bruno Fernandes",
+      "club": "Manchester United",
+      "position": "AM"
+    },
+    {
+      "name": "Diogo Dalot",
+      "club": "Manchester United",
+      "position": "RB"
+    },
+    {
+      "name": "Karl Darlow",
+      "club": "Manchester United",
+      "position": "GK"
+    },
+    {
+      "name": "Matthijs de Ligt",
+      "club": "Manchester United",
+      "position": "RCB"
+    },
+    {
+      "name": "Amad Diallo",
+      "club": "Manchester United",
+      "position": "RW"
+    },
+    {
+      "name": "Patrick Dorgu",
+      "club": "Manchester United",
+      "position": "LWB"
+    },
+    {
+      "name": "Tom Heaton",
+      "club": "Manchester United",
+      "position": "GK"
+    },
+    {
+      "name": "Senne Lammens",
+      "club": "Manchester United",
+      "position": "GK"
+    },
+    {
+      "name": "Harry Maguire",
+      "club": "Manchester United",
+      "position": "RCB"
+    },
+    {
+      "name": "Lisandro Martinez",
+      "club": "Manchester United",
+      "position": "LCB"
+    },
+    {
+      "name": "Noussair Mazraoui",
+      "club": "Manchester United",
+      "position": "RB"
+    },
+    {
+      "name": "Bryan Mbeumo",
+      "club": "Manchester United",
+      "position": "RW"
+    },
+    {
+      "name": "Dermot Mee",
+      "club": "Manchester United",
+      "position": "GK"
+    },
+    {
+      "name": "Mason Mount",
+      "club": "Manchester United",
+      "position": "AM"
+    },
+    {
+      "name": "Andrey Santos",
+      "club": "Manchester United",
+      "position": "CM"
+    },
+    {
+      "name": "Carlos Baleba",
+      "club": "Manchester United",
+      "position": "DM"
+    },
+    {
+      "name": "Marcus Rashford",
+      "club": "Manchester United",
+      "position": "LW"
+    },
+    {
+      "name": "Matheus Cunha",
+      "club": "Manchester United",
+      "position": "ST"
+    },
+    {
+      "name": "Benjamin Sesko",
+      "club": "Manchester United",
+      "position": "ST"
+    },
+    {
+      "name": "Luke Shaw",
+      "club": "Manchester United",
+      "position": "LB"
+    },
+    {
+      "name": "Youri Tielemans",
+      "club": "Manchester United",
+      "position": "CM"
+    },
+    {
+      "name": "Manuel Ugarte",
+      "club": "Manchester United",
+      "position": "DM"
+    },
+    {
+      "name": "Joshua Zirkzee",
+      "club": "Manchester United",
+      "position": "ST"
+    },
+    {
+      "name": "Joelinton",
+      "club": "Newcastle United",
+      "position": "LM"
+    },
+    {
+      "name": "Harvey Barnes",
+      "club": "Newcastle United",
+      "position": "LW"
+    },
+    {
+      "name": "Sven Botman",
+      "club": "Newcastle United",
+      "position": "LCB"
+    },
+    {
+      "name": "Dan Burn",
+      "club": "Newcastle United",
+      "position": "LCB"
+    },
+    {
+      "name": "Amar Dedic",
+      "club": "Newcastle United",
+      "position": "RB"
+    },
+    {
+      "name": "Anthony Elanga",
+      "club": "Newcastle United",
+      "position": "RW"
+    },
+    {
+      "name": "Mark Gillespie",
+      "club": "Newcastle United",
+      "position": "GK"
+    },
+    {
+      "name": "Nicolas Gonzalez",
+      "club": "Newcastle United",
+      "position": "LW"
+    },
+    {
+      "name": "Lewis Hall",
+      "club": "Newcastle United",
+      "position": "LB"
+    },
+    {
+      "name": "Lukas Hornicek",
+      "club": "Newcastle United",
+      "position": "GK"
+    },
+    {
+      "name": "Tino Livramento",
+      "club": "Newcastle United",
+      "position": "RB"
+    },
+    {
+      "name": "Jacob Murphy",
+      "club": "Newcastle United",
+      "position": "RW"
+    },
+    {
+      "name": "William Osula",
+      "club": "Newcastle United",
+      "position": "ST"
+    },
+    {
+      "name": "Nick Pope",
+      "club": "Newcastle United",
+      "position": "GK"
+    },
+    {
+      "name": "Jacob Ramsey",
+      "club": "Newcastle United",
+      "position": "CM"
+    },
+    {
+      "name": "Fabian Schar",
+      "club": "Newcastle United",
+      "position": "RCB"
+    },
+    {
+      "name": "Malick Thiaw",
+      "club": "Newcastle United",
+      "position": "RCB"
+    },
+    {
+      "name": "Joe Willock",
+      "club": "Newcastle United",
+      "position": "CM"
+    },
+    {
+      "name": "Yoane Wissa",
+      "club": "Newcastle United",
+      "position": "ST"
+    },
+    {
+      "name": "Ola Aina",
+      "club": "Nottingham Forest",
+      "position": "RB"
+    },
+    {
+      "name": "Steven Benda",
+      "club": "Nottingham Forest",
+      "position": "GK"
+    },
+    {
+      "name": "Aaron Bott",
+      "club": "Nottingham Forest",
+      "position": "GK"
+    },
+    {
+      "name": "Murillo",
+      "club": "Nottingham Forest",
+      "position": "LCB"
+    },
+    {
+      "name": "Liam Delap",
+      "club": "Nottingham Forest",
+      "position": "ST"
+    },
+    {
+      "name": "Ousmane Diomande",
+      "club": "Nottingham Forest",
+      "position": "RCB"
+    },
+    {
+      "name": "Nicolas Dominguez",
+      "club": "Nottingham Forest",
+      "position": "CM"
+    },
+    {
+      "name": "Morgan Gibbs-White",
+      "club": "Nottingham Forest",
+      "position": "AM"
+    },
+    {
+      "name": "Callum Hudson-Odoi",
+      "club": "Nottingham Forest",
+      "position": "LW"
+    },
+    {
+      "name": "Arnaud Kalimuendo",
+      "club": "Nottingham Forest",
+      "position": "ST"
+    },
+    {
+      "name": "Igor Jesus",
+      "club": "Nottingham Forest",
+      "position": "ST"
+    },
+    {
+      "name": "John Victor",
+      "club": "Nottingham Forest",
+      "position": "GK"
+    },
+    {
+      "name": "James McAtee",
+      "club": "Nottingham Forest",
+      "position": "AM"
+    },
+    {
+      "name": "Nikola Milenkovic",
+      "club": "Nottingham Forest",
+      "position": "RCB"
+    },
+    {
+      "name": "Daniel Munoz",
+      "club": "Nottingham Forest",
+      "position": "RWB"
+    },
+    {
+      "name": "Dan Ndoye",
+      "club": "Nottingham Forest",
+      "position": "RW"
+    },
+    {
+      "name": "Luca Netz",
+      "club": "Nottingham Forest",
+      "position": "LB"
+    },
+    {
+      "name": "Felipe",
+      "club": "Nottingham Forest",
+      "position": "CB"
+    },
+    {
+      "name": "Ibrahim Sangare",
+      "club": "Nottingham Forest",
+      "position": "DM"
+    },
+    {
+      "name": "Nicolo Savona",
+      "club": "Nottingham Forest",
+      "position": "RB"
+    },
+    {
+      "name": "Xaver Schlager",
+      "club": "Nottingham Forest",
+      "position": "CM"
+    },
+    {
+      "name": "Matz Sels",
+      "club": "Nottingham Forest",
+      "position": "GK"
+    },
+    {
+      "name": "Neco Williams",
+      "club": "Nottingham Forest",
+      "position": "LB"
+    },
+    {
+      "name": "Chris Wood",
+      "club": "Nottingham Forest",
+      "position": "ST"
+    },
+    {
+      "name": "Ryan Yates",
+      "club": "Nottingham Forest",
+      "position": "CM"
+    },
+    {
+      "name": "Omar Alderete",
+      "club": "Sunderland",
+      "position": "LCB"
+    },
+    {
+      "name": "Ajibola Alese",
+      "club": "Sunderland",
+      "position": "LCB"
+    },
+    {
+      "name": "Abdoullah Ba",
+      "club": "Sunderland",
+      "position": "RW"
+    },
+    {
+      "name": "Dan Ballard",
+      "club": "Sunderland",
+      "position": "RCB"
+    },
+    {
+      "name": "Brian Brobbey",
+      "club": "Sunderland",
+      "position": "ST"
+    },
+    {
+      "name": "Alan Browne",
+      "club": "Sunderland",
+      "position": "CM"
+    },
+    {
+      "name": "Kevin Danso",
+      "club": "Sunderland",
+      "position": "RCB"
+    },
+    {
+      "name": "Habib Diarra",
+      "club": "Sunderland",
+      "position": "CM"
+    },
+    {
+      "name": "Melker Ellborg",
+      "club": "Sunderland",
+      "position": "GK"
+    },
+    {
+      "name": "Trai Hume",
+      "club": "Sunderland",
+      "position": "RB"
+    },
+    {
+      "name": "Wilson Isidor",
+      "club": "Sunderland",
+      "position": "ST"
+    },
+    {
+      "name": "Enzo Le Fee",
+      "club": "Sunderland",
+      "position": "AM"
+    },
+    {
+      "name": "Reinildo Mandava",
+      "club": "Sunderland",
+      "position": "LB"
+    },
+    {
+      "name": "Thomas Meunier",
+      "club": "Sunderland",
+      "position": "RB"
+    },
+    {
+      "name": "Simon Moore",
+      "club": "Sunderland",
+      "position": "GK"
+    },
+    {
+      "name": "Nordi Mukiele",
+      "club": "Sunderland",
+      "position": "RB"
+    },
+    {
+      "name": "Romaine Mundle",
+      "club": "Sunderland",
+      "position": "LW"
+    },
+    {
+      "name": "Luke O'Nien",
+      "club": "Sunderland",
+      "position": "CB"
+    },
+    {
+      "name": "Nilson Angulo",
+      "club": "Sunderland",
+      "position": "LW"
+    },
+    {
+      "name": "Robin Roefs",
+      "club": "Sunderland",
+      "position": "GK"
+    },
+    {
+      "name": "Noah Sadiki",
+      "club": "Sunderland",
+      "position": "DM"
+    },
+    {
+      "name": "Granit Xhaka",
+      "club": "Sunderland",
+      "position": "CM"
+    },
+    {
+      "name": "Tosin Adarabioyo",
+      "club": "Tottenham Hotspur",
+      "position": "RCB"
+    },
+    {
+      "name": "Brandon Austin",
+      "club": "Tottenham Hotspur",
+      "position": "GK"
+    },
+    {
+      "name": "Rodrigo Bentancur",
+      "club": "Tottenham Hotspur",
+      "position": "CM"
+    },
+    {
+      "name": "Ben Davies",
+      "club": "Tottenham Hotspur",
+      "position": "LB"
+    },
+    {
+      "name": "Martin Dubravka",
+      "club": "Tottenham Hotspur",
+      "position": "GK"
+    },
+    {
+      "name": "Mateus Fernandes",
+      "club": "Tottenham Hotspur",
+      "position": "CM"
+    },
+    {
+      "name": "Conor Gallagher",
+      "club": "Tottenham Hotspur",
+      "position": "CM"
+    },
+    {
+      "name": "Antonin Kinsky",
+      "club": "Tottenham Hotspur",
+      "position": "GK"
+    },
+    {
+      "name": "Jacob Knightbridge",
+      "club": "Tottenham Hotspur",
+      "position": "GK"
+    },
+    {
+      "name": "Mohammed Kudus",
+      "club": "Tottenham Hotspur",
+      "position": "RW"
+    },
+    {
+      "name": "Dejan Kulusevski",
+      "club": "Tottenham Hotspur",
+      "position": "AM"
+    },
+    {
+      "name": "James Maddison",
+      "club": "Tottenham Hotspur",
+      "position": "AM"
+    },
+    {
+      "name": "Omar Marmoush",
+      "club": "Tottenham Hotspur",
+      "position": "ST"
+    },
+    {
+      "name": "Savio",
+      "club": "Tottenham Hotspur",
+      "position": "RW"
+    },
+    {
+      "name": "Mykhailo Mudryk",
+      "club": "Tottenham Hotspur",
+      "position": "LW"
+    },
+    {
+      "name": "Wilson Odobert",
+      "club": "Tottenham Hotspur",
+      "position": "LW"
+    },
+    {
+      "name": "Pedro Porro",
+      "club": "Tottenham Hotspur",
+      "position": "RB"
+    },
+    {
+      "name": "Andrew Robertson",
+      "club": "Tottenham Hotspur",
+      "position": "LB"
+    },
+    {
+      "name": "Marcos Senesi",
+      "club": "Tottenham Hotspur",
+      "position": "LCB"
+    },
+    {
+      "name": "Xavi Simons",
+      "club": "Tottenham Hotspur",
+      "position": "AM"
+    },
+    {
+      "name": "Dominic Solanke",
+      "club": "Tottenham Hotspur",
+      "position": "ST"
+    },
+    {
+      "name": "Sandro Tonali",
+      "club": "Tottenham Hotspur",
+      "position": "CM"
+    },
+    {
+      "name": "Destiny Udogie",
+      "club": "Tottenham Hotspur",
+      "position": "LB"
+    },
+    {
+      "name": "Micky van de Ven",
+      "club": "Tottenham Hotspur",
+      "position": "LCB"
+    },
+    {
+      "name": "Jan-Paul van Hecke",
+      "club": "Tottenham Hotspur",
+      "position": "RCB"
+    }
+  ]
+}

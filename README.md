@@ -69,8 +69,12 @@ fpl-planner concede --show
 
 # Specific roles. Names come from FPL; the role is one you set.
 fpl-planner roles sync
+fpl-planner roles import squad_positions.json
 fpl-planner roles set Salah "right winger"
 fpl-planner roles show --unset
+
+# Starters from each club's previous match, and who they face
+fpl-planner matchups
 
 # Projections table / CSV
 fpl-planner project --pos MID --max-price 8 --top 20

@@ -8,6 +8,8 @@ already set is kept.
 from __future__ import annotations
 
 import json
+import unicodedata
+from collections import defaultdict
 from pathlib import Path
 
 import pandas as pd
@@ -37,6 +39,11 @@ ROLES = {
 }
 
 
+def effective_role(row: dict) -> str:
+    """Specific role, or the FPL position when none has been set."""
+    return row.get("role") or row.get("fpl_pos") or ""
+
+
 def normalise_role(text: str) -> str:
     key = " ".join(text.strip().lower().split())
     if key not in ROLES:
@@ -57,7 +64,7 @@ def load_roles(path: Path | str = DEFAULT_PATH) -> dict:
 def save_roles(data: dict, path: Path | str = DEFAULT_PATH) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2) + "\n")
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
 
 
 def sync_players(players: pd.DataFrame, teams: pd.DataFrame, path: Path | str = DEFAULT_PATH) -> tuple[int, int]:
@@ -90,6 +97,67 @@ def sync_players(players: pd.DataFrame, teams: pd.DataFrame, path: Path | str = 
         }
     save_roles(data, path)
     return added, kept
+
+
+CLUB_TO_FPL = {
+    "AFC Bournemouth": "BOU", "Arsenal": "ARS", "Aston Villa": "AVL", "Brentford": "BRE",
+    "Brighton & Hove Albion": "BHA", "Chelsea": "CHE", "Coventry City": "COV",
+    "Crystal Palace": "CRY", "Everton": "EVE", "Fulham": "FUL", "Hull City": "HUL",
+    "Ipswich Town": "IPS", "Leeds United": "LEE", "Liverpool": "LIV", "Manchester City": "MCI",
+    "Manchester United": "MUN", "Newcastle United": "NEW", "Nottingham Forest": "NFO",
+    "Sunderland": "SUN", "Tottenham Hotspur": "TOT",
+}
+
+
+def _fold(text: str) -> str:
+    text = text.replace("ı", "i").replace("İ", "i").replace("ø", "o").replace("Ø", "o")
+    text = unicodedata.normalize("NFKD", text)
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    for ch in "-'’.`":
+        text = text.replace(ch, " ")
+    return " ".join(text.lower().split())
+
+
+def _match_one(name: str, club: str, by_team: dict) -> tuple[str, dict] | None:
+    folded = _fold(name)
+    tokens = folded.split()
+    last = tokens[-1]
+    cands = by_team.get(CLUB_TO_FPL.get(club, club), [])
+    exact = [c for c in cands if c[2] == folded or c[3] == folded]
+    if len({c[0] for c in exact}) == 1:
+        return exact[0][0], exact[0][1]
+    subset = [c for c in cands if all(t in c[2].split() for t in tokens)]
+    if len({c[0] for c in subset}) == 1:
+        return subset[0][0], subset[0][1]
+    last_hits = [c for c in cands if c[2].split()[-1] == last or c[3].replace(".", "").split()[-1] == last]
+    ids = {c[0]: c for c in last_hits}
+    if len(ids) == 1:
+        only = next(iter(ids.values()))
+        return only[0], only[1]
+    return None
+
+
+def import_squad_positions(source: Path | str, path: Path | str = DEFAULT_PATH) -> tuple[int, list[str]]:
+    """Copy specific roles from a squad list onto the FPL roster. Unmatched names are returned."""
+    incoming = json.loads(Path(source).read_text())
+    data = load_roles(path)
+    by_team = defaultdict(list)
+    for pid, row in data["players"].items():
+        by_team[row["team"]].append((pid, row, _fold(row["name"]), _fold(row["web_name"])))
+    unmatched = []
+    applied = 0
+    for player in incoming["players"]:
+        role = normalise_role(player["position"])
+        hit = _match_one(player["name"], player["club"], by_team)
+        if hit is None:
+            unmatched.append(f"{player['name']} ({player['club']}) {role}")
+            continue
+        pid, row = hit
+        row["role"] = role
+        data["players"][pid] = row
+        applied += 1
+    save_roles(data, path)
+    return applied, unmatched
 
 
 def find_players(data: dict, query: str) -> list[tuple[str, dict]]:
@@ -130,7 +198,7 @@ def format_roles(data: dict, only_unset: bool = False, role: str | None = None) 
     rows.sort(key=lambda r: (r["team"], r["fpl_pos"], r["web_name"]))
     if not rows:
         return "No players."
-    lines = [f"{r['web_name']:<18} {r['team']:<6} {r['fpl_pos']:<4} {r['role'] or '-'}" for r in rows]
+    lines = [f"{r['web_name']:<18} {r['team']:<6} {r['fpl_pos']:<4} {effective_role(r)}" for r in rows]
     unset = sum(1 for r in data["players"].values() if not r.get("role"))
     lines.append(f"{len(data['players'])} players, {unset} without a specific role")
     return "\n".join(lines)
