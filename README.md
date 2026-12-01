@@ -59,6 +59,14 @@ fpl-planner plan 1234567 --no-chips --json plan.json
 # Season-long chip calendar only
 fpl-planner chips 1234567
 
+# Who to start, and the bench order if someone does not play
+fpl-planner lineup 1234567
+fpl-planner lineup 1234567 --horizon 6
+
+# Which side of the goal a team conceded. Left is the conceding team's left.
+fpl-planner concede "Hull City 2-0 Brighton" --side left --side center
+fpl-planner concede --show
+
 # Projections table / CSV
 fpl-planner project --pos MID --max-price 8 --top 20
 fpl-planner project --csv projections.csv

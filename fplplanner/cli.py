@@ -2,7 +2,9 @@
 
     fpl-planner project  [--pos MID] [--top 30] [--max-price 7.5]
     fpl-planner plan     <team_id> [--horizon 6] [--ft 2] [--no-chips] [--chip wildcard:15]
+    fpl-planner lineup   <team_id> [--horizon 6]
     fpl-planner chips    <team_id>
+    fpl-planner concede  "Hull City 2-0 Brighton" --side left --side center
     fpl-planner snapshot <out_dir> [--team <team_id>]
 
 Global: --offline <dir> to read a saved snapshot instead of the live API.
@@ -13,13 +15,14 @@ import argparse
 import json
 import sys
 
-from .api import FPLClient
+from .api import DEFAULT_CACHE, FPLClient
+from .concessions import format_summary, goal_rows, load_log, normalise_side, parse_scoreline, record_match
 from .chips import chip_calendar
 from .config import PlannerParams
 from .data import load_game_data
 from .optimizer import best_xi_points, plan_with_chips
 from .projections import fetch_histories, project, quick_candidates
-from .report import chip_report, plan_report, plan_to_dict, projections_table
+from .report import chip_report, format_sheet, plan_report, plan_to_dict, projections_table, week_sheet
 from .squad import load_manager_team, load_squad_file
 
 
@@ -107,8 +110,23 @@ def cmd_plan(args):
         print(chip_report(cal))
     if args.json:
         with open(args.json, "w") as f:
-            json.dump({"team": team.to_json(), "plan": plan_to_dict(data, plan)}, f, indent=2)
+            json.dump({"team": team.to_json(), "plan": plan_to_dict(data, plan, proj)}, f, indent=2)
         print(f"\nPlan written to {args.json}")
+
+
+def cmd_lineup(args):
+    client = _client(args)
+    data = load_game_data(client)
+    team = _team(client, data, args)
+    proj = _projections(client, data, extra_ids=team.players, history_top=args.history_top)
+    gws = [g for g in data.remaining_gws][:args.horizon]
+    print(f"Team: {team.name}  |  starting XI by expected points")
+    for n in team.notes:
+        print(f"  note: {n}")
+    for gw in gws:
+        sheet = week_sheet(data, proj, team.players, gw)
+        print(f"\nGW{gw}  ({sheet.xpts:.1f} xPts with captain)")
+        print("\n".join(format_sheet(data, sheet)))
 
 
 def cmd_chips(args):
@@ -119,6 +137,40 @@ def cmd_chips(args):
     budget = team.bank + sum(team.selling_price.get(p, data.players.loc[p, "price"]) for p in team.players)
     cal = chip_calendar(data, proj.ev, team.players, budget, team.chips_available)
     print(chip_report(cal))
+
+
+def _ask_sides(home, hs, away, aws) -> list[str]:
+    sides = []
+    for row in goal_rows(home, hs, aws, away):
+        while True:
+            raw = input(f"{row['conceded_by']} conceded ({row['scorer_team']} scored). "
+                        f"Side of {row['conceded_by']}'s goal [l/m/r]: ")
+            try:
+                sides.append(normalise_side(raw))
+                break
+            except ValueError as e:
+                print(e)
+    return sides
+
+
+def cmd_concede(args):
+    path = args.file or (DEFAULT_CACHE / "concessions.json")
+    if args.show or not args.scoreline:
+        print(format_summary(load_log(path)))
+        print(f"\n{path}")
+        return
+    home, hs, aws, away = parse_scoreline(args.scoreline)
+    sides = list(args.side or [])
+    if not sides:
+        if hs + aws == 0:
+            sides = []
+        else:
+            sides = _ask_sides(home, hs, aws, away)
+    match = record_match(path, args.scoreline, sides)
+    print(f"Saved {match['home']} {match['home_goals']}-{match['away_goals']} {match['away']}")
+    for goal in match["goals"]:
+        print(f"  {goal['conceded_by']} conceded from the {goal['side']}")
+    print(path)
 
 
 def cmd_snapshot(args):
@@ -180,9 +232,21 @@ def main(argv=None):
     p.add_argument("-v", "--verbose", action="store_true")
     p.set_defaults(func=cmd_plan)
 
+    p = sub.add_parser("lineup", help="who to start each week, and the bench order")
+    team_args(p)
+    p.add_argument("--horizon", type=int, default=6)
+    p.set_defaults(func=cmd_lineup)
+
     p = sub.add_parser("chips", help="season-long chip calendar")
     team_args(p)
     p.set_defaults(func=cmd_chips)
+
+    p = sub.add_parser("concede", help="record which side of the goal a team conceded")
+    p.add_argument("scoreline", nargs="?", help='e.g. "Hull City 2-0 Brighton"')
+    p.add_argument("--side", action="append", help="left, center, or right, once per goal, home goals first")
+    p.add_argument("--file", help="JSON file (default: the fpl-planner cache)")
+    p.add_argument("--show", action="store_true", help="print the totals and exit")
+    p.set_defaults(func=cmd_concede)
 
     p = sub.add_parser("snapshot", help="save API data for offline / reproducible runs")
     p.add_argument("out_dir")
@@ -191,7 +255,7 @@ def main(argv=None):
     p.set_defaults(func=cmd_snapshot)
 
     args = ap.parse_args(argv)
-    if args.cmd in ("plan", "chips") and not (args.team_id or args.squad_file):
+    if args.cmd in ("plan", "chips", "lineup") and not (args.team_id or args.squad_file):
         ap.error("give a team ID or --squad-file")
     args.func(args)
 
