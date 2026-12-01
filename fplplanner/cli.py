@@ -4,6 +4,7 @@
     fpl-planner plan     <team_id> [--mode 2|3|4|short|medium|long|single] [--horizon N]
     fpl-planner lineup   <team_id> [--horizon 6]
     fpl-planner rate     <team_id> [--horizon 5]
+    fpl-planner channels <team_id> [--horizon 3]
     fpl-planner chips    <team_id>
     fpl-planner concede  "Hull City 2-0 Brighton" --side left --side center
     fpl-planner roles sync
@@ -21,6 +22,7 @@ import json
 import sys
 
 from .api import DEFAULT_CACHE, FPLClient
+from .channels import SUMMARY_PATH, build_outlooks, format_outlooks, load_summary
 from .concessions import format_summary, goal_rows, load_log, normalise_side, parse_scoreline, record_match
 from .chips import chip_calendar
 from .config import MODE_LABELS, PlannerParams, apply_plan_mode
@@ -237,6 +239,16 @@ def cmd_roles(args):
     print(format_roles(load_roles(path), only_unset=args.unset, role=args.role_filter))
 
 
+def cmd_channels(args):
+    client = _client(args)
+    data = load_game_data(client)
+    team = _team(client, data, args)
+    summary = load_summary(args.file or SUMMARY_PATH)
+    gws = data.remaining_gws[:args.horizon]
+    squad, targets, typical = build_outlooks(data, summary, team.players, gws)
+    print(format_outlooks(summary, squad, targets, gws, typical))
+
+
 def cmd_matchups(args):
     client = _client(args)
     data = load_game_data(client)
@@ -320,6 +332,12 @@ def main(argv=None):
     p.add_argument("--horizon", type=int, default=5, help="gameweeks in the team rating (default 5)")
     p.set_defaults(func=cmd_rate)
 
+    p = sub.add_parser("channels", help="shot-side matchups for your squad and transfer targets")
+    team_args(p)
+    p.add_argument("--horizon", type=int, default=3, help="gameweeks ahead (default 3)")
+    p.add_argument("--file", help="shot summary JSON (default: data/epl_shot_zones_summary_2026_27.json)")
+    p.set_defaults(func=cmd_channels)
+
     p = sub.add_parser("chips", help="season-long chip calendar")
     team_args(p)
     p.set_defaults(func=cmd_chips)
@@ -360,7 +378,7 @@ def main(argv=None):
         ap.error("roles set needs a player and a role")
     if args.cmd == "roles" and args.action == "import" and not args.player:
         ap.error("roles import needs the path of the squad JSON")
-    if args.cmd in ("plan", "chips", "lineup", "rate") and not (args.team_id or args.squad_file):
+    if args.cmd in ("plan", "chips", "lineup", "rate", "channels") and not (args.team_id or args.squad_file):
         ap.error("give a team ID or --squad-file")
     args.func(args)
 
