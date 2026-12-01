@@ -9,6 +9,7 @@ from .data import GameData
 from .lineup import WeekXI, resolve_xi, suggest_lineup
 from .optimizer import Plan, best_xi_points
 from .projections import Projections
+from .rating import TeamRating
 from .team_strength import TeamRatings, difficulty, fixture_edge
 
 
@@ -477,3 +478,29 @@ def plan_to_dict(data: GameData, plan: Plan, proj: Projections | None = None) ->
                              for s, sub in _cover_map(data, proj, g).items()]
         gameweeks.append(row)
     return {"status": plan.status, "objective": plan.objective, "gameweeks": gameweeks}
+
+
+def team_rating_report(data: GameData, rating: TeamRating) -> str:
+    """The 0–100 score, each week's score, and the starters a replacement would beat."""
+    weights = "/".join(str(w) for w in rating.weights)
+    first, last = rating.weeks[0].gw, rating.weeks[-1].gw
+    span = f"GW{first}" if first == last else f"GW{first}–GW{last}"
+    out = [
+        f"Squad value £{rating.squad_value:.1f}m",
+        f"Team rating: {rating.rating}",
+        f"  {rating.xpts:.1f} xPts per week over {span}, weights {weights} toward the nearer weeks.",
+        f"  The best squad this budget can buy scores {rating.ceiling:.1f}.",
+        "",
+    ]
+    for week in rating.weeks:
+        out.append(f"  GW{week.gw}: {week.rating}   {week.xpts:.1f} of {week.ceiling:.1f} xPts"
+                   f"   captain {data.name(week.captain)}")
+    out.append("")
+    if rating.leaks:
+        out.append("Where the XI leaks points (same position, affordable from that sale):")
+        for leak in rating.leaks:
+            out.append(f"  OUT {_n(data, leak.out_id)}  ->  IN {_n(data, leak.in_id)}"
+                       f"   +{leak.gain:.1f} per week")
+    else:
+        out.append("No affordable same-position replacement outscores a starter.")
+    return "\n".join(out)

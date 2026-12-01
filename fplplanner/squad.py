@@ -5,8 +5,8 @@ you when logged in are reconstructed:
   * selling prices: purchase price from the transfer log (or the player's
     price at the manager's start GW), then FPL's rule: you keep half of any
     rise, rounded down to 0.1m;
-  * free transfers: replayed from the gameweek history (+1 per GW, cap 5,
-    kept on Wildcard / Free Hit weeks).
+  * free transfers: replayed from the gameweek history (+1 per GW, cap 5).
+    A Wildcard or Free Hit keeps the number already banked and adds none.
 Both can be overridden from the CLI or with a JSON squad file.
 """
 from __future__ import annotations
@@ -47,8 +47,12 @@ def selling_price(purchase: float, now: float) -> float:
 
 
 def derive_free_transfers(history: dict, started_event: int, upto_gw: int,
-                          accrue_on_chip: bool = True) -> int:
-    """Free transfers available for gameweek ``upto_gw + 1``."""
+                          accrue_on_chip: bool = False) -> int:
+    """Free transfers available for gameweek ``upto_gw + 1``.
+
+    A Wildcard or Free Hit keeps the free transfers already banked and does
+    not add another. ``accrue_on_chip`` turns that weekly +1 back on.
+    """
     chips = {c["event"]: c["name"] for c in history.get("chips", [])}
     per_gw = {h["event"]: h.get("event_transfers", 0) for h in history.get("current", [])}
     ft = None
@@ -57,7 +61,8 @@ def derive_free_transfers(history: dict, started_event: int, upto_gw: int,
             ft = 1
             continue
         if chips.get(gw) in ("wildcard", "freehit"):
-            ft = min(MAX_FREE_TRANSFERS, ft + 1) if accrue_on_chip else ft
+            if accrue_on_chip:
+                ft = min(MAX_FREE_TRANSFERS, ft + 1)
             continue
         used = per_gw.get(gw, 0)
         ft = min(MAX_FREE_TRANSFERS, max(ft - used, 0) + 1)

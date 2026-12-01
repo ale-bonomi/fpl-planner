@@ -128,8 +128,9 @@ def test_free_transfer_replay():
     hist = {"current": [{"event": g, "event_transfers": t} for g, t in
                         [(1, 0), (2, 0), (3, 0), (4, 2), (5, 0), (6, 6), (7, 0)]],
             "chips": [{"name": "wildcard", "event": 6}]}
-    # GW1 free; GW2 1->2; GW3 ->3; GW4 used 2 ->2; GW5 ->3; GW6 wildcard ->4; GW7 ->5
-    assert derive_free_transfers(hist, 1, 7) == 5
+    # GW1 free; GW2 1->2; GW3 ->3; GW4 used 2 ->2; GW5 ->3; GW6 wildcard keeps 3; GW7 ->4
+    assert derive_free_transfers(hist, 1, 7) == 4
+    assert derive_free_transfers(hist, 1, 7, accrue_on_chip=True) == 5
 
 
 def _check_squad(data, ids):

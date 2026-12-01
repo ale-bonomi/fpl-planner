@@ -249,6 +249,9 @@ def optimize(ev: pd.DataFrame, players: pd.DataFrame, squad: list[int], bank: fl
             m.add([hits[t], wc], [1, -15], hi=pp.max_hits_per_gw)
         if pp.ft_accrue_on_chip:
             m.add([ft[t + 1], ft[t], fu[t], wasted[t]], [1, -1, 1, 1], 1, 1)
+        elif t == fh_t:
+            # Free Hit keeps the banked transfers and does not grant another.
+            m.add([ft[t + 1], ft[t], fu[t], wasted[t]], [1, -1, 1, 1], 0, 0)
         else:
             m.add([ft[t + 1], ft[t], fu[t], wasted[t], wc], [1, -1, 1, 1, 1], 1, 1)
         if gws[t] == 1:
@@ -415,6 +418,59 @@ def squad_sell_value(players: pd.DataFrame, squad_ids, bank: float,
         price = float(players.loc[p, "price"])
         total += float(selling_price.get(p, price)) if p in original else price
     return total
+
+
+def best_fixed_squad(ev: pd.DataFrame, players: pd.DataFrame, budget: float, pool: list[int],
+                    weights: list[float] | None = None, time_limit: float = 20.0) -> tuple[float, list[int]]:
+    """Best single 15 over several gameweeks, bought at current prices.
+
+    The squad stays the same. Each week has its own XI and captain. The score
+    is the weighted sum of XI plus captain, which is what ``best_xi_points``
+    returns for one week. Returns ``(score, squad ids)``.
+    """
+    gws = list(ev.columns)
+    H = len(gws)
+    if H == 0 or not pool:
+        return 0.0, []
+    w = np.ones(H) if weights is None else np.asarray(weights, float)
+    w = w / w.sum()
+    E = np.column_stack([ev[g].reindex(pool).fillna(0).to_numpy(float) for g in gws])
+    pos = players.loc[pool, "element_type"].to_numpy()
+    team = players.loc[pool, "team"].to_numpy()
+    cost = players.loc[pool, "price"].to_numpy(float)
+    P = len(pool)
+    m = _Model()
+    x = m.var((P,))
+    y = m.var((P, H))
+    c = m.var((P, H))
+    for t in range(H):
+        for p in range(P):
+            m.obj[y[p, t]] = E[p, t] * w[t]
+            m.obj[c[p, t]] = E[p, t] * w[t]
+            m.add([y[p, t], x[p]], [1, -1], hi=0)
+            m.add([c[p, t], y[p, t]], [1, -1], hi=0)
+        m.add(y[:, t], 1, LINEUP_SIZE, LINEUP_SIZE)
+        m.add(c[:, t], 1, 1, 1)
+        for q in SQUAD_LIMITS:
+            ids = np.where(pos == q)[0]
+            if len(ids):
+                m.add(y[ids, t], 1, LINEUP_MIN[q], LINEUP_MAX[q])
+    m.add(x, 1, SQUAD_SIZE, SQUAD_SIZE)
+    for q, n in SQUAD_LIMITS.items():
+        ids = np.where(pos == q)[0]
+        if len(ids):
+            m.add(x[ids], 1, n, n)
+    for tm in np.unique(team):
+        m.add(x[np.where(team == tm)[0]], 1, hi=MAX_PER_TEAM)
+    m.add(x, cost, hi=budget + 1e-6)
+    res = m.solve(time_limit, 0.001)
+    if res.x is None:
+        return 0.0, []
+    v = np.round(res.x).astype(int)
+    sq = [pool[k] for k in np.where(v[x] == 1)[0]]
+    if len(sq) != SQUAD_SIZE:
+        return 0.0, []
+    return float(-res.fun), sq
 
 
 def best_squad_value(ev_col: pd.Series, players: pd.DataFrame, budget: float, pool: list[int],
