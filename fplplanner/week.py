@@ -11,6 +11,7 @@ from __future__ import annotations
 import pandas as pd
 
 from .api import FPLClient
+from .channels import SUMMARY_PATH, load_summary, week_board
 from .config import PlannerParams, apply_plan_mode
 from .data import GameData, load_game_data
 from .optimizer import rank_transfers
@@ -130,6 +131,14 @@ def _watch(data, proj, ranked, team: ManagerTeam, gw: int) -> dict:
     }
 
 
+def _matchups(data: GameData, owned: list[int], gw: int) -> dict:
+    empty = {"typical": None, "from": None, "to": None,
+             "owned": {"best": [], "worst": []}, "league": {"best": [], "worst": []}}
+    if not SUMMARY_PATH.exists():
+        return empty
+    return week_board(data, load_summary(), owned, gw)
+
+
 def build_week(client: FPLClient, team_id: int, *, history_top: int = 150,
                mode: str = "short", time_limit: float = 45.0) -> dict:
     """Lineup for the current squad, plus a transfer watchlist and injuries."""
@@ -199,5 +208,6 @@ def build_week(client: FPLClient, team_id: int, *, history_top: int = 150,
         "covers": covers,
         "transfers": watch,
         "injuries": injuries,
+        "matchups": _matchups(data, team.players, gw),
         "notes": list(team.notes),
     }

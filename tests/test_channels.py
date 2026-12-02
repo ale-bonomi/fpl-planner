@@ -1,6 +1,6 @@
 import pandas as pd
 
-from fplplanner.channels import build_outlooks, match_profiles, shot_team, typical_flank
+from fplplanner.channels import build_outlooks, match_profiles, shot_team, typical_flank, week_board
 
 
 def _summary():
@@ -75,6 +75,37 @@ def test_a_right_sided_shot_meets_the_left_back():
     assert typical == 4.0
     assert [t.name for t in targets] == ["Rogers"]
     assert targets[0].open_weeks == 2
+
+
+def test_week_board_ranks_owned_players_and_the_league():
+    data = _data()
+    summary = _summary()
+    data.players.loc[30, "status"] = "i"
+    data.players.loc[30, "chance_of_playing_next_round"] = 0
+    board = week_board(data, summary, [10, 30], 15)
+    assert [row["name"] for row in board["owned"]["best"]] == ["Rogers"]
+    assert board["owned"]["best"][0]["score"] == 6.5
+    assert board["owned"]["best"][0]["note"] == "Injured"
+    assert [row["name"] for row in board["owned"]["worst"]] == ["Saka"]
+    assert board["owned"]["worst"][0]["opponent"] == "Crystal Palace"
+    assert board["owned"]["worst"][0]["channel"] == "left back"
+    assert board["owned"]["worst"][0]["venue"] == "A"
+    assert board["owned"]["worst"][0]["score"] == 6.0
+    assert board["owned"]["worst"][0]["open"] is True
+    assert [row["name"] for row in board["league"]["best"]] == ["Saka"]
+    assert board["league"]["worst"] == []
+
+    data.players.loc[30, "status"] = "a"
+    data.players.loc[30, "chance_of_playing_next_round"] = None
+    board = week_board(data, summary, [10], 15)
+    assert [row["name"] for row in board["league"]["best"]] == ["Rogers"]
+    assert board["league"]["best"][0]["score"] == 6.5
+    assert board["league"]["best"][0]["yours"] is False
+    assert [row["name"] for row in board["league"]["worst"]] == ["Saka"]
+    assert board["league"]["worst"][0]["yours"] is True
+    assert [row["name"] for row in board["owned"]["best"]] == ["Saka"]
+    assert board["owned"]["worst"] == []
+    assert board["typical"] == 4.0
 
 
 def test_owned_and_central_players_are_not_targets():

@@ -44,6 +44,10 @@ def test_build_week_keeps_the_current_squad(tmp_path):
     flagged = data.players.loc[list(team.players)]
     flagged = flagged[(flagged["status"] != "a") | (flagged["news"].fillna("").str.strip() != "")]
     assert {row["name"] for row in payload["injuries"]} == set(flagged["web_name"])
+    board = payload["matchups"]
+    assert set(board) >= {"owned", "league", "typical"}
+    assert set(board["owned"]) == {"best", "worst"}
+    assert set(board["league"]) == {"best", "worst"}
 
 
 def test_page_names_the_jobs():
@@ -51,3 +55,7 @@ def test_page_names_the_jobs():
     assert "Show this week" in page
     assert "Transfers to watch" in page
     assert "Injuries and returns" in page
+    assert "Your matchups" in page
+    assert "League matchups" in page
+    assert "Best three" in page
+    assert "Worst three" in page

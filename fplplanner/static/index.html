@@ -192,6 +192,16 @@
   .news { margin-top: 4px; color: var(--muted); }
   .return { margin-top: 4px; font-weight: 700; color: var(--out); }
   .doubt-line { color: var(--doubt); font-weight: 700; }
+  .matchups {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+  .matchups h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.02em; }
+  .matchups h3 { margin: 14px 0 0; font-size: 15px; letter-spacing: -0.02em; }
+  .matchups h3:first-of-type { margin-top: 0; }
   @media (prefers-reduced-motion: no-preference) {
     .sheet.is-in .player {
       animation: settle 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -210,6 +220,7 @@
     form { width: 100%; }
     input { flex: 1; }
     .sheet { grid-template-columns: 1fr; padding: 16px; }
+    .matchups { grid-template-columns: 1fr; }
     .pitch { min-height: 520px; }
     .row, .bench { flex-wrap: nowrap; }
     .player, .bench .player { width: auto; flex: 1 1 0; min-width: 0; padding: 8px 2px; }
@@ -253,6 +264,24 @@
         <div id="injuries"></div>
       </section>
     </aside>
+    <section class="matchups" id="matchups" hidden>
+      <section>
+        <h2>Your matchups</h2>
+        <p class="lede" id="owned-lede">The best and worst full-back channels among players you own this week.</p>
+        <h3>Best</h3>
+        <div id="owned-best"></div>
+        <h3>Worst</h3>
+        <div id="owned-worst"></div>
+      </section>
+      <section>
+        <h2>League matchups</h2>
+        <p class="lede" id="league-lede">The top three and bottom three channels in the league this week.</p>
+        <h3>Best three</h3>
+        <div id="league-best"></div>
+        <h3>Worst three</h3>
+        <div id="league-worst"></div>
+      </section>
+    </section>
   </main>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -284,6 +313,19 @@ function card(p, slot) {
   return `<article class="player${out ? " is-out" : ""}">${band}${slotHtml}<p class="name">${esc(p.name)}</p><p class="meta">${esc(p.team)} · ${esc(p.fixture)}</p><p class="xpts">${Number(p.xpts).toFixed(1)}</p>${mins}${flag}</article>`;
 }
 
+function matchRow(m, markYours) {
+  const yours = markYours && m.yours ? " · yours" : "";
+  const note = m.note ? `<p class="doubt-line">${esc(m.note)}</p>` : "";
+  const open = m.open ? " · open" : "";
+  return `<div class="move"><p><strong>${esc(m.name)}</strong> · ${esc(m.team)} ${esc(m.pos)}${yours}</p><p class="news">shoots ${esc(m.shoots)} · attacks their ${esc(m.channel)}</p><p>${esc(m.opponent)} (${esc(m.venue)})</p><p class="gain">${Number(m.score).toFixed(1)} xG conceded${open}</p>${note}</div>`;
+}
+
+function matchList(id, rows, empty, markYours) {
+  $(id).innerHTML = rows.length
+    ? rows.map((row) => matchRow(row, markYours)).join("")
+    : `<p class="lede">${esc(empty)}</p>`;
+}
+
 function render(data) {
   $("title").textContent = data.team.name;
   const when = deadlineText(data.deadline);
@@ -307,6 +349,15 @@ function render(data) {
     }).join("") + (watch.note ? `<p class="news">${esc(watch.note)}</p>` : "");
   }
   const hurts = data.injuries || [];
+  const board = data.matchups || { owned: { best: [], worst: [] }, league: { best: [], worst: [] } };
+  const median = board.typical != null ? ` Open means at least ${Number(board.typical).toFixed(1)} xG conceded, the league median.` : "";
+  $("owned-lede").textContent = "The best and worst full-back channels among players you own this week." + median;
+  $("league-lede").textContent = "The top three and bottom three channels in the league this week." + median;
+  matchList("owned-best", (board.owned && board.owned.best) || [], "No one you own has a recorded shooting side with a fixture this week.", false);
+  matchList("owned-worst", (board.owned && board.owned.worst) || [], "Not enough recorded sides in your squad to separate a worst group.", false);
+  matchList("league-best", (board.league && board.league.best) || [], "No recorded shooting side has a fixture this week.", true);
+  matchList("league-worst", (board.league && board.league.worst) || [], "Not enough recorded sides to separate a worst three.", true);
+  $("matchups").hidden = false;
   $("injuries").innerHTML = hurts.length ? hurts.map((h) => {
     const tone = ["i", "s", "u", "n"].includes(h.status) ? "return" : "doubt-line";
     return `<div class="hurt"><p><strong>${esc(h.name)}</strong> · ${esc(h.team)} ${esc(h.pos)}</p><p class="${tone}">${esc(h.summary)}</p>${h.news ? `<p class="news">${esc(h.news)}</p>` : ""}</div>`;
@@ -330,6 +381,7 @@ $("lookup").addEventListener("submit", async (event) => {
   showPitchMessage("Reading your squad and this week's points. The transfer watchlist can take a minute.", "status");
   $("watch").innerHTML = "";
   $("injuries").innerHTML = "";
+  $("matchups").hidden = true;
   try {
     const res = await fetch("/api/week", {
       method: "POST",

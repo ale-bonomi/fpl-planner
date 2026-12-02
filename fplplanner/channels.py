@@ -178,6 +178,97 @@ def _display_team(code: str, summary: dict) -> str:
     return summary.get("teams", {}).get(code, code)
 
 
+_UNAVAILABLE = {
+    "d": "Doubtful",
+    "i": "Injured",
+    "s": "Suspended",
+    "u": "Unavailable",
+    "n": "Unavailable",
+}
+
+
+def _playing(row) -> bool:
+    if str(row.get("status", "a")) not in ("a", ""):
+        return False
+    chance = row.get("chance_of_playing_next_round")
+    return not (pd.notna(chance) and float(chance) < 75)
+
+
+def _flag(row) -> str | None:
+    status = str(row.get("status") or "a")
+    if status in _UNAVAILABLE:
+        return _UNAVAILABLE[status]
+    chance = row.get("chance_of_playing_next_round")
+    if pd.notna(chance) and float(chance) < 75:
+        return f"{int(float(chance))}% chance of playing"
+    return None
+
+
+def _ends(rows: list[dict], k: int = 3) -> tuple[list[dict], list[dict]]:
+    """Highest scores, then the lowest, without listing one matchup in both."""
+    ranked = sorted(rows, key=lambda r: (-r["score"], r["name"], r["opponent"]))
+    if len(ranked) < 2:
+        return ranked, []
+    take = min(k, len(ranked) // 2)
+    worst = sorted(ranked[-take:], key=lambda r: (r["score"], r["name"], r["opponent"]))
+    return ranked[:take], worst
+
+
+def week_board(data: GameData, summary: dict, owned: list[int], gw: int) -> dict:
+    """Best and worst shot-channel matchups for one gameweek.
+
+    A matchup is one player against the full back his shots actually attack.
+    The score is the xG that full back has conceded. Owned players stay in
+    even when flagged. The league list keeps players who are available.
+    """
+    profiles = match_profiles(data.players, data.teams, summary)
+    typical = typical_flank(summary)
+    defense = summary["defense"]
+    owned_set = {int(pid) for pid in owned}
+    owned_rows: list[dict] = []
+    league_rows: list[dict] = []
+    for pid in data.players.index:
+        profile = profiles.get(int(pid))
+        if profile is None or not profile.sides(MIN_SIDE):
+            continue
+        player = data.players.loc[pid]
+        yours = int(pid) in owned_set
+        if not yours and not _playing(player):
+            continue
+        team_id = int(player["team"])
+        weeks = weeks_for(profile, coming_fixtures(data, team_id, [gw]), defense, MIN_SIDE, typical)
+        short = str(data.teams.loc[team_id, "short_name"])
+        for week in weeks:
+            row = {
+                "id": int(pid),
+                "name": str(player["web_name"]),
+                "team": short,
+                "pos": str(player["pos"]),
+                "price": round(float(player["price"]), 1),
+                "score": round(float(week.conceded), 1),
+                "shoots": _side_text(profile.sides(MIN_SIDE)),
+                "yours": yours,
+                "opponent": _display_team(week.opponent, summary),
+                "venue": week.venue,
+                "channel": week.channel,
+                "open": bool(week.open),
+                "note": None if _playing(player) else _flag(player),
+            }
+            if yours:
+                owned_rows.append(row)
+            if _playing(player):
+                league_rows.append(row)
+    best_owned, worst_owned = _ends(owned_rows)
+    best_league, worst_league = _ends(league_rows)
+    return {
+        "typical": round(typical, 1),
+        "from": summary.get("from"),
+        "to": summary.get("to"),
+        "owned": {"best": best_owned, "worst": worst_owned},
+        "league": {"best": best_league, "worst": worst_league},
+    }
+
+
 def build_outlooks(data: GameData, summary: dict, owned: list[int], gws: list[int]) -> tuple[list[Outlook], list[Outlook], float]:
     profiles = match_profiles(data.players, data.teams, summary)
     typical = typical_flank(summary)
@@ -189,12 +280,8 @@ def build_outlooks(data: GameData, summary: dict, owned: list[int], gws: list[in
         if profile is None or not profile.sides(minimum):
             return None
         row = data.players.loc[pid]
-        if available_only:
-            if str(row.get("status", "a")) not in ("a", ""):
-                return None
-            chance = row.get("chance_of_playing_next_round")
-            if pd.notna(chance) and float(chance) < 75:
-                return None
+        if available_only and not _playing(row):
+            return None
         team_id = int(row["team"])
         weeks = weeks_for(profile, coming_fixtures(data, team_id, gws), defense, minimum, typical)
         short = str(data.teams.loc[team_id, "short_name"])
