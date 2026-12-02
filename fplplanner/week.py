@@ -11,12 +11,15 @@ from __future__ import annotations
 import pandas as pd
 
 from .api import FPLClient
-from .channels import SUMMARY_PATH, load_summary, week_board
-from .config import PlannerParams, apply_plan_mode
+from .channels import SUMMARY_PATH, _display_team, _side_text, build_outlooks, load_summary, week_board
+from .config import CHIP_NAMES, PlannerParams, apply_plan_mode
 from .data import GameData, load_game_data
+from .matchups import opponents_for, started_last_match
 from .optimizer import rank_transfers
 from .projections import _return_date, fetch_histories, project, quick_candidates
+from .rating import rate_team
 from .report import _fixture_for, week_sheet
+from .roles import effective_role, load_roles
 from .squad import ManagerTeam, load_manager_team
 
 _STATUS = {
@@ -73,7 +76,59 @@ def _ref(data: GameData) -> pd.Timestamp:
     return ref
 
 
-def _player(data: GameData, proj, pid: int, gw: int, ref: pd.Timestamp) -> dict:
+def _booked_role(roles: dict, data: GameData, pid: int) -> str | None:
+    """A role you set, when the saved name still matches this player."""
+    book = (roles.get("players") or {}).get(str(int(pid)))
+    if not book or book.get("web_name") != str(data.players.loc[pid, "web_name"]):
+        return None
+    role = effective_role(book)
+    return role or None
+
+
+def _specific_role(roles: dict, data: GameData, pid: int) -> str | None:
+    """A role more specific than the FPL position, for the player card."""
+    role = _booked_role(roles, data, pid)
+    if not role:
+        return None
+    pos = str(data.players.loc[pid, "pos"])
+    if role == pos or (role == "GK" and pos == "GKP"):
+        return None
+    return role
+
+
+def _facing_role(roles: dict, data: GameData, pid: int) -> str:
+    return _booked_role(roles, data, pid) or str(data.players.loc[pid, "pos"])
+
+
+def _short(data: GameData, team_id: int) -> str:
+    if "short_name" in data.teams.columns and team_id in data.teams.index:
+        return str(data.teams.loc[team_id, "short_name"])
+    return str(team_id)
+
+
+def _history_ids(data: GameData, owned: list[int], gw: int, history_top: int) -> list[int]:
+    """Squad, transfer candidates, and likely starters on the clubs you face."""
+    ids = {int(pid) for pid in owned}
+    if history_top:
+        ids |= {int(pid) for pid in quick_candidates(data, history_top)}
+    clubs = {int(data.players.loc[pid, "team"]) for pid in owned}
+    fx = data.fixtures[data.fixtures["event"] == gw]
+    opponents = set()
+    for _, fixture in fx.iterrows():
+        home, away = int(fixture["team_h"]), int(fixture["team_a"])
+        if home in clubs:
+            opponents.add(away)
+        if away in clubs:
+            opponents.add(home)
+    for club in opponents:
+        roster = data.players[data.players["team"] == club]
+        if "minutes" in roster.columns:
+            roster = roster.sort_values("minutes", ascending=False)
+        ids.update(int(pid) for pid in roster.head(14).index)
+    return sorted(ids)
+
+
+def _player(data: GameData, proj, pid: int, gw: int, ref: pd.Timestamp, roles: dict | None = None) -> dict:
     row = data.players.loc[pid]
     short = data.teams.loc[row["team"], "short_name"] if "short_name" in data.teams.columns else str(row["team"])
     try:
@@ -99,6 +154,7 @@ def _player(data: GameData, proj, pid: int, gw: int, ref: pd.Timestamp) -> dict:
         "minutes": minutes,
         "fixture": _fixture_for(data, proj, int(pid), gw),
         "availability": note,
+        "role": _specific_role(roles or {}, data, int(pid)),
     }
 
 
@@ -131,6 +187,138 @@ def _watch(data, proj, ranked, team: ManagerTeam, gw: int) -> dict:
     }
 
 
+def _chips(team: ManagerTeam, gw: int) -> list[dict]:
+    held = []
+    for chip, start, stop in team.chips_available:
+        held.append({
+            "id": chip,
+            "name": CHIP_NAMES.get(chip, chip),
+            "from": int(start),
+            "to": int(stop),
+            "open": int(start) <= int(gw) <= int(stop),
+        })
+    return held
+
+
+def _rating(data: GameData, proj, team: ManagerTeam) -> dict:
+    gws = list(data.remaining_gws)[:5]
+    if not gws:
+        return {"note": "No gameweeks left to rate."}
+    try:
+        rating = rate_team(proj.ev[gws], data.players, team.players, team.bank,
+                           team.selling_price, time_limit=5.0)
+    except Exception as exc:  # noqa: BLE001
+        return {"note": str(exc)}
+    leaks = []
+    for leak in rating.leaks:
+        inn = data.players.loc[leak.in_id]
+        leaks.append({
+            "out": data.name(leak.out_id),
+            "in": data.name(leak.in_id),
+            "in_team": _short(data, int(inn["team"])),
+            "in_pos": str(inn["pos"]),
+            "in_price": round(float(inn["price"]), 1),
+            "gain": round(float(leak.gain), 1),
+        })
+    return {
+        "rating": rating.rating,
+        "xpts": rating.xpts,
+        "ceiling": rating.ceiling,
+        "squad_value": rating.squad_value,
+        "from": int(rating.weeks[0].gw),
+        "to": int(rating.weeks[-1].gw),
+        "weights": list(rating.weights),
+        "weeks": [{
+            "gw": week.gw,
+            "rating": week.rating,
+            "xpts": week.xpts,
+            "ceiling": week.ceiling,
+            "captain": data.name(week.captain),
+        } for week in rating.weeks],
+        "leaks": leaks,
+        "note": None,
+    }
+
+
+def _outlook_row(summary: dict, outlook) -> dict:
+    return {
+        "name": outlook.name,
+        "team": outlook.team,
+        "pos": outlook.pos,
+        "price": round(float(outlook.price), 1),
+        "shoots": _side_text(outlook.sides),
+        "open_weeks": outlook.open_weeks,
+        "total": round(float(outlook.total), 1),
+        "weeks": [{
+            "gw": week.gw,
+            "opponent": _display_team(week.opponent, summary),
+            "venue": week.venue,
+            "channel": week.channel,
+            "conceded": round(float(week.conceded), 1),
+            "open": bool(week.open),
+        } for week in outlook.weeks],
+    }
+
+
+def _channels(data: GameData, owned: list[int], gw: int) -> dict | None:
+    """Your shot sides and the transfer targets over the next three gameweeks."""
+    if not SUMMARY_PATH.exists():
+        return None
+    gws = [g for g in data.remaining_gws if int(g) >= int(gw)][:3]
+    if not gws:
+        return None
+    summary = load_summary()
+    squad, targets, typical = build_outlooks(data, summary, owned, gws)
+    return {
+        "from": summary.get("from"),
+        "to": summary.get("to"),
+        "typical": round(float(typical), 1),
+        "from_gw": int(gws[0]),
+        "to_gw": int(gws[-1]),
+        "squad": [_outlook_row(summary, outlook) for outlook in squad],
+        "targets": [_outlook_row(summary, outlook) for outlook in targets],
+    }
+
+
+def _team_fixtures(data: GameData, team_id: int, gw: int) -> list[tuple[int, str]]:
+    fx = data.fixtures
+    block = fx[(fx["event"] == gw) & ((fx["team_h"] == team_id) | (fx["team_a"] == team_id))]
+    if "kickoff_time" in block.columns:
+        block = block.sort_values("kickoff_time")
+    rows = []
+    for _, fixture in block.iterrows():
+        home = int(fixture["team_h"]) == int(team_id)
+        opponent = int(fixture["team_a"] if home else fixture["team_h"])
+        rows.append((opponent, "H" if home else "A"))
+    return rows
+
+
+def _faces(data: GameData, histories: dict, owned: list[int], gw: int, roles: dict) -> list[dict]:
+    """Who each owned player meets among the other side's previous starters."""
+    rows = []
+    for pid in owned:
+        role = _facing_role(roles, data, int(pid))
+        if role in ("GK", "GKP"):
+            continue
+        team_id = int(data.players.loc[pid, "team"])
+        fixtures = _team_fixtures(data, team_id, gw)
+        if not fixtures:
+            continue
+        for opponent, venue in fixtures:
+            starters = started_last_match(data.players, data.fixtures, histories, opponent)
+            opposition = [(spid, _facing_role(roles, data, spid)) for spid in starters]
+            faced = opponents_for(role, opposition)
+            rows.append({
+                "name": data.name(pid),
+                "role": role,
+                "opponent": _short(data, opponent),
+                "venue": venue,
+                "recorded": bool(starters),
+                "faces": [{"name": data.name(spid), "role": opp_role} for spid, opp_role in faced],
+            })
+    return rows
+
+
 def _matchups(data: GameData, owned: list[int], gw: int) -> dict:
     empty = {"typical": None, "from": None, "to": None,
              "owned": {"best": [], "worst": []}, "league": {"best": [], "worst": []}}
@@ -141,22 +329,20 @@ def _matchups(data: GameData, owned: list[int], gw: int) -> dict:
 
 def build_week(client: FPLClient, team_id: int, *, history_top: int = 150,
                mode: str = "short", time_limit: float = 45.0) -> dict:
-    """Lineup for the current squad, plus a transfer watchlist and injuries."""
+    """This week's sheet, plus the squad rating, chips, flanks, and who you face."""
     data = load_game_data(client)
     team = load_manager_team(client, data, int(team_id))
-    extra = list(team.players)
-    hist_ids = set(extra)
-    if history_top:
-        hist_ids |= set(quick_candidates(data, history_top))
-    histories = fetch_histories(client, data, sorted(hist_ids)) if hist_ids else {}
-    proj = project(data, histories=histories)
+    roles = load_roles()
     gw = data.next_gw
+    hist_ids = _history_ids(data, team.players, gw, history_top)
+    histories = fetch_histories(client, data, hist_ids) if hist_ids else {}
+    proj = project(data, histories=histories)
     ref = _ref(data)
     sheet = week_sheet(data, proj, team.players, gw)
     by_pos = {"GKP": [], "DEF": [], "MID": [], "FWD": []}
     cards = {}
     for pid in sheet.lineup:
-        card = _player(data, proj, pid, gw, ref)
+        card = _player(data, proj, pid, gw, ref, roles)
         if pid == sheet.captain:
             card["armband"] = "C"
         elif pid == sheet.vice:
@@ -167,7 +353,7 @@ def build_week(client: FPLClient, team_id: int, *, history_top: int = 150,
         by_pos[card["pos"]].append(card)
     bench = []
     for i, pid in enumerate(sheet.bench):
-        card = _player(data, proj, pid, gw, ref)
+        card = _player(data, proj, pid, gw, ref, roles)
         card["slot"] = "GK" if i == 0 else str(i)
         bench.append(card)
         cards[pid] = card
@@ -179,7 +365,7 @@ def build_week(client: FPLClient, team_id: int, *, history_top: int = 150,
         })
     injuries = []
     for pid in team.players:
-        card = cards.get(pid) or _player(data, proj, pid, gw, ref)
+        card = cards.get(pid) or _player(data, proj, pid, gw, ref, roles)
         if card["availability"]:
             injuries.append({"name": card["name"], "team": card["team"], "pos": card["pos"],
                              **card["availability"]})
@@ -196,9 +382,10 @@ def build_week(client: FPLClient, team_id: int, *, history_top: int = 150,
                  "free_transfers": team.free_transfers, "bank": round(float(team.bank), 1),
                  "note": str(exc)}
     deadline = data.deadline(gw)
+    order = list(sheet.lineup) + list(sheet.bench)
     return {
         "team": {"id": int(team_id), "name": team.name, "bank": round(float(team.bank), 1),
-                 "free_transfers": team.free_transfers},
+                 "free_transfers": team.free_transfers, "chips": _chips(team, gw)},
         "gw": gw,
         "deadline": None if deadline is None or pd.isna(deadline) else deadline.isoformat(),
         "formation": sheet.formation,
@@ -208,6 +395,9 @@ def build_week(client: FPLClient, team_id: int, *, history_top: int = 150,
         "covers": covers,
         "transfers": watch,
         "injuries": injuries,
+        "rating": _rating(data, proj, team),
         "matchups": _matchups(data, team.players, gw),
+        "channels": _channels(data, team.players, gw),
+        "faces": _faces(data, histories, order, gw, roles),
         "notes": list(team.notes),
     }

@@ -200,8 +200,13 @@
     align-items: start;
   }
   .matchups h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.02em; }
-  .matchups h3 { margin: 14px 0 0; font-size: 15px; letter-spacing: -0.02em; }
+  .matchups h3, #rating h3 { margin: 14px 0 0; font-size: 15px; letter-spacing: -0.02em; }
   .matchups h3:first-of-type { margin-top: 0; }
+  .wide { grid-column: 1 / -1; }
+  .wide > h2, .covers h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.02em; }
+  .covers { margin-top: 18px; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+  .split h3 { margin: 0 0 8px; font-size: 15px; letter-spacing: -0.02em; }
   @media (prefers-reduced-motion: no-preference) {
     .sheet.is-in .player {
       animation: settle 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -220,7 +225,7 @@
     form { width: 100%; }
     input { flex: 1; }
     .sheet { grid-template-columns: 1fr; padding: 16px; }
-    .matchups { grid-template-columns: 1fr; }
+    .matchups, .split { grid-template-columns: 1fr; }
     .pitch { min-height: 520px; }
     .row, .bench { flex-wrap: nowrap; }
     .player, .bench .player { width: auto; flex: 1 1 0; min-width: 0; padding: 8px 2px; }
@@ -247,16 +252,28 @@
       <div class="caption">
         <h2>Starting XI</h2>
         <p id="score"></p>
+        <p class="lede" id="notes"></p>
       </div>
       <div class="pitch" id="pitch">
         <p class="empty" id="empty">Enter your team ID. It is the number in your Points URL.</p>
       </div>
+      <section class="covers" id="covers" hidden>
+        <h2>If they don't play</h2>
+        <p class="lede">The bench order, and who comes on when a starter records no minutes.</p>
+        <div id="cover-list"></div>
+      </section>
     </div>
     <aside>
       <section>
         <h2>Transfers to watch</h2>
         <p class="lede" id="watch-lede">The best single moves, in rank order. Not made. The lineup stays the 15 you own.</p>
         <div id="watch"></div>
+      </section>
+      <section id="rating" hidden>
+        <h2>Squad rating</h2>
+        <p class="lede" id="rating-lede"></p>
+        <div id="rating-weeks"></div>
+        <div id="rating-leaks"></div>
       </section>
       <section>
         <h2>Injuries and returns</h2>
@@ -281,6 +298,26 @@
         <h3>Worst three</h3>
         <div id="league-worst"></div>
       </section>
+    </section>
+    <section class="wide" id="flanks" hidden>
+      <h2>Open flanks</h2>
+      <p class="lede" id="flanks-lede"></p>
+      <div class="split">
+        <section>
+          <h3>Your players</h3>
+          <div id="flank-squad"></div>
+        </section>
+        <section>
+          <h3>Transfer targets</h3>
+          <p class="lede">Players you do not own, with at least 1.0 xG from a side and two open weeks.</p>
+          <div id="flank-targets"></div>
+        </section>
+      </div>
+    </section>
+    <section class="wide" id="faces" hidden>
+      <h2>Who they face</h2>
+      <p class="lede" id="faces-lede">Last week's starters on the other side, matched to the role set for each player.</p>
+      <div id="face-list"></div>
     </section>
   </main>
 <script>
@@ -310,7 +347,27 @@ function card(p, slot) {
   const flag = avail ? `<p class="flag">${esc(avail.card)}</p>` : "";
   const mins = p.minutes != null && p.minutes < 60 ? `<p class="meta">about ${p.minutes} min</p>` : "";
   const slotHtml = slot ? `<p class="slot">${esc(slot)}</p>` : "";
-  return `<article class="player${out ? " is-out" : ""}">${band}${slotHtml}<p class="name">${esc(p.name)}</p><p class="meta">${esc(p.team)} · ${esc(p.fixture)}</p><p class="xpts">${Number(p.xpts).toFixed(1)}</p>${mins}${flag}</article>`;
+  const role = p.role ? ` · ${esc(p.role)}` : "";
+  return `<article class="player${out ? " is-out" : ""}">${band}${slotHtml}<p class="name">${esc(p.name)}</p><p class="meta">${esc(p.team)}${role} · ${esc(p.fixture)}</p><p class="xpts">${Number(p.xpts).toFixed(1)}</p>${mins}${flag}</article>`;
+}
+
+function chipLine(chips, gw) {
+  if (!chips || !chips.length) return "no chips left";
+  return chips.map((chip) => {
+    if (chip.open || chip.from === gw) return `${chip.name} through GW${chip.to}`;
+    return `${chip.name} GW${chip.from}–GW${chip.to}`;
+  }).join(" · ");
+}
+
+function spanText(from, to) {
+  return from === to ? `GW${from}` : `GW${from}–GW${to}`;
+}
+
+function dayText(iso) {
+  if (!iso) return "";
+  const d = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
 }
 
 function matchRow(m, markYours) {
@@ -326,11 +383,108 @@ function matchList(id, rows, empty, markYours) {
     : `<p class="lede">${esc(empty)}</p>`;
 }
 
+function coverList(covers) {
+  const groups = new Map();
+  (covers || []).forEach((row) => {
+    const key = row.sub || "";
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row.starter);
+  });
+  if (!groups.size) {
+    $("cover-list").innerHTML = `<p class="lede">No substitute is waiting.</p>`;
+    $("covers").hidden = false;
+    return;
+  }
+  $("cover-list").innerHTML = [...groups.entries()].map(([sub, starters]) => {
+    const onto = sub
+      ? `If any of these miss, ${esc(sub)} is first on.`
+      : "If any of these miss, no substitute can come on.";
+    return `<div class="move"><p><strong>${starters.map(esc).join(", ")}</strong></p><p class="news">${onto}</p></div>`;
+  }).join("");
+  $("covers").hidden = false;
+}
+
+function ratingBlock(rating) {
+  const box = rating || {};
+  if (box.note && box.rating == null) {
+    $("rating-lede").textContent = box.note;
+    $("rating-weeks").innerHTML = "";
+    $("rating-leaks").innerHTML = "";
+    $("rating").hidden = false;
+    return;
+  }
+  if (box.rating == null) {
+    $("rating").hidden = true;
+    return;
+  }
+  const weights = (box.weights || []).join("/");
+  const span = spanText(box.from, box.to);
+  $("rating-lede").textContent = `${box.rating} out of 100 against the best squad £${Number(box.squad_value).toFixed(1)}m can buy. ${Number(box.xpts).toFixed(1)} expected points a week over ${span}, weights ${weights} toward the nearer weeks. The best squad scores ${Number(box.ceiling).toFixed(1)}.`;
+  $("rating-weeks").innerHTML = (box.weeks || []).map((week) =>
+    `<div class="move"><p><strong>GW${week.gw}</strong> · ${week.rating}</p><p class="gain">${Number(week.xpts).toFixed(1)} of ${Number(week.ceiling).toFixed(1)} · captain ${esc(week.captain)}</p></div>`
+  ).join("");
+  const leaks = box.leaks || [];
+  $("rating-leaks").innerHTML = leaks.length
+    ? `<h3>Same-position leaks</h3>` + leaks.map((leak) =>
+      `<div class="move"><p><strong>${esc(leak.out)}</strong> out</p><p><strong>${esc(leak.in)}</strong> in · ${esc(leak.in_team)} ${esc(leak.in_pos)} £${Number(leak.in_price).toFixed(1)}m</p><p class="gain">+${Number(leak.gain).toFixed(1)} per week</p></div>`
+    ).join("")
+    : `<p class="lede">No affordable same-position replacement outscores a starter.</p>`;
+  $("rating").hidden = false;
+}
+
+function flankRow(player) {
+  const weeks = (player.weeks || []).map((week) =>
+    `GW${week.gw} ${esc(week.opponent)} (${esc(week.venue)}) ${esc(week.channel)} ${Number(week.conceded).toFixed(1)}${week.open ? " · open" : ""}`
+  ).join("<br>");
+  const plural = player.open_weeks === 1 ? "" : "s";
+  return `<div class="move"><p><strong>${esc(player.name)}</strong> · ${esc(player.team)} ${esc(player.pos)} £${Number(player.price).toFixed(1)}m</p><p class="news">shoots ${esc(player.shoots)}</p><p>${weeks}</p><p class="gain">${player.open_weeks} open week${plural}, ${Number(player.total).toFixed(1)} xG conceded</p></div>`;
+}
+
+function flankBlock(channels) {
+  if (!channels) {
+    $("flanks").hidden = true;
+    return;
+  }
+  const span = spanText(channels.from_gw, channels.to_gw);
+  const shotFrom = dayText(channels.from);
+  const shotTo = dayText(channels.to);
+  const window = shotFrom && shotTo ? ` Shots from ${shotFrom} to ${shotTo}.` : "";
+  const median = channels.typical != null ? ` Open means at least ${Number(channels.typical).toFixed(1)} xG conceded, the league median.` : "";
+  $("flanks-lede").textContent = `Where your players shoot over ${span}, and who attacks an open full-back channel in two of those weeks.${median}${window}`;
+  const squad = channels.squad || [];
+  const targets = channels.targets || [];
+  $("flank-squad").innerHTML = squad.length
+    ? squad.map(flankRow).join("")
+    : `<p class="lede">No one in the squad has a recorded side to his shots.</p>`;
+  $("flank-targets").innerHTML = targets.length
+    ? targets.map(flankRow).join("")
+    : `<p class="lede">None in this window.</p>`;
+  $("flanks").hidden = false;
+}
+
+function faceBlock(faces) {
+  const rows = faces || [];
+  if (!rows.length) {
+    $("faces").hidden = true;
+    return;
+  }
+  $("face-list").innerHTML = rows.map((row) => {
+    let who = "no recorded starters from their previous match";
+    if (row.recorded) who = row.faces.length ? row.faces.map((face) => `${esc(face.name)} ${esc(face.role)}`).join(", ") : "none";
+    return `<div class="move"><p><strong>${esc(row.name)}</strong> ${esc(row.role)}</p><p class="news">${esc(row.opponent)} (${esc(row.venue)})</p><p>faces ${who}</p></div>`;
+  }).join("");
+  $("faces").hidden = false;
+}
+
 function render(data) {
   $("title").textContent = data.team.name;
   const when = deadlineText(data.deadline);
-  $("sub").textContent = `GW${data.gw}${when ? " · deadline " + when : ""} · £${Number(data.team.bank).toFixed(1)}m in the bank · ${data.team.free_transfers} free transfer${data.team.free_transfers === 1 ? "" : "s"}`;
+  const transfers = `${data.team.free_transfers} free transfer${data.team.free_transfers === 1 ? "" : "s"}`;
+  $("sub").textContent = `GW${data.gw}${when ? " · deadline " + when : ""} · £${Number(data.team.bank).toFixed(1)}m in the bank · ${transfers} · ${chipLine(data.team.chips, data.gw)}`;
   $("score").textContent = `${data.formation} · ${Number(data.xpts).toFixed(1)} expected, with the captain`;
+  const notes = data.notes || [];
+  $("notes").textContent = notes.join(" ");
+  $("notes").hidden = !notes.length;
   const rows = data.rows.map((row) => `<div class="row">${row.map((p) => card(p)).join("")}</div>`).join("");
   const bench = data.bench.map((p) => card(p, p.slot)).join("");
   $("pitch").innerHTML = `${rows}<div class="bench">${bench}</div>`;
@@ -358,6 +512,10 @@ function render(data) {
   matchList("league-best", (board.league && board.league.best) || [], "No recorded shooting side has a fixture this week.", true);
   matchList("league-worst", (board.league && board.league.worst) || [], "Not enough recorded sides to separate a worst three.", true);
   $("matchups").hidden = false;
+  coverList(data.covers);
+  ratingBlock(data.rating);
+  flankBlock(data.channels);
+  faceBlock(data.faces);
   $("injuries").innerHTML = hurts.length ? hurts.map((h) => {
     const tone = ["i", "s", "u", "n"].includes(h.status) ? "return" : "doubt-line";
     return `<div class="hurt"><p><strong>${esc(h.name)}</strong> · ${esc(h.team)} ${esc(h.pos)}</p><p class="${tone}">${esc(h.summary)}</p>${h.news ? `<p class="news">${esc(h.news)}</p>` : ""}</div>`;
@@ -370,6 +528,12 @@ function render(data) {
 function showPitchMessage(text, cls) {
   $("pitch").innerHTML = `<p class="${cls}">${esc(text)}</p>`;
   $("score").textContent = "";
+  $("notes").textContent = "";
+  $("notes").hidden = true;
+  $("covers").hidden = true;
+  $("rating").hidden = true;
+  $("flanks").hidden = true;
+  $("faces").hidden = true;
 }
 
 $("lookup").addEventListener("submit", async (event) => {
@@ -378,7 +542,7 @@ $("lookup").addEventListener("submit", async (event) => {
   const button = $("go");
   button.disabled = true;
   button.textContent = "Reading the squad…";
-  showPitchMessage("Reading your squad and this week's points. The transfer watchlist can take a minute.", "status");
+  showPitchMessage("Reading your squad, the rating, and this week's points. The transfer watchlist can take a minute.", "status");
   $("watch").innerHTML = "";
   $("injuries").innerHTML = "";
   $("matchups").hidden = true;

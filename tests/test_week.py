@@ -48,6 +48,19 @@ def test_build_week_keeps_the_current_squad(tmp_path):
     assert set(board) >= {"owned", "league", "typical"}
     assert set(board["owned"]) == {"best", "worst"}
     assert set(board["league"]) == {"best", "worst"}
+    assert payload["covers"]
+    assert all("starter" in row and "sub" in row for row in payload["covers"])
+    assert isinstance(payload["notes"], list)
+    chips = payload["team"]["chips"]
+    assert chips and {chip["name"] for chip in chips} >= {"Wildcard", "Free Hit", "Bench Boost"}
+    assert all(chip["from"] <= chip["to"] for chip in chips)
+    rating = payload["rating"]
+    assert 0 <= rating["rating"] <= 100
+    assert rating["weeks"] and rating["from"] == rating["weeks"][0]["gw"]
+    channels = payload["channels"]
+    assert channels is None or {"squad", "targets", "from_gw", "to_gw"} <= set(channels)
+    assert payload["faces"]
+    assert all(row["role"] not in ("GK", "GKP") for row in payload["faces"])
 
 
 def test_page_names_the_jobs():
@@ -59,3 +72,8 @@ def test_page_names_the_jobs():
     assert "League matchups" in page
     assert "Best three" in page
     assert "Worst three" in page
+    assert "If they don't play" in page
+    assert "Squad rating" in page
+    assert "Open flanks" in page
+    assert "Who they face" in page
+    assert "Same-position leaks" in page
