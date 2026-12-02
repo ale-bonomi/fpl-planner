@@ -1,0 +1,49 @@
+import pandas as pd
+
+from fplplanner.api import FPLClient
+from fplplanner.data import load_game_data
+from fplplanner.squad import load_manager_team
+from fplplanner.web import PAGE
+from fplplanner.week import build_week, injury_record
+from tests.synthetic import ENTRY_ID, generate
+
+
+def test_injury_record_parses_fpl_news():
+    ref = pd.Timestamp("2026-11-20", tz="UTC")
+    back = injury_record("Hamstring injury - Expected back 19 Dec", "i", 0, ref)
+    assert back["return"] == "Expected back 19 Dec"
+    assert back["chance"] == 0
+    unknown = injury_record("Knee injury - Unknown return date", "i", 0, ref)
+    assert unknown["return"] == "Unknown return date"
+    knock = injury_record("Knock - 50% chance of playing", "d", 50, ref)
+    assert knock["label"] == "Doubtful"
+    assert knock["chance"] == 50
+    assert injury_record("", "a", None, ref) is None
+    suspended = injury_record("Suspended until 2 Jan", "s", 0, ref)
+    assert suspended["return"] == "Suspended until 2 Jan"
+
+
+def test_build_week_keeps_the_current_squad(tmp_path):
+    client = FPLClient(offline_dir=generate(tmp_path))
+    payload = build_week(client, ENTRY_ID, history_top=0, mode="single", time_limit=20)
+    starters = [p for row in payload["rows"] for p in row]
+    assert len(starters) == 11
+    assert [p["armband"] for p in starters].count("C") == 1
+    assert [p["armband"] for p in starters].count("V") == 1
+    data = load_game_data(client)
+    team = load_manager_team(client, data, ENTRY_ID)
+    owned = {data.name(p) for p in team.players}
+    assert {p["name"] for p in starters} <= owned
+    for move in payload["transfers"]["moves"]:
+        assert move["out"] in owned
+        assert move["in"] not in owned
+    flagged = data.players.loc[list(team.players)]
+    flagged = flagged[(flagged["status"] != "a") | (flagged["news"].fillna("").str.strip() != "")]
+    assert {row["name"] for row in payload["injuries"]} == set(flagged["web_name"])
+
+
+def test_page_names_the_jobs():
+    page = PAGE.read_text(encoding="utf-8")
+    assert "Show this week" in page
+    assert "Transfers to watch" in page
+    assert "Injuries and returns" in page

@@ -63,6 +63,10 @@ fpl-planner plan 1234567 --no-chips --json plan.json
 # Season-long chip calendar only
 fpl-planner chips 1234567
 
+# This week's team sheet in the browser: lineup, captain, transfer watchlist, injuries
+fpl-planner ui
+fpl-planner ui --team 1234567
+
 # Who to start, and the bench order if someone does not play
 fpl-planner lineup 1234567
 fpl-planner lineup 1234567 --horizon 6
