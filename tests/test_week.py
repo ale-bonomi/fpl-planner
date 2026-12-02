@@ -46,8 +46,10 @@ def test_build_week_keeps_the_current_squad(tmp_path):
     assert {row["name"] for row in payload["injuries"]} == set(flagged["web_name"])
     board = payload["matchups"]
     assert set(board) >= {"owned", "league", "typical"}
-    assert set(board["owned"]) == {"best", "worst"}
-    assert set(board["league"]) == {"best", "worst"}
+    assert set(board["owned"]) == {"attack", "defense"}
+    assert set(board["league"]) == {"attack", "defense"}
+    assert set(board["owned"]["attack"]) == {"best", "worst"}
+    assert set(board["owned"]["defense"]) == {"best", "worst"}
     assert payload["covers"]
     assert all("starter" in row and "sub" in row for row in payload["covers"])
     assert isinstance(payload["notes"], list)
@@ -72,6 +74,8 @@ def test_page_names_the_jobs():
     assert "League matchups" in page
     assert "Best three" in page
     assert "Worst three" in page
+    assert "Defenders" in page
+    assert "Midfielders and forwards" in page
     assert "If they don't play" in page
     assert "Squad rating" in page
     assert "Open flanks" in page

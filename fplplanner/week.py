@@ -319,12 +319,15 @@ def _faces(data: GameData, histories: dict, owned: list[int], gw: int, roles: di
     return rows
 
 
-def _matchups(data: GameData, owned: list[int], gw: int) -> dict:
-    empty = {"typical": None, "from": None, "to": None,
-             "owned": {"best": [], "worst": []}, "league": {"best": [], "worst": []}}
+def _blank_board() -> dict:
+    return {"attack": {"best": [], "worst": []}, "defense": {"best": [], "worst": []}}
+
+
+def _matchups(data: GameData, owned: list[int], gw: int, ratings=None, roles: dict | None = None) -> dict:
     if not SUMMARY_PATH.exists():
-        return empty
-    return week_board(data, load_summary(), owned, gw)
+        return {"typical": None, "from": None, "to": None,
+                "owned": _blank_board(), "league": _blank_board()}
+    return week_board(data, load_summary(), owned, gw, ratings=ratings, roles=roles)
 
 
 def build_week(client: FPLClient, team_id: int, *, history_top: int = 150,
@@ -396,7 +399,7 @@ def build_week(client: FPLClient, team_id: int, *, history_top: int = 150,
         "transfers": watch,
         "injuries": injuries,
         "rating": _rating(data, proj, team),
-        "matchups": _matchups(data, team.players, gw),
+        "matchups": _matchups(data, team.players, gw, proj.ratings, roles),
         "channels": _channels(data, team.players, gw),
         "faces": _faces(data, histories, order, gw, roles),
         "notes": list(team.notes),

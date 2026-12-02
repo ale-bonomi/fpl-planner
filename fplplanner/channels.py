@@ -11,9 +11,12 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
+from .config import DEF, ModelParams, Scoring
 from .data import GameData
+from .projections import _expected_floor_div, _prob_at_least, player_rates
 from .roles import _fold
 
 SUMMARY_PATH = Path(__file__).resolve().parents[1] / "data" / "epl_shot_zones_summary_2026_27.json"
@@ -214,58 +217,247 @@ def _ends(rows: list[dict], k: int = 3) -> tuple[list[dict], list[dict]]:
     return ranked[:take], worst
 
 
-def week_board(data: GameData, summary: dict, owned: list[int], gw: int) -> dict:
-    """Best and worst shot-channel matchups for one gameweek.
+def _split(rows: list[dict]) -> dict:
+    attack = [row for row in rows if row["kind"] == "attack"]
+    defense = [row for row in rows if row["kind"] == "defense"]
+    best_attack, worst_attack = _ends(attack)
+    best_defense, worst_defense = _ends(defense)
+    return {
+        "attack": {"best": best_attack, "worst": worst_attack},
+        "defense": {"best": best_defense, "worst": worst_defense},
+    }
 
-    A matchup is one player against the full back his shots actually attack.
-    The score is the xG that full back has conceded. Owned players stay in
-    even when flagged. The league list keeps players who are available.
+
+# The side of his own goal a defender stands on, and the shot-map zone that attacks it.
+# Shooter right is the conceding left back.
+_DEFENDS = {
+    "LB": "left", "LWB": "left",
+    "RB": "right", "RWB": "right",
+    "CB": "center", "LCB": "center", "RCB": "center",
+}
+_SHOT_INTO = {"left": "right", "right": "left", "center": "center"}
+_CHANNEL_NAME = {"left": "left", "right": "right", "center": "centre"}
+
+
+class _Even:
+    """A fixture with no fitted ratings: each side creates half the chances."""
+
+    def expected_goals(self, home_team: int, away_team: int) -> tuple[float, float]:
+        return (1.35, 1.35)
+
+    def avg_for(self, team: int) -> float:
+        return 1.35
+
+    def avg_against(self, team: int) -> float:
+        return 1.35
+
+
+def _lams(ratings, team: int, opponent: int, home: bool) -> tuple[float, float]:
+    """Expected goals for ``team``, then against, in this venue."""
+    if home:
+        return ratings.expected_goals(int(team), int(opponent))
+    against, scored = ratings.expected_goals(int(opponent), int(team))
+    return scored, against
+
+
+def _usual_share(ratings, team: int) -> float:
+    scored, conceded = ratings.avg_for(int(team)), ratings.avg_against(int(team))
+    total = scored + conceded
+    if total <= 0:
+        return 0.5
+    return scored / total
+
+
+def chance_weight(lam_for: float, lam_against: float, usual_share: float) -> float:
+    """This fixture's chance share, divided by the club's usual share."""
+    total = lam_for + lam_against
+    share = lam_for / total if total > 0 else 0.5
+    if usual_share <= 0:
+        return 1.0
+    return share / usual_share
+
+
+def _matches(summary: dict) -> int:
+    try:
+        return max(int(summary.get("matches") or 1), 1)
+    except (TypeError, ValueError):
+        return 1
+
+
+def _games_each(summary: dict) -> float:
+    """Matches one club has played. The file counts league matches, each involving two clubs."""
+    clubs = len(summary.get("attack") or summary.get("teams") or {}) or 1
+    return max(_matches(summary) * 2 / clubs, 1.0)
+
+
+def _zone_rate(summary: dict, code: str, zone: str) -> float | None:
+    row = summary.get("attack", {}).get(code)
+    if not row or zone not in row:
+        return None
+    return float(row[zone]) / _games_each(summary)
+
+
+def _median_rate(summary: dict, zone: str) -> float:
+    games = _games_each(summary)
+    vals = []
+    for row in summary.get("attack", {}).values():
+        if zone in row:
+            vals.append(float(row[zone]) / games)
+    vals.sort()
+    if not vals:
+        return 0.0
+    mid = len(vals) // 2
+    if len(vals) % 2:
+        return vals[mid]
+    return (vals[mid - 1] + vals[mid]) / 2
+
+
+def _sheet_points(lam: float, scoring: Scoring) -> float:
+    lam = max(float(lam), 0.0)
+    clean = np.exp(-lam) * scoring.clean_sheet[DEF]
+    conceded = float(_expected_floor_div(np.array([lam]), 2)[0]) * scoring.goals_conceded_per_2[DEF]
+    return float(clean + conceded)
+
+
+def _defcon_points(actions: float, scoring: Scoring, params: ModelParams) -> float:
+    threshold = int(scoring.defcon_threshold[DEF] or 10)
+    chance = float(_prob_at_least(np.array([max(actions, 1e-6)]), threshold, params.defcon_dispersion)[0])
+    return chance * scoring.defcon_points
+
+
+def _defcon90(players: pd.DataFrame) -> pd.Series:
+    needed = {"minutes", "defensive_contribution", "element_type", "price"}
+    if not needed <= set(players.columns):
+        return pd.Series(10.0, index=players.index)
+    return player_rates(players, ModelParams())["defcon90"]
+
+
+def _saved_role(roles: dict | None, player, pid: int) -> str:
+    book = ((roles or {}).get("players") or {}).get(str(int(pid)))
+    if not book or book.get("web_name") != str(player["web_name"]):
+        return ""
+    return str(book.get("role") or "")
+
+
+def _gw_fixtures(data: GameData, team_id: int, gw: int) -> list[tuple[int, str, bool]]:
+    """(opponent team id, shot-team code, at home) for one club in one gameweek."""
+    fx = data.fixtures
+    block = fx[(fx["event"] == gw) & ((fx["team_h"] == team_id) | (fx["team_a"] == team_id))]
+    block = block.sort_values("kickoff_time" if "kickoff_time" in block.columns else "id")
+    rows = []
+    for _, fixture in block.iterrows():
+        home = int(fixture["team_h"]) == int(team_id)
+        opp_id = int(fixture["team_a"] if home else fixture["team_h"])
+        short = str(data.teams.loc[opp_id, "short_name"])
+        rows.append((opp_id, shot_team(short), home))
+    return rows
+
+
+def week_board(data: GameData, summary: dict, owned: list[int], gw: int,
+               ratings=None, roles: dict | None = None) -> dict:
+    """Best and worst matchups for one gameweek, split by position.
+
+    A midfielder or forward is the full back his shots attack, weighted by
+    how much of the chance his team is expected to have. A defender is the
+    channel he defends: defensive-contribution points against the clean sheet,
+    measured against his typical week. Owned players stay in even when flagged.
+    The league list keeps players who are available.
     """
+    ratings = ratings or _Even()
+    scoring, params = Scoring(), ModelParams()
     profiles = match_profiles(data.players, data.teams, summary)
     typical = typical_flank(summary)
     defense = summary["defense"]
+    actions = _defcon90(data.players)
     owned_set = {int(pid) for pid in owned}
     owned_rows: list[dict] = []
     league_rows: list[dict] = []
+
+    def keep(row: dict, yours: bool, playing: bool) -> None:
+        if yours:
+            owned_rows.append(row)
+        if playing:
+            league_rows.append(row)
+
     for pid in data.players.index:
-        profile = profiles.get(int(pid))
-        if profile is None or not profile.sides(MIN_SIDE):
-            continue
         player = data.players.loc[pid]
+        pos = str(player["pos"])
         yours = int(pid) in owned_set
-        if not yours and not _playing(player):
+        playing = _playing(player)
+        if not yours and not playing:
             continue
         team_id = int(player["team"])
-        weeks = weeks_for(profile, coming_fixtures(data, team_id, [gw]), defense, MIN_SIDE, typical)
         short = str(data.teams.loc[team_id, "short_name"])
-        for week in weeks:
-            row = {
-                "id": int(pid),
-                "name": str(player["web_name"]),
-                "team": short,
-                "pos": str(player["pos"]),
-                "price": round(float(player["price"]), 1),
-                "score": round(float(week.conceded), 1),
-                "shoots": _side_text(profile.sides(MIN_SIDE)),
-                "yours": yours,
-                "opponent": _display_team(week.opponent, summary),
-                "venue": week.venue,
-                "channel": week.channel,
-                "open": bool(week.open),
-                "note": None if _playing(player) else _flag(player),
-            }
-            if yours:
-                owned_rows.append(row)
-            if _playing(player):
-                league_rows.append(row)
-    best_owned, worst_owned = _ends(owned_rows)
-    best_league, worst_league = _ends(league_rows)
+        note = None if playing else _flag(player)
+        base = {
+            "id": int(pid),
+            "name": str(player["web_name"]),
+            "team": short,
+            "pos": pos,
+            "price": round(float(player["price"]), 1),
+            "yours": yours,
+            "note": note,
+        }
+        if pos in ("MID", "FWD"):
+            profile = profiles.get(int(pid))
+            if profile is None or not profile.sides(MIN_SIDE):
+                continue
+            sides = profile.sides(MIN_SIDE)
+            for opp_id, code, home in _gw_fixtures(data, team_id, gw):
+                row = defense.get(code)
+                if row is None:
+                    continue
+                best_side = max(sides, key=lambda s: float(row[_conceded_key(s)]))
+                conceded = float(row[_conceded_key(best_side)])
+                lam_for, lam_against = _lams(ratings, team_id, opp_id, home)
+                weight = chance_weight(lam_for, lam_against, _usual_share(ratings, team_id))
+                keep({
+                    **base,
+                    "kind": "attack",
+                    "score": round(conceded * weight, 1),
+                    "conceded": round(conceded, 1),
+                    "weight": round(weight, 2),
+                    "shoots": _side_text(sides),
+                    "opponent": _display_team(code, summary),
+                    "venue": "H" if home else "A",
+                    "channel": _channel(best_side),
+                    "open": conceded >= typical,
+                }, yours, playing)
+        elif pos == "DEF":
+            zone = _DEFENDS.get(_saved_role(roles, player, int(pid)), "center")
+            shot_zone = _SHOT_INTO[zone]
+            median = _median_rate(summary, shot_zone)
+            per90 = float(actions.get(pid, 10.0))
+            usual_against = float(ratings.avg_against(team_id))
+            for opp_id, code, home in _gw_fixtures(data, team_id, gw):
+                rate = _zone_rate(summary, code, shot_zone)
+                if rate is None:
+                    continue
+                lam_for, lam_against = _lams(ratings, team_id, opp_id, home)
+                usual_for = float(ratings.avg_for(opp_id))
+                scale = lam_against / usual_for if usual_for > 0 else 1.0
+                faced = rate * scale
+                ratio = faced / median if median > 0 else 1.0
+                defcon = _defcon_points(per90 * ratio, scoring, params) - _defcon_points(per90, scoring, params)
+                sheet = _sheet_points(lam_against, scoring) - _sheet_points(usual_against, scoring)
+                keep({
+                    **base,
+                    "kind": "defense",
+                    "score": round(defcon + sheet, 1),
+                    "defcon": round(defcon, 1),
+                    "sheet": round(sheet, 1),
+                    "faced": round(faced, 2),
+                    "opponent": _display_team(code, summary),
+                    "venue": "H" if home else "A",
+                    "channel": _CHANNEL_NAME[zone],
+                    "open": False,
+                }, yours, playing)
     return {
         "typical": round(typical, 1),
         "from": summary.get("from"),
         "to": summary.get("to"),
-        "owned": {"best": best_owned, "worst": worst_owned},
-        "league": {"best": best_league, "worst": worst_league},
+        "owned": _split(owned_rows),
+        "league": _split(league_rows),
     }
 
 

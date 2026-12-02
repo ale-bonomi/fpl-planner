@@ -202,6 +202,7 @@
   .matchups h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.02em; }
   .matchups h3, #rating h3 { margin: 14px 0 0; font-size: 15px; letter-spacing: -0.02em; }
   .matchups h3:first-of-type { margin-top: 0; }
+  .matchups h4 { margin: 12px 0 0; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .wide { grid-column: 1 / -1; }
   .wide > h2, .covers h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.02em; }
   .covers { margin-top: 18px; }
@@ -284,19 +285,33 @@
     <section class="matchups" id="matchups" hidden>
       <section>
         <h2>Your matchups</h2>
-        <p class="lede" id="owned-lede">The best and worst full-back channels among players you own this week.</p>
-        <h3>Best</h3>
-        <div id="owned-best"></div>
-        <h3>Worst</h3>
-        <div id="owned-worst"></div>
+        <p class="lede" id="owned-lede">Defenders by the attack they face. Midfielders and forwards by the full back they attack.</p>
+        <h3>Defenders</h3>
+        <p class="lede" id="owned-def-lede"></p>
+        <h4>Best</h4>
+        <div id="owned-def-best"></div>
+        <h4>Worst</h4>
+        <div id="owned-def-worst"></div>
+        <h3>Midfielders and forwards</h3>
+        <p class="lede" id="owned-att-lede"></p>
+        <h4>Best</h4>
+        <div id="owned-att-best"></div>
+        <h4>Worst</h4>
+        <div id="owned-att-worst"></div>
       </section>
       <section>
         <h2>League matchups</h2>
-        <p class="lede" id="league-lede">The top three and bottom three channels in the league this week.</p>
-        <h3>Best three</h3>
-        <div id="league-best"></div>
-        <h3>Worst three</h3>
-        <div id="league-worst"></div>
+        <p class="lede" id="league-lede">The top and bottom of the league, split the same way.</p>
+        <h3>Defenders</h3>
+        <h4>Best three</h4>
+        <div id="league-def-best"></div>
+        <h4>Worst three</h4>
+        <div id="league-def-worst"></div>
+        <h3>Midfielders and forwards</h3>
+        <h4>Best three</h4>
+        <div id="league-att-best"></div>
+        <h4>Worst three</h4>
+        <div id="league-att-worst"></div>
       </section>
     </section>
     <section class="wide" id="flanks" hidden>
@@ -370,11 +385,22 @@ function dayText(iso) {
   return d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
 }
 
+function signed(n) {
+  const value = Number(n);
+  return `${value > 0 ? "+" : ""}${value.toFixed(1)}`;
+}
+
 function matchRow(m, markYours) {
   const yours = markYours && m.yours ? " · yours" : "";
   const note = m.note ? `<p class="doubt-line">${esc(m.note)}</p>` : "";
+  const who = `<p><strong>${esc(m.name)}</strong> · ${esc(m.team)} ${esc(m.pos)}${yours}</p>`;
+  if (m.kind === "defense") {
+    return `<div class="move">${who}<p class="news">defends the ${esc(m.channel)}</p><p>${esc(m.opponent)} (${esc(m.venue)}) put ${Number(m.faced).toFixed(2)} xG into it</p><p class="gain">${signed(m.score)} versus a typical week · contributions ${signed(m.defcon)}, clean sheet ${signed(m.sheet)}</p>${note}</div>`;
+  }
   const open = m.open ? " · open" : "";
-  return `<div class="move"><p><strong>${esc(m.name)}</strong> · ${esc(m.team)} ${esc(m.pos)}${yours}</p><p class="news">shoots ${esc(m.shoots)} · attacks their ${esc(m.channel)}</p><p>${esc(m.opponent)} (${esc(m.venue)})</p><p class="gain">${Number(m.score).toFixed(1)} xG conceded${open}</p>${note}</div>`;
+  const weight = m.weight == null ? "" : ` · ${Number(m.weight).toFixed(2)}× the chance`;
+  const conceded = m.conceded == null ? m.score : m.conceded;
+  return `<div class="move">${who}<p class="news">shoots ${esc(m.shoots)} · attacks their ${esc(m.channel)}</p><p>${esc(m.opponent)} (${esc(m.venue)})</p><p class="gain">${Number(conceded).toFixed(1)} xG conceded${weight}${open}</p>${note}</div>`;
 }
 
 function matchList(id, rows, empty, markYours) {
@@ -503,14 +529,24 @@ function render(data) {
     }).join("") + (watch.note ? `<p class="news">${esc(watch.note)}</p>` : "");
   }
   const hurts = data.injuries || [];
-  const board = data.matchups || { owned: { best: [], worst: [] }, league: { best: [], worst: [] } };
+  const board = data.matchups || {};
+  const owned = board.owned || {};
+  const league = board.league || {};
   const median = board.typical != null ? ` Open means at least ${Number(board.typical).toFixed(1)} xG conceded, the league median.` : "";
-  $("owned-lede").textContent = "The best and worst full-back channels among players you own this week." + median;
-  $("league-lede").textContent = "The top three and bottom three channels in the league this week." + median;
-  matchList("owned-best", (board.owned && board.owned.best) || [], "No one you own has a recorded shooting side with a fixture this week.", false);
-  matchList("owned-worst", (board.owned && board.owned.worst) || [], "Not enough recorded sides in your squad to separate a worst group.", false);
-  matchList("league-best", (board.league && board.league.best) || [], "No recorded shooting side has a fixture this week.", true);
-  matchList("league-worst", (board.league && board.league.worst) || [], "Not enough recorded sides to separate a worst three.", true);
+  $("owned-lede").textContent = "Defenders are ranked by defensive contributions against the chance of conceding. Midfielders and forwards are ranked by the full back they attack, weighted by their side's share of the chance.";
+  $("owned-def-lede").textContent = "A higher number is more points than his typical week.";
+  $("owned-att-lede").textContent = "The full back he shoots at, weighted by how much of the chance his team is expected to have." + median;
+  $("league-lede").textContent = "The same split across the league. Players you own are marked.";
+  const attack = (box) => (box && box.attack) || {};
+  const shield = (box) => (box && box.defense) || {};
+  matchList("owned-def-best", shield(owned).best || [], "No defender you own has a fixture this week.", false);
+  matchList("owned-def-worst", shield(owned).worst || [], "Not enough defenders in your squad to separate a worst group.", false);
+  matchList("owned-att-best", attack(owned).best || [], "No one you own has a recorded shooting side with a fixture this week.", false);
+  matchList("owned-att-worst", attack(owned).worst || [], "Not enough recorded sides in your squad to separate a worst group.", false);
+  matchList("league-def-best", shield(league).best || [], "No available defender has a fixture this week.", true);
+  matchList("league-def-worst", shield(league).worst || [], "Not enough defenders to separate a worst three.", true);
+  matchList("league-att-best", attack(league).best || [], "No recorded shooting side has a fixture this week.", true);
+  matchList("league-att-worst", attack(league).worst || [], "Not enough recorded sides to separate a worst three.", true);
   $("matchups").hidden = false;
   coverList(data.covers);
   ratingBlock(data.rating);
