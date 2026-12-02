@@ -1,0 +1,275 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T11:32:00Z",
+  "title": "Design System: fpl-planner",
+  "extensions": {
+    "colorMeta": {
+      "plum": {
+        "role": "primary",
+        "displayName": "Club Plum",
+        "canonical": "#37003c",
+        "tonalRamp": ["oklch(15% 0.059 324.4)", "oklch(26% 0.074 324.4)", "oklch(38% 0.090 324.4)", "oklch(50% 0.106 324.4)", "oklch(62% 0.101 324.4)", "oklch(74% 0.082 324.4)", "oklch(86% 0.062 324.4)", "oklch(95% 0.048 324.4)"]
+      },
+      "plum-ink": {
+        "role": "neutral",
+        "displayName": "Plum Ink",
+        "canonical": "#2a1028",
+        "tonalRamp": ["oklch(15% 0.030 330.2)", "oklch(26% 0.038 330.2)", "oklch(38% 0.046 330.2)", "oklch(50% 0.054 330.2)", "oklch(62% 0.052 330.2)", "oklch(74% 0.042 330.2)", "oklch(86% 0.032 330.2)", "oklch(95% 0.024 330.2)"]
+      },
+      "mint": {
+        "role": "tertiary",
+        "displayName": "Action Mint",
+        "canonical": "#00ff87",
+        "tonalRamp": ["oklch(15% 0.121 152.4)", "oklch(26% 0.150 152.4)", "oklch(38% 0.183 152.4)", "oklch(50% 0.215 152.4)", "oklch(62% 0.206 152.4)", "oklch(74% 0.166 152.4)", "oklch(86% 0.126 152.4)", "oklch(95% 0.097 152.4)"]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Blush Paper",
+        "canonical": "#f4eef2",
+        "tonalRamp": ["oklch(15% 0.008 337.4)", "oklch(26% 0.008 337.4)", "oklch(38% 0.008 337.4)", "oklch(50% 0.008 337.4)", "oklch(62% 0.008 337.4)", "oklch(74% 0.008 337.4)", "oklch(86% 0.008 337.4)", "oklch(95% 0.008 337.4)"]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "#ffffff",
+        "tonalRamp": ["oklch(15% 0 0)", "oklch(26% 0 0)", "oklch(38% 0 0)", "oklch(50% 0 0)", "oklch(62% 0 0)", "oklch(74% 0 0)", "oklch(86% 0 0)", "oklch(95% 0 0)"]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Divider Line",
+        "canonical": "#e4d5df",
+        "tonalRamp": ["oklch(15% 0.011 337.7)", "oklch(26% 0.014 337.7)", "oklch(38% 0.017 337.7)", "oklch(50% 0.020 337.7)", "oklch(62% 0.019 337.7)", "oklch(74% 0.015 337.7)", "oklch(86% 0.012 337.7)", "oklch(95% 0.009 337.7)"]
+      },
+      "pitch-top": {
+        "role": "secondary",
+        "displayName": "Pitch Green",
+        "canonical": "#0e6b38",
+        "tonalRamp": ["oklch(15% 0.061 152.6)", "oklch(26% 0.076 152.6)", "oklch(38% 0.092 152.6)", "oklch(50% 0.108 152.6)", "oklch(62% 0.103 152.6)", "oklch(74% 0.083 152.6)", "oklch(86% 0.064 152.6)", "oklch(95% 0.049 152.6)"]
+      },
+      "pitch-bottom": {
+        "role": "secondary",
+        "displayName": "Deep Pitch",
+        "canonical": "#0b5c30",
+        "tonalRamp": ["oklch(15% 0.054 152.9)", "oklch(26% 0.067 152.9)", "oklch(38% 0.082 152.9)", "oklch(50% 0.097 152.9)", "oklch(62% 0.092 152.9)", "oklch(74% 0.074 152.9)", "oklch(86% 0.057 152.9)", "oklch(95% 0.043 152.9)"]
+      },
+      "out": {
+        "role": "neutral",
+        "displayName": "Unavailable",
+        "canonical": "#8d2a12",
+        "tonalRamp": ["oklch(15% 0.073 34.5)", "oklch(26% 0.091 34.5)", "oklch(38% 0.110 34.5)", "oklch(50% 0.130 34.5)", "oklch(62% 0.124 34.5)", "oklch(74% 0.100 34.5)", "oklch(86% 0.076 34.5)", "oklch(95% 0.058 34.5)"]
+      },
+      "doubt": {
+        "role": "neutral",
+        "displayName": "Doubt",
+        "canonical": "#8a5a00",
+        "tonalRamp": ["oklch(15% 0.057 73.3)", "oklch(26% 0.071 73.3)", "oklch(38% 0.086 73.3)", "oklch(50% 0.102 73.3)", "oklch(62% 0.097 73.3)", "oklch(74% 0.078 73.3)", "oklch(86% 0.060 73.3)", "oklch(95% 0.046 73.3)"]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Plum",
+        "canonical": "#5c3d58",
+        "tonalRamp": ["oklch(15% 0.032 331.2)", "oklch(26% 0.039 331.2)", "oklch(38% 0.048 331.2)", "oklch(50% 0.056 331.2)", "oklch(62% 0.054 331.2)", "oklch(74% 0.043 331.2)", "oklch(86% 0.033 331.2)", "oklch(95% 0.025 331.2)"]
+      },
+      "header-blush": {
+        "role": "neutral",
+        "displayName": "Header Blush",
+        "canonical": "#f3d9f6",
+        "tonalRamp": ["oklch(15% 0.025 322.7)", "oklch(26% 0.031 322.7)", "oklch(38% 0.038 322.7)", "oklch(50% 0.045 322.7)", "oklch(62% 0.043 322.7)", "oklch(74% 0.035 322.7)", "oklch(86% 0.026 322.7)", "oklch(95% 0.020 322.7)"]
+      },
+      "placeholder": {
+        "role": "neutral",
+        "displayName": "Placeholder Ink",
+        "canonical": "#4e3148",
+        "tonalRamp": ["oklch(15% 0.029 334.4)", "oklch(26% 0.036 334.4)", "oklch(38% 0.044 334.4)", "oklch(50% 0.052 334.4)", "oklch(62% 0.050 334.4)", "oklch(74% 0.040 334.4)", "oklch(86% 0.030 334.4)", "oklch(95% 0.023 334.4)"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The team name in the plum header."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles, and the empty-pitch prompt in white."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Player names on cards."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Page text, the team ID field, and the button label."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Fixture and minutes lines on a player card."
+      }
+    },
+    "shadows": [
+      {
+        "name": "pitch",
+        "value": "0 14px 28px rgba(55, 0, 60, 0.16)",
+        "purpose": "Lifts the pitch off the paper."
+      },
+      {
+        "name": "card",
+        "value": "0 8px 16px rgba(0, 0, 0, 0.18)",
+        "purpose": "Lifts a player card off the grass."
+      },
+      {
+        "name": "vice-ring",
+        "value": "inset 0 0 0 2px #37003c",
+        "purpose": "Draws the vice-captain disc."
+      }
+    ],
+    "motion": [
+      {
+        "name": "settle",
+        "value": "480ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Players settle onto the pitch, rising 12px and clearing a 4px blur, staggered 40ms per row. Removed when reduced motion is preferred."
+      },
+      {
+        "name": "button-hover",
+        "value": "filter: brightness(1.05)",
+        "purpose": "Brightens the mint button. No duration is set."
+      }
+    ],
+    "breakpoints": [
+      { "name": "compact", "value": "900px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The mint action that loads this week's sheet.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Show this week</button>",
+      "css": ".ds-btn-primary { background: #00ff87; color: #37003c; font-family: system-ui, \"Segoe UI\", sans-serif; font-size: 16px; font-weight: 700; line-height: 1.3; height: 44px; padding: 0 16px; border: 0; border-radius: 6px; cursor: pointer; } .ds-btn-primary:hover { filter: brightness(1.05); } .ds-btn-primary:focus-visible { outline: 2px solid #00ff87; outline-offset: 3px; } .ds-btn-primary:disabled { cursor: progress; filter: saturate(0.6); }"
+    },
+    {
+      "name": "Team ID Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "The numeric team ID field that sits in the plum bar.",
+      "html": "<input class=\"ds-input\" inputmode=\"numeric\" placeholder=\"Team ID\" value=\"\" />",
+      "css": ".ds-input { font-family: system-ui, \"Segoe UI\", sans-serif; font-size: 16px; line-height: 1.3; height: 44px; width: 9.5rem; border: 0; border-radius: 6px; background: #ffffff; color: #37003c; padding: 0 12px; caret-color: #37003c; } .ds-input::placeholder { color: #4e3148; } .ds-input:focus-visible { outline: 2px solid #00ff87; outline-offset: 3px; }"
+    },
+    {
+      "name": "Header Bar",
+      "kind": "nav",
+      "refersTo": "header",
+      "description": "The plum bar with the team name and the gameweek line.",
+      "html": "<header class=\"ds-header\"><div class=\"ds-header-brand\"><h1 class=\"ds-header-title\">Synthetic XI (Demo Manager)</h1><p class=\"ds-header-sub\">GW14 · deadline Fri, Nov 20, 08:00 AM · £17.0m in the bank · 5 free transfers</p></div></header>",
+      "css": ".ds-header { background: #37003c; color: #ffffff; display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; padding: 20px 28px 18px; } .ds-header-title { margin: 0; font-family: system-ui, \"Segoe UI\", sans-serif; font-size: clamp(32px, 4vw, 48px); font-weight: 700; line-height: 1.3; letter-spacing: -0.03em; } .ds-header-sub { margin: 8px 0 0; color: #f3d9f6; font-family: system-ui, \"Segoe UI\", sans-serif; font-size: 15px; line-height: 1.4; }"
+    },
+    {
+      "name": "Player Card",
+      "kind": "card",
+      "refersTo": "player-card",
+      "description": "A white card for one player: name, fixture, and expected points.",
+      "html": "<article class=\"ds-player\"><span class=\"ds-armband ds-armband-c\">C</span><p class=\"ds-name\">CryD2</p><p class=\"ds-meta\">CRY · BUR (A) 2</p><p class=\"ds-xpts\">5.6</p><p class=\"ds-flag\">50% chance</p></article>",
+      "css": ".ds-player { width: 108px; background: #ffffff; color: #2a1028; border-radius: 10px; padding: 10px 8px 8px; text-align: center; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.18); font-family: system-ui, \"Segoe UI\", sans-serif; } .ds-armband { display: grid; place-items: center; width: 20px; height: 20px; margin: 0 auto 4px; border-radius: 50%; font-size: 12px; line-height: 1.3; font-weight: 700; } .ds-armband-c { background: #00ff87; color: #37003c; } .ds-name { margin: 0; font-weight: 700; font-size: 15px; line-height: 1.3; letter-spacing: -0.02em; } .ds-meta { margin: 2px 0 0; font-size: 12px; line-height: 1.3; color: #5c3d58; } .ds-xpts { margin: 4px 0 0; font-size: 22px; line-height: 1.3; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; } .ds-flag { margin: 4px 0 0; font-size: 11px; font-weight: 700; color: #8a5a00; } .ds-player.is-out .ds-flag, .ds-player.is-out .ds-name { color: #8d2a12; } @media (prefers-reduced-motion: no-preference) { .ds-player { animation: ds-settle 480ms cubic-bezier(0.16, 1, 0.3, 1) both; } } @keyframes ds-settle { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }"
+    },
+    {
+      "name": "Captain Mark",
+      "kind": "custom",
+      "refersTo": "armband-captain",
+      "description": "The mint disc on the captain.",
+      "html": "<span class=\"ds-mark ds-mark-c\">C</span>",
+      "css": ".ds-mark { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-family: system-ui, \"Segoe UI\", sans-serif; font-size: 12px; line-height: 1.3; font-weight: 700; } .ds-mark-c { background: #00ff87; color: #37003c; }"
+    },
+    {
+      "name": "Vice Mark",
+      "kind": "custom",
+      "refersTo": "armband-vice",
+      "description": "The white disc with a plum ring on the vice-captain.",
+      "html": "<span class=\"ds-mark ds-mark-v\">V</span>",
+      "css": ".ds-mark { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-family: system-ui, \"Segoe UI\", sans-serif; font-size: 12px; line-height: 1.3; font-weight: 700; } .ds-mark-v { background: #ffffff; color: #37003c; box-shadow: inset 0 0 0 2px #37003c; }"
+    },
+    {
+      "name": "Pitch",
+      "kind": "custom",
+      "refersTo": "pitch",
+      "description": "The green sheet, its markings, a formation row, and the bench strip.",
+      "html": "<div class=\"ds-pitch\"><div class=\"ds-pitch-row\"><article class=\"ds-pitch-card\"><span class=\"ds-pitch-c\">C</span><p class=\"ds-pitch-name\">CryD2</p><p class=\"ds-pitch-meta\">CRY · BUR (A) 2</p><p class=\"ds-pitch-xpts\">5.6</p></article></div><div class=\"ds-pitch-bench\"><article class=\"ds-pitch-card ds-pitch-bench-card\"><p class=\"ds-pitch-slot\">GK</p><p class=\"ds-pitch-name\">NfoGK1</p><p class=\"ds-pitch-meta\">NFO · TOT (A)</p><p class=\"ds-pitch-xpts\">1.9</p></article></div></div>",
+      "css": ".ds-pitch { position: relative; isolation: isolate; min-height: 520px; padding: 22px 12px 0; border-radius: 16px; background: linear-gradient(#0e6b38, #0b5c30); box-shadow: 0 14px 28px rgba(55, 0, 60, 0.16); display: flex; flex-direction: column; justify-content: space-between; gap: 12px; overflow: hidden; font-family: system-ui, \"Segoe UI\", sans-serif; } .ds-pitch::before, .ds-pitch::after { content: \"\"; position: absolute; z-index: 0; left: 7%; right: 7%; border: 2px solid rgba(255, 255, 255, 0.28); pointer-events: none; } .ds-pitch::before { top: 14px; bottom: 78px; } .ds-pitch::after { top: 46%; bottom: auto; height: 0; border-width: 2px 0 0; } .ds-pitch-row, .ds-pitch-bench { position: relative; z-index: 1; display: flex; justify-content: center; } .ds-pitch-bench { gap: 10px; margin-top: 16px; padding: 10px 8px 12px; background: rgba(0, 0, 0, 0.22); } .ds-pitch-card { width: 108px; background: #ffffff; color: #2a1028; border-radius: 10px; padding: 10px 8px 8px; text-align: center; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.18); } .ds-pitch-bench-card { width: 96px; } .ds-pitch-c { display: grid; place-items: center; width: 20px; height: 20px; margin: 0 auto 4px; border-radius: 50%; background: #00ff87; color: #37003c; font-size: 12px; font-weight: 700; } .ds-pitch-slot { margin: 0 0 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5c3d58; } .ds-pitch-name { margin: 0; font-weight: 700; font-size: 15px; line-height: 1.3; letter-spacing: -0.02em; } .ds-pitch-meta { margin: 2px 0 0; font-size: 12px; line-height: 1.3; color: #5c3d58; } .ds-pitch-xpts { margin: 4px 0 0; font-size: 22px; line-height: 1.3; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }"
+    },
+    {
+      "name": "Transfer Row",
+      "kind": "custom",
+      "refersTo": "transfer-row",
+      "description": "One watched transfer on the paper, split by a hairline.",
+      "html": "<div class=\"ds-move\"><p><strong>NfoGK1</strong> out</p><p><strong>MunGK1</strong> in · MUN GKP £5.0m · WHU (A) 3</p><p class=\"ds-gain\">+1.8 this week, +0.0 later</p></div>",
+      "css": ".ds-move { padding: 12px 0; border-top: 1px solid #e4d5df; color: #2a1028; font-family: system-ui, \"Segoe UI\", sans-serif; font-size: 16px; line-height: 1.4; } .ds-move p { margin: 0; } .ds-move strong { font-size: 17px; } .ds-gain { margin-top: 4px; font-variant-numeric: tabular-nums; color: #37003c; }"
+    },
+    {
+      "name": "Injury Row",
+      "kind": "custom",
+      "refersTo": "injury-row",
+      "description": "One injury or return, with doubt in amber and a known return in the out color.",
+      "html": "<div class=\"ds-hurt\"><p><strong>NfoGK1</strong> · NFO GKP</p><p class=\"ds-doubt\">Doubtful · 50% chance of playing</p><p class=\"ds-news\">Knock – 50% chance of playing</p></div>",
+      "css": ".ds-hurt { padding: 12px 0; border-top: 1px solid #e4d5df; color: #2a1028; font-family: system-ui, \"Segoe UI\", sans-serif; font-size: 16px; line-height: 1.4; } .ds-hurt p { margin: 0; } .ds-hurt strong { font-size: 17px; } .ds-doubt { margin-top: 4px; color: #8a5a00; font-weight: 700; } .ds-news { margin-top: 4px; color: #5c3d58; } .ds-return { margin-top: 4px; font-weight: 700; color: #8d2a12; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Category Pitch",
+    "overview": "The page uses the official Fantasy Premier League materials as a working team sheet. A plum bar carries the team name. A green pitch holds the eleven in formation rows, with the bench on a darker strip along the bottom. White cards carry each player. The page around the pitch is blush paper.\n\nThe type is the system face at two weights, 400 and 700. The team name is heavy and tightly tracked. Expected points, prices, and the formation line use tabular figures. Mint is scarce: it fills the primary button, the captain's disc, the text selection, and the focus outline. The vice-captain is a white disc with a plum ring.\n\nDepth is limited to two shadows. The pitch lifts off the paper, and the cards lift off the grass. The header and the side lists stay flat, and the lists separate with a hairline. The sheet has no photographs and no illustrated marks. The page is light (`color-scheme: light`).",
+    "keyCharacteristics": [
+      "Plum header, blush-paper page, green pitch, white cards",
+      "Mint on the primary button, the captain mark, text selection, and the focus outline",
+      "system-ui at 400 and 700, with tight tracking on the team name",
+      "Formation rows on the pitch and a darker bench strip along the touchline",
+      "One pitch shadow and one card shadow, with flat lists split by a hairline"
+    ],
+    "rules": [
+      {
+        "name": "The Mint Rule",
+        "body": "Mint fills the primary button, the captain's disc, the text selection, and the focus outline. It does not fill panels, links, or status text. The vice-captain is a white disc with a plum ring.",
+        "section": "colors"
+      },
+      {
+        "name": "The Plum and Pitch Rule",
+        "body": "The header is solid plum. The team sheet is a vertical gradient from pitch green to deep pitch. The surrounding page is blush paper. Those three surfaces keep their roles.",
+        "section": "colors"
+      },
+      {
+        "name": "The System Face Rule",
+        "body": "Every role uses system-ui, Segoe UI, sans-serif. Weights are 400 and 700. Expected points, prices, and the formation line use tabular numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sheet Rule",
+        "body": "The pitch takes the remaining width beside a column that stays between 260px and 340px. Below 900px that column drops under the pitch, the header stacks, and each formation row shares one line without wrapping.",
+        "section": "layout"
+      },
+      {
+        "name": "The Two Shadows Rule",
+        "body": "The pitch carries one plum-tinted shadow. Player cards carry one dark shadow on the grass. The header, the paper, and the side lists stay flat, and lists separate with a hairline.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Ordinary Control Rule",
+        "body": "The text field and the primary button share a 6px radius and a 44px height, with no border. Player cards are 10px. The pitch is 16px. Captain and vice marks are circles.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do use Club Plum for the header bar and for text on mint and on the white field.",
+      "Do paint the team sheet with the vertical pitch gradient and put each player on a white card.",
+      "Do keep mint to the primary button, the captain mark, text selection, and the focus outline.",
+      "Do mark the vice-captain with a white disc and a plum ring.",
+      "Do set every role in system-ui, Segoe UI, sans-serif.",
+      "Do use tabular figures for expected points, prices, and the formation line.",
+      "Do leave the page background flat and let the pitch and the cards carry the shadows."
+    ],
+    "donts": [
+      "Don't use mint as a panel fill, a link color, or a status color.",
+      "Don't introduce a second typeface, a display face, or a monospace face.",
+      "Don't add photographic or illustrated rasters. Players are type on white cards.",
+      "Don't lift the header or the side lists. They stay flat, and lists use the hairline.",
+      "Don't use a hard offset shadow.",
+      "Don't restyle the field or the button into pills or outlined ghosts. They stay 6px, 44px tall, and borderless."
+    ]
+  }
+}

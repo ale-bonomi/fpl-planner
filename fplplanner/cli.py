@@ -12,6 +12,7 @@
     fpl-planner fixtures [--horizon 6]
     fpl-planner matchups [--gw 15]
     fpl-planner snapshot <out_dir> [--team <team_id>]
+    fpl-planner ui       [--port 8765] [--team <team_id>]
 
 Global: --offline <dir> to read a saved snapshot instead of the live API.
 """
@@ -28,7 +29,7 @@ from .chips import chip_calendar
 from .config import MODE_LABELS, PlannerParams, apply_plan_mode
 from .data import load_game_data
 from .matchups import format_matchups
-from .optimizer import best_xi_points, plan_with_chips
+from .optimizer import best_xi_points, plan_with_chips, rank_transfers
 from .rating import rate_team
 from .projections import fetch_histories, project, quick_candidates
 from .report import (
@@ -37,6 +38,7 @@ from .report import (
 )
 from .roles import DEFAULT_PATH, format_roles, import_squad_positions, load_roles, set_role, sync_players
 from .squad import load_manager_team, load_squad_file
+from .web import serve
 from .team_strength import fit_team_ratings
 
 
@@ -115,8 +117,11 @@ def cmd_plan(args):
                            banned=_resolve(data, args.ban), locked=_resolve(data, args.lock),
                            log=print if args.verbose else None)
     plan.baseline_xpts = round(sum(best_xi_points(ev[g], data.players, team.players)[0] for g in gws), 1)
+    ranked = rank_transfers(ev, data.players, team.players, team.bank, team.free_transfers,
+                            team.selling_price, pp, banned=_resolve(data, args.ban),
+                            locked=_resolve(data, args.lock))
     print()
-    print(plan_report(data, plan, proj, team.players))
+    print(plan_report(data, plan, proj, team.players, ranked))
     if not args.skip_chip_calendar and team.chips_available:
         print()
         cal = chip_calendar(data, proj.ev, team.players,
@@ -129,7 +134,7 @@ def cmd_plan(args):
         print(chip_report(cal))
     if args.json:
         with open(args.json, "w") as f:
-            json.dump({"team": team.to_json(), "plan": plan_to_dict(data, plan, proj)}, f, indent=2)
+            json.dump({"team": team.to_json(), "plan": plan_to_dict(data, plan, proj, ranked)}, f, indent=2)
         print(f"\nPlan written to {args.json}")
 
 
@@ -261,6 +266,12 @@ def cmd_matchups(args):
     print(format_matchups(data, load_roles(args.file) if args.file else load_roles(), histories, gw))
 
 
+def cmd_ui(args):
+    serve(port=args.port, offline_dir=args.offline, history_top=args.history_top,
+          mode=args.mode, time_limit=args.time_limit if args.time_limit is not None else 45.0,
+          open_browser=not args.no_browser, team_id=args.team)
+
+
 def cmd_snapshot(args):
     client = FPLClient()
     data = load_game_data(client)
@@ -366,6 +377,16 @@ def main(argv=None):
     p.add_argument("--gw", type=int, help="gameweek (default: the next one)")
     p.add_argument("--file", help="roles JSON (default: data/player_roles.json)")
     p.set_defaults(func=cmd_matchups)
+
+    p = sub.add_parser("ui", help="open this week's team sheet in the browser")
+    p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--team", type=int, help="team ID to load when the page opens")
+    p.add_argument("--mode", choices=["single", "2", "3", "4", "short", "medium", "long"], default="short",
+                   help="how far the transfer watchlist looks (the lineup is always this week)")
+    p.add_argument("--time-limit", type=float, help="kept so older commands still parse; ranking does not use it")
+    p.add_argument("--history-top", type=int, default=150)
+    p.add_argument("--no-browser", action="store_true", help="do not open a browser tab")
+    p.set_defaults(func=cmd_ui)
 
     p = sub.add_parser("snapshot", help="save API data for offline / reproducible runs")
     p.add_argument("out_dir")

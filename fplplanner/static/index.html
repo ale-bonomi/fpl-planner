@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>This week · fpl-planner</title>
+<style>
+  :root {
+    --plum: #37003c;
+    --plum-ink: #2a1028;
+    --mint: #00ff87;
+    --paper: #f4eef2;
+    --card: #ffffff;
+    --line: #e4d5df;
+    --pitch-top: #0e6b38;
+    --pitch-bottom: #0b5c30;
+    --out: #8d2a12;
+    --doubt: #8a5a00;
+    --muted: #5c3d58;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; line-height: 1.4; }
+  html { background: var(--paper); }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--paper);
+    color: var(--plum-ink);
+    font-family: system-ui, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  ::selection { background: var(--mint); color: var(--plum); }
+  :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+  header {
+    background: var(--plum);
+    color: #fff;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 28px;
+    padding: 20px 28px 18px;
+  }
+  .brand { min-width: 0; }
+  h1 {
+    margin: 0;
+    font-size: clamp(32px, 4vw, 48px);
+    line-height: 1.3;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+  .sub { margin: 8px 0 0; color: #f3d9f6; font-size: 15px; }
+  form { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+  label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  input, button {
+    font: inherit;
+    line-height: 1.3;
+    height: 44px;
+    border-radius: 6px;
+  }
+  input {
+    width: 9.5rem;
+    border: 0;
+    background: #fff;
+    color: var(--plum);
+    padding: 0 12px;
+    caret-color: var(--plum);
+  }
+  input::placeholder { color: #4e3148; }
+  button {
+    border: 0;
+    background: var(--mint);
+    color: var(--plum);
+    font-weight: 700;
+    padding: 0 16px;
+    cursor: pointer;
+  }
+  button:hover { filter: brightness(1.05); }
+  button:disabled { cursor: progress; filter: saturate(0.6); }
+  .sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+    gap: 22px;
+    padding: 22px 28px 48px;
+    align-items: start;
+  }
+  .pitch-wrap { min-width: 0; }
+  .caption {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    margin: 0 0 10px;
+  }
+  .caption h2 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+  .caption p { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pitch {
+    position: relative;
+    isolation: isolate;
+    min-height: 520px;
+    padding: 22px 12px 0;
+    border-radius: 16px;
+    background: linear-gradient(var(--pitch-top), var(--pitch-bottom));
+    box-shadow: 0 14px 28px rgba(55, 0, 60, 0.16);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    overflow: hidden;
+  }
+  .pitch::before, .pitch::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    left: 7%;
+    right: 7%;
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    pointer-events: none;
+  }
+  .pitch::before { top: 14px; bottom: 78px; }
+  .pitch::after {
+    top: 46%;
+    bottom: auto;
+    height: 0;
+    border-width: 2px 0 0;
+  }
+  .row { position: relative; z-index: 1; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .player {
+    position: relative;
+    width: 108px;
+    background: var(--card);
+    color: var(--plum-ink);
+    border-radius: 10px;
+    padding: 10px 8px 8px;
+    text-align: center;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.18);
+  }
+  .name { margin: 0; font-weight: 700; font-size: 15px; line-height: 1.3; letter-spacing: -0.02em; }
+  .meta { margin: 2px 0 0; font-size: 12px; line-height: 1.3; color: var(--muted); }
+  .xpts { margin: 4px 0 0; font-size: 22px; line-height: 1.3; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+  .flag { margin: 4px 0 0; font-size: 11px; font-weight: 700; color: var(--doubt); }
+  .player.is-out .flag, .player.is-out .name { color: var(--out); }
+  .armband {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin: 0 auto 4px;
+    border-radius: 50%;
+    font-size: 12px;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+  .armband.c { background: var(--mint); color: var(--plum); }
+  .armband.v { background: #fff; color: var(--plum); box-shadow: inset 0 0 0 2px var(--plum); }
+  .empty, .status {
+    position: relative;
+    z-index: 1;
+    margin: auto;
+    max-width: 28rem;
+    color: #fff;
+    text-align: center;
+    line-height: 1.4;
+  }
+  .empty { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+  .status { font-size: 18px; font-weight: 700; }
+  .bench {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    padding: 10px 8px 12px;
+    background: rgba(0, 0, 0, 0.22);
+  }
+  .bench .player { width: 96px; }
+  .slot { margin: 0 0 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  aside { display: flex; flex-direction: column; gap: 22px; }
+  aside section h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.02em; }
+  .lede { margin: 0 0 12px; color: var(--muted); }
+  .move, .hurt {
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+  }
+  .move p, .hurt p { margin: 0; }
+  .move strong, .hurt strong { font-size: 17px; }
+  .gain { margin-top: 4px; font-variant-numeric: tabular-nums; color: var(--plum); }
+  .hit { margin-top: 10px; font-weight: 700; }
+  .news { margin-top: 4px; color: var(--muted); }
+  .return { margin-top: 4px; font-weight: 700; color: var(--out); }
+  .doubt-line { color: var(--doubt); font-weight: 700; }
+  .matchups {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+  .matchups h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.02em; }
+  .matchups h3, #rating h3 { margin: 14px 0 0; font-size: 15px; letter-spacing: -0.02em; }
+  .matchups h3:first-of-type { margin-top: 0; }
+  .matchups h4 { margin: 12px 0 0; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .wide { grid-column: 1 / -1; }
+  .wide > h2, .covers h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.02em; }
+  .covers { margin-top: 18px; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+  .split h3 { margin: 0 0 8px; font-size: 15px; letter-spacing: -0.02em; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet.is-in .player {
+      animation: settle 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .row:nth-child(2) .player { animation-delay: 40ms; }
+    .row:nth-child(3) .player { animation-delay: 80ms; }
+    .row:nth-child(4) .player { animation-delay: 120ms; }
+    .row:nth-child(5) .player { animation-delay: 160ms; }
+  }
+  @keyframes settle {
+    from { opacity: 0; transform: translateY(12px); filter: blur(4px); }
+    to { opacity: 1; transform: none; filter: none; }
+  }
+  @media (max-width: 900px) {
+    header { flex-direction: column; align-items: stretch; }
+    form { width: 100%; }
+    input { flex: 1; }
+    .sheet { grid-template-columns: 1fr; padding: 16px; }
+    .matchups, .split { grid-template-columns: 1fr; }
+    .pitch { min-height: 520px; }
+    .row, .bench { flex-wrap: nowrap; }
+    .player, .bench .player { width: auto; flex: 1 1 0; min-width: 0; padding: 8px 2px; }
+    .name { font-size: 11px; }
+    .meta, .flag, .slot { font-size: 9px; }
+    .xpts { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1 id="title">This week</h1>
+      <p class="sub" id="sub">The lineup is the squad you already own.</p>
+    </div>
+    <form id="lookup">
+      <label for="team">Team ID</label>
+      <input id="team" name="team" inputmode="numeric" autocomplete="off" placeholder="Team ID" required pattern="[0-9]+" />
+      <button type="submit" id="go">Show this week</button>
+    </form>
+  </header>
+  <main class="sheet" id="sheet">
+    <div class="pitch-wrap">
+      <div class="caption">
+        <h2>Starting XI</h2>
+        <p id="score"></p>
+        <p class="lede" id="notes"></p>
+      </div>
+      <div class="pitch" id="pitch">
+        <p class="empty" id="empty">Enter your team ID. It is the number in your Points URL.</p>
+      </div>
+      <section class="covers" id="covers" hidden>
+        <h2>If they don't play</h2>
+        <p class="lede">The bench order, and who comes on when a starter records no minutes.</p>
+        <div id="cover-list"></div>
+      </section>
+    </div>
+    <aside>
+      <section>
+        <h2>Transfers to watch</h2>
+        <p class="lede" id="watch-lede">The best single moves, in rank order. Not made. The lineup stays the 15 you own.</p>
+        <div id="watch"></div>
+      </section>
+      <section id="rating" hidden>
+        <h2>Squad rating</h2>
+        <p class="lede" id="rating-lede"></p>
+        <div id="rating-weeks"></div>
+        <div id="rating-leaks"></div>
+      </section>
+      <section>
+        <h2>Injuries and returns</h2>
+        <p class="lede">From the FPL news on each player, including the return date when one is written there.</p>
+        <div id="injuries"></div>
+      </section>
+    </aside>
+    <section class="matchups" id="matchups" hidden>
+      <section>
+        <h2>Your matchups</h2>
+        <p class="lede" id="owned-lede">Defenders by the attack they face. Midfielders and forwards by the full back they attack.</p>
+        <h3>Defenders</h3>
+        <p class="lede" id="owned-def-lede"></p>
+        <h4>Best</h4>
+        <div id="owned-def-best"></div>
+        <h4>Worst</h4>
+        <div id="owned-def-worst"></div>
+        <h3>Midfielders and forwards</h3>
+        <p class="lede" id="owned-att-lede"></p>
+        <h4>Best</h4>
+        <div id="owned-att-best"></div>
+        <h4>Worst</h4>
+        <div id="owned-att-worst"></div>
+      </section>
+      <section>
+        <h2>League matchups</h2>
+        <p class="lede" id="league-lede">The top and bottom of the league, split the same way.</p>
+        <h3>Defenders</h3>
+        <h4>Best three</h4>
+        <div id="league-def-best"></div>
+        <h4>Worst three</h4>
+        <div id="league-def-worst"></div>
+        <h3>Midfielders and forwards</h3>
+        <h4>Best three</h4>
+        <div id="league-att-best"></div>
+        <h4>Worst three</h4>
+        <div id="league-att-worst"></div>
+      </section>
+    </section>
+    <section class="wide" id="flanks" hidden>
+      <h2>Open flanks</h2>
+      <p class="lede" id="flanks-lede"></p>
+      <div class="split">
+        <section>
+          <h3>Your players</h3>
+          <div id="flank-squad"></div>
+        </section>
+        <section>
+          <h3>Transfer targets</h3>
+          <p class="lede">Players you do not own, with at least 1.0 xG from a side and two open weeks.</p>
+          <div id="flank-targets"></div>
+        </section>
+      </div>
+    </section>
+    <section class="wide" id="faces" hidden>
+      <h2>Who they face</h2>
+      <p class="lede" id="faces-lede">Last week's starters on the other side, matched to the role set for each player.</p>
+      <div id="face-list"></div>
+    </section>
+  </main>
+<script>
+const $ = (id) => document.getElementById(id);
+const teamInput = $("team");
+const params = new URLSearchParams(location.search);
+const stored = params.get("team") || localStorage.getItem("fpl-planner-team");
+if (stored) teamInput.value = stored;
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function deadlineText(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+function card(p, slot) {
+  const band = p.armband ? `<span class="armband ${p.armband.toLowerCase()}">${esc(p.armband)}</span>` : "";
+  const avail = p.availability;
+  const out = avail && ["i", "s", "u", "n"].includes(avail.status);
+  const flag = avail ? `<p class="flag">${esc(avail.card)}</p>` : "";
+  const mins = p.minutes != null && p.minutes < 60 ? `<p class="meta">about ${p.minutes} min</p>` : "";
+  const slotHtml = slot ? `<p class="slot">${esc(slot)}</p>` : "";
+  const role = p.role ? ` · ${esc(p.role)}` : "";
+  return `<article class="player${out ? " is-out" : ""}">${band}${slotHtml}<p class="name">${esc(p.name)}</p><p class="meta">${esc(p.team)}${role} · ${esc(p.fixture)}</p><p class="xpts">${Number(p.xpts).toFixed(1)}</p>${mins}${flag}</article>`;
+}
+
+function chipLine(chips, gw) {
+  if (!chips || !chips.length) return "no chips left";
+  return chips.map((chip) => {
+    if (chip.open || chip.from === gw) return `${chip.name} through GW${chip.to}`;
+    return `${chip.name} GW${chip.from}–GW${chip.to}`;
+  }).join(" · ");
+}
+
+function spanText(from, to) {
+  return from === to ? `GW${from}` : `GW${from}–GW${to}`;
+}
+
+function dayText(iso) {
+  if (!iso) return "";
+  const d = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+}
+
+function signed(n) {
+  const value = Number(n);
+  return `${value > 0 ? "+" : ""}${value.toFixed(1)}`;
+}
+
+function matchRow(m, markYours) {
+  const yours = markYours && m.yours ? " · yours" : "";
+  const note = m.note ? `<p class="doubt-line">${esc(m.note)}</p>` : "";
+  const who = `<p><strong>${esc(m.name)}</strong> · ${esc(m.team)} ${esc(m.pos)}${yours}</p>`;
+  if (m.kind === "defense") {
+    return `<div class="move">${who}<p class="news">defends the ${esc(m.channel)}</p><p>${esc(m.opponent)} (${esc(m.venue)}) put ${Number(m.faced).toFixed(2)} xG into it</p><p class="gain">${signed(m.score)} versus a typical week · contributions ${signed(m.defcon)}, clean sheet ${signed(m.sheet)}</p>${note}</div>`;
+  }
+  const open = m.open ? " · open" : "";
+  const weight = m.weight == null ? "" : ` · ${Number(m.weight).toFixed(2)}× the chance`;
+  const conceded = m.conceded == null ? m.score : m.conceded;
+  return `<div class="move">${who}<p class="news">shoots ${esc(m.shoots)} · attacks their ${esc(m.channel)}</p><p>${esc(m.opponent)} (${esc(m.venue)})</p><p class="gain">${Number(conceded).toFixed(1)} xG conceded${weight}${open}</p>${note}</div>`;
+}
+
+function matchList(id, rows, empty, markYours) {
+  $(id).innerHTML = rows.length
+    ? rows.map((row) => matchRow(row, markYours)).join("")
+    : `<p class="lede">${esc(empty)}</p>`;
+}
+
+function coverList(covers) {
+  const groups = new Map();
+  (covers || []).forEach((row) => {
+    const key = row.sub || "";
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row.starter);
+  });
+  if (!groups.size) {
+    $("cover-list").innerHTML = `<p class="lede">No substitute is waiting.</p>`;
+    $("covers").hidden = false;
+    return;
+  }
+  $("cover-list").innerHTML = [...groups.entries()].map(([sub, starters]) => {
+    const onto = sub
+      ? `If any of these miss, ${esc(sub)} is first on.`
+      : "If any of these miss, no substitute can come on.";
+    return `<div class="move"><p><strong>${starters.map(esc).join(", ")}</strong></p><p class="news">${onto}</p></div>`;
+  }).join("");
+  $("covers").hidden = false;
+}
+
+function ratingBlock(rating) {
+  const box = rating || {};
+  if (box.note && box.rating == null) {
+    $("rating-lede").textContent = box.note;
+    $("rating-weeks").innerHTML = "";
+    $("rating-leaks").innerHTML = "";
+    $("rating").hidden = false;
+    return;
+  }
+  if (box.rating == null) {
+    $("rating").hidden = true;
+    return;
+  }
+  const weights = (box.weights || []).join("/");
+  const span = spanText(box.from, box.to);
+  $("rating-lede").textContent = `${box.rating} out of 100 against the best squad £${Number(box.squad_value).toFixed(1)}m can buy. ${Number(box.xpts).toFixed(1)} expected points a week over ${span}, weights ${weights} toward the nearer weeks. The best squad scores ${Number(box.ceiling).toFixed(1)}.`;
+  $("rating-weeks").innerHTML = (box.weeks || []).map((week) =>
+    `<div class="move"><p><strong>GW${week.gw}</strong> · ${week.rating}</p><p class="gain">${Number(week.xpts).toFixed(1)} of ${Number(week.ceiling).toFixed(1)} · captain ${esc(week.captain)}</p></div>`
+  ).join("");
+  const leaks = box.leaks || [];
+  $("rating-leaks").innerHTML = leaks.length
+    ? `<h3>Same-position leaks</h3>` + leaks.map((leak) =>
+      `<div class="move"><p><strong>${esc(leak.out)}</strong> out</p><p><strong>${esc(leak.in)}</strong> in · ${esc(leak.in_team)} ${esc(leak.in_pos)} £${Number(leak.in_price).toFixed(1)}m</p><p class="gain">+${Number(leak.gain).toFixed(1)} per week</p></div>`
+    ).join("")
+    : `<p class="lede">No affordable same-position replacement outscores a starter.</p>`;
+  $("rating").hidden = false;
+}
+
+function flankRow(player) {
+  const weeks = (player.weeks || []).map((week) =>
+    `GW${week.gw} ${esc(week.opponent)} (${esc(week.venue)}) ${esc(week.channel)} ${Number(week.conceded).toFixed(1)}${week.open ? " · open" : ""}`
+  ).join("<br>");
+  const plural = player.open_weeks === 1 ? "" : "s";
+  return `<div class="move"><p><strong>${esc(player.name)}</strong> · ${esc(player.team)} ${esc(player.pos)} £${Number(player.price).toFixed(1)}m</p><p class="news">shoots ${esc(player.shoots)}</p><p>${weeks}</p><p class="gain">${player.open_weeks} open week${plural}, ${Number(player.total).toFixed(1)} xG conceded</p></div>`;
+}
+
+function flankBlock(channels) {
+  if (!channels) {
+    $("flanks").hidden = true;
+    return;
+  }
+  const span = spanText(channels.from_gw, channels.to_gw);
+  const shotFrom = dayText(channels.from);
+  const shotTo = dayText(channels.to);
+  const window = shotFrom && shotTo ? ` Shots from ${shotFrom} to ${shotTo}.` : "";
+  const median = channels.typical != null ? ` Open means at least ${Number(channels.typical).toFixed(1)} xG conceded, the league median.` : "";
+  $("flanks-lede").textContent = `Where your players shoot over ${span}, and who attacks an open full-back channel in two of those weeks.${median}${window}`;
+  const squad = channels.squad || [];
+  const targets = channels.targets || [];
+  $("flank-squad").innerHTML = squad.length
+    ? squad.map(flankRow).join("")
+    : `<p class="lede">No one in the squad has a recorded side to his shots.</p>`;
+  $("flank-targets").innerHTML = targets.length
+    ? targets.map(flankRow).join("")
+    : `<p class="lede">None in this window.</p>`;
+  $("flanks").hidden = false;
+}
+
+function faceBlock(faces) {
+  const rows = faces || [];
+  if (!rows.length) {
+    $("faces").hidden = true;
+    return;
+  }
+  $("face-list").innerHTML = rows.map((row) => {
+    let who = "no recorded starters from their previous match";
+    if (row.recorded) who = row.faces.length ? row.faces.map((face) => `${esc(face.name)} ${esc(face.role)}`).join(", ") : "none";
+    return `<div class="move"><p><strong>${esc(row.name)}</strong> ${esc(row.role)}</p><p class="news">${esc(row.opponent)} (${esc(row.venue)})</p><p>faces ${who}</p></div>`;
+  }).join("");
+  $("faces").hidden = false;
+}
+
+function render(data) {
+  $("title").textContent = data.team.name;
+  const when = deadlineText(data.deadline);
+  const transfers = `${data.team.free_transfers} free transfer${data.team.free_transfers === 1 ? "" : "s"}`;
+  $("sub").textContent = `GW${data.gw}${when ? " · deadline " + when : ""} · £${Number(data.team.bank).toFixed(1)}m in the bank · ${transfers} · ${chipLine(data.team.chips, data.gw)}`;
+  $("score").textContent = `${data.formation} · ${Number(data.xpts).toFixed(1)} expected, with the captain`;
+  const notes = data.notes || [];
+  $("notes").textContent = notes.join(" ");
+  $("notes").hidden = !notes.length;
+  const rows = data.rows.map((row) => `<div class="row">${row.map((p) => card(p)).join("")}</div>`).join("");
+  const bench = data.bench.map((p) => card(p, p.slot)).join("");
+  $("pitch").innerHTML = `${rows}<div class="bench">${bench}</div>`;
+  const watch = data.transfers || { moves: [] };
+  const moves = watch.moves || [];
+  if (!moves.length) {
+    $("watch").innerHTML = `<p class="lede">${esc(watch.note || "Nothing to move. The plan is to roll the transfer.")}</p>`;
+  } else {
+    $("watch").innerHTML = moves.map((m) => {
+      const rank = m.rank ? `${m.rank}. ` : "";
+      const hit = m.hits ? `, after a −${m.hits * 4} hit` : "";
+      const later = Number(m.later) === 0 && moves.every((row) => Number(row.later) === 0)
+        ? ""
+        : `, ${m.later >= 0 ? "+" : ""}${Number(m.later).toFixed(1)} later`;
+      return `<div class="move"><p><strong>${rank}${esc(m.out)}</strong> out</p><p><strong>${esc(m.in)}</strong> in · ${esc(m.in_team)} ${esc(m.in_pos)} £${Number(m.in_price).toFixed(1)}m · ${esc(m.fixture)}</p><p class="gain">${m.this >= 0 ? "+" : ""}${Number(m.this).toFixed(1)} this week${later}${hit}</p></div>`;
+    }).join("") + (watch.note ? `<p class="news">${esc(watch.note)}</p>` : "");
+  }
+  const hurts = data.injuries || [];
+  const board = data.matchups || {};
+  const owned = board.owned || {};
+  const league = board.league || {};
+  const median = board.typical != null ? ` Open means at least ${Number(board.typical).toFixed(1)} xG conceded, the league median.` : "";
+  $("owned-lede").textContent = "Defenders are ranked by defensive contributions against the chance of conceding. Midfielders and forwards are ranked by the full back they attack, weighted by their side's share of the chance.";
+  $("owned-def-lede").textContent = "A higher number is more points than his typical week.";
+  $("owned-att-lede").textContent = "The full back he shoots at, weighted by how much of the chance his team is expected to have." + median;
+  $("league-lede").textContent = "The same split across the league. Players you own are marked.";
+  const attack = (box) => (box && box.attack) || {};
+  const shield = (box) => (box && box.defense) || {};
+  matchList("owned-def-best", shield(owned).best || [], "No defender you own has a fixture this week.", false);
+  matchList("owned-def-worst", shield(owned).worst || [], "Not enough defenders in your squad to separate a worst group.", false);
+  matchList("owned-att-best", attack(owned).best || [], "No one you own has a recorded shooting side with a fixture this week.", false);
+  matchList("owned-att-worst", attack(owned).worst || [], "Not enough recorded sides in your squad to separate a worst group.", false);
+  matchList("league-def-best", shield(league).best || [], "No available defender has a fixture this week.", true);
+  matchList("league-def-worst", shield(league).worst || [], "Not enough defenders to separate a worst three.", true);
+  matchList("league-att-best", attack(league).best || [], "No recorded shooting side has a fixture this week.", true);
+  matchList("league-att-worst", attack(league).worst || [], "Not enough recorded sides to separate a worst three.", true);
+  $("matchups").hidden = false;
+  coverList(data.covers);
+  ratingBlock(data.rating);
+  flankBlock(data.channels);
+  faceBlock(data.faces);
+  $("injuries").innerHTML = hurts.length ? hurts.map((h) => {
+    const tone = ["i", "s", "u", "n"].includes(h.status) ? "return" : "doubt-line";
+    return `<div class="hurt"><p><strong>${esc(h.name)}</strong> · ${esc(h.team)} ${esc(h.pos)}</p><p class="${tone}">${esc(h.summary)}</p>${h.news ? `<p class="news">${esc(h.news)}</p>` : ""}</div>`;
+  }).join("") : `<p class="lede">No flags in this squad.</p>`;
+  $("sheet").classList.remove("is-in");
+  void $("sheet").offsetWidth;
+  $("sheet").classList.add("is-in");
+}
+
+function showPitchMessage(text, cls) {
+  $("pitch").innerHTML = `<p class="${cls}">${esc(text)}</p>`;
+  $("score").textContent = "";
+  $("notes").textContent = "";
+  $("notes").hidden = true;
+  $("covers").hidden = true;
+  $("rating").hidden = true;
+  $("flanks").hidden = true;
+  $("faces").hidden = true;
+}
+
+$("lookup").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const id = teamInput.value.trim();
+  const button = $("go");
+  button.disabled = true;
+  button.textContent = "Reading the squad…";
+  showPitchMessage("Reading your squad, the rating, and this week's points. The transfer watchlist can take a minute.", "status");
+  $("watch").innerHTML = "";
+  $("injuries").innerHTML = "";
+  $("matchups").hidden = true;
+  try {
+    const res = await fetch("/api/week", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ team_id: Number(id) }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Could not load that team.");
+    localStorage.setItem("fpl-planner-team", id);
+    render(data);
+  } catch (err) {
+    showPitchMessage(err.message || "Could not load that team.", "status");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Show this week";
+  }
+});
+
+if (stored) $("lookup").requestSubmit();
+</script>
+</body>
+</html>

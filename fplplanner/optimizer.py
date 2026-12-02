@@ -530,6 +530,138 @@ def best_squad_value(ev_col: pd.Series, players: pd.DataFrame, budget: float, po
     return float(-res.fun) - keep, [pool[k] for k in sq_idx], bench
 
 
+@dataclass(frozen=True)
+class RankedTransfer:
+    """One legal transfer, scored on the squad you already own.
+
+    ``this_week`` and ``later`` are the change in starting XI plus captain.
+    ``net`` is what the planner maximises: those points with the horizon
+    discount, a little value for whoever is left on the bench, the hit, and
+    the free transfer you give up.
+    """
+    out_id: int
+    in_id: int
+    rank: int
+    this_week: float
+    later: float
+    net: float
+    hits: int
+
+
+def _terminal_ft(start: int, spend: int, horizon: int) -> int:
+    """Free transfers left after ``horizon`` weeks, spending ``spend`` in week one."""
+    ft = min(max(int(start), 0), MAX_FREE_TRANSFERS)
+    for t in range(horizon):
+        used = min(spend if t == 0 else 0, ft)
+        ft = min(MAX_FREE_TRANSFERS, ft - used + 1)
+    return ft
+
+
+def _squad_objective(ev_col: pd.Series, players: pd.DataFrame, squad: list[int],
+                     bench_weight: dict) -> tuple[float, float]:
+    """XI plus captain, and the weighted bench, for one gameweek."""
+    lineup, bench = _xi_from_squad(ev_col, players, squad)
+    ev = ev_col.reindex(lineup + bench).fillna(0.0)
+    cap = max(lineup, key=lambda pid: float(ev.at[pid]))
+    xi = float(ev.reindex(lineup).sum()) + float(ev.at[cap])
+    bench_pts = 0.0
+    for pid in bench:
+        pos = int(players.loc[pid, "element_type"])
+        bench_pts += float(bench_weight.get(pos, 0.0)) * float(ev.at[pid])
+    return xi, bench_pts
+
+
+def rank_transfers(ev: pd.DataFrame, players: pd.DataFrame, squad: list[int], bank: float,
+                   free_transfers: int, selling_price: dict[int, float] | None = None,
+                   params: PlannerParams | None = None, *, n: int = 3,
+                   banned: list[int] | None = None, locked: list[int] | None = None,
+                   ) -> list[RankedTransfer]:
+    """The best ``n`` single transfers, best first.
+
+    Each row is a move you could make on the current squad. The list is not a
+    sequence: making the first does not assume you also make the second.
+    Squad limits are exact, so the player coming in takes the same position.
+    """
+    pp = params or PlannerParams()
+    gws = list(ev.columns)
+    horizon = len(gws)
+    if n <= 0 or horizon == 0 or len(squad) != SQUAD_SIZE:
+        return []
+    hits = 0 if free_transfers >= 1 else 1
+    if hits and (pp.max_hits_per_gw is not None and pp.max_hits_per_gw < 1):
+        return []
+    if hits and int(gws[0]) == 1:
+        return []
+
+    selling_price = selling_price or {}
+    banned_ids = {int(p) for p in (banned or [])}
+    locked_ids = {int(p) for p in (locked or [])}
+    owned = {int(p) for p in squad}
+    pool = select_pool(ev, players, list(owned), pp)
+    pool = [p for p in pool if p not in banned_ids or p in owned]
+
+    clubs: dict[int, int] = {}
+    for pid in squad:
+        club = int(players.loc[pid, "team"])
+        clubs[club] = clubs.get(club, 0) + 1
+
+    disc = pp.discount ** np.arange(horizon)
+    base_xi = []
+    base_bench = []
+    for gw in gws:
+        xi, bench_pts = _squad_objective(ev[gw], players, squad, pp.bench_weight)
+        base_xi.append(xi)
+        base_bench.append(bench_pts)
+    spend = 0 if hits else 1
+    ft_cost = (_terminal_ft(free_transfers, 0, horizon) - _terminal_ft(free_transfers, spend, horizon))
+    ft_cost *= pp.ft_value * float(disc[-1])
+    hit_cost = pp.hit_cost * hits
+
+    best_for_in: dict[int, tuple] = {}
+    for out_id in squad:
+        out_id = int(out_id)
+        if out_id in locked_ids or out_id not in ev.index:
+            continue
+        out_pos = int(players.loc[out_id, "element_type"])
+        out_club = int(players.loc[out_id, "team"])
+        funds = float(bank) + float(selling_price.get(out_id, players.loc[out_id, "price"]))
+        clubs[out_club] -= 1
+        trial = [p for p in squad if int(p) != out_id]
+        for in_id in pool:
+            in_id = int(in_id)
+            if in_id in owned or in_id in banned_ids or in_id not in ev.index:
+                continue
+            if int(players.loc[in_id, "element_type"]) != out_pos:
+                continue
+            if float(players.loc[in_id, "price"]) > funds + 1e-6:
+                continue
+            in_club = int(players.loc[in_id, "team"])
+            if clubs.get(in_club, 0) >= MAX_PER_TEAM:
+                continue
+            new_squad = trial + [in_id]
+            xi_delta = []
+            bench_delta = []
+            for t, gw in enumerate(gws):
+                xi, bench_pts = _squad_objective(ev[gw], players, new_squad, pp.bench_weight)
+                xi_delta.append(xi - base_xi[t])
+                bench_delta.append(bench_pts - base_bench[t])
+            this = xi_delta[0]
+            later = float(sum(xi_delta[1:]))
+            net = float(np.dot(xi_delta, disc) + np.dot(bench_delta, disc) - hit_cost - ft_cost)
+            held = best_for_in.get(in_id)
+            if held is None or net > held[0] + 1e-9 or (abs(net - held[0]) <= 1e-9 and out_id < held[1]):
+                best_for_in[in_id] = (net, out_id, this, later)
+        clubs[out_club] += 1
+
+    ordered = sorted(best_for_in.items(), key=lambda item: (-item[1][0], -item[1][2], item[0]))
+    ranked = []
+    for rank, (in_id, (net, out_id, this, later)) in enumerate(ordered[:n], start=1):
+        ranked.append(RankedTransfer(
+            out_id=out_id, in_id=in_id, rank=rank, this_week=float(this), later=float(later),
+            net=float(net), hits=hits))
+    return ranked
+
+
 def best_xi_points(ev_col: pd.Series, players: pd.DataFrame, squad: list[int]) -> tuple[float, float, int]:
     """Greedy-exact best XI from a fixed 15 (formation-valid). Returns (XI+cap, bench, captain)."""
     df = players.loc[squad, ["element_type"]].assign(ev=ev_col.reindex(squad).fillna(0).to_numpy())

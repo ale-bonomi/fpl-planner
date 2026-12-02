@@ -25,5 +25,8 @@ fpl-planner = "fplplanner.cli:main"
 [tool.setuptools.packages.find]
 include = ["fplplanner*"]
 
+[tool.setuptools.package-data]
+fplplanner = ["static/*.html"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
