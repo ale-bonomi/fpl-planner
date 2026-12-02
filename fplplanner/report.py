@@ -7,7 +7,7 @@ from .chips import ChipCalendar
 from .config import CHIP_NAMES, MODE_LABELS
 from .data import GameData
 from .lineup import WeekXI, resolve_xi, suggest_lineup
-from .optimizer import Plan, best_xi_points
+from .optimizer import Plan, RankedTransfer, best_xi_points
 from .projections import Projections
 from .rating import TeamRating
 from .team_strength import TeamRatings, difficulty, fixture_edge
@@ -103,9 +103,33 @@ def format_sheet(data: GameData, sheet: WeekXI, chip: str | None = None) -> list
     return lines
 
 
-def plan_report(data: GameData, plan: Plan, proj: Projections, squad: list[int]) -> str:
+def format_ranked_transfers(data: GameData, proj: Projections, ranked: list[RankedTransfer],
+                            gw: int, one_week: bool) -> list[str]:
+    """Rank lines for single transfers. Each move is judged on the current squad."""
+    if not ranked:
+        return []
+    lines = ["  Best transfers, ranked. Each one is a move on its own:"]
+    for move in ranked:
+        if one_week:
+            when = f"{move.this_week:+.1f} xPts this week"
+        else:
+            when = f"{move.this_week:+.1f} xPts this week, {move.later:+.1f} later"
+        hit = f", after a −{4 * move.hits:g} hit" if move.hits else ""
+        fix = _fixture_for(data, proj, move.in_id, gw)
+        lines.append(
+            f"  {move.rank}. OUT {_n(data, move.out_id)}  ->  IN {_n(data, move.in_id)}"
+            f"   ({when}{hit}; {move.net:+.1f} net)  {fix}")
+    return lines
+
+
+def plan_report(data: GameData, plan: Plan, proj: Projections, squad: list[int],
+                ranked: list[RankedTransfer] | None = None) -> str:
     if not plan.gws:
-        return f"Optimizer failed: {plan.status}"
+        lines = [f"Optimizer failed: {plan.status}"]
+        if ranked and len(proj.ev.columns):
+            lines.extend(format_ranked_transfers(
+                data, proj, ranked, int(proj.ev.columns[0]), len(proj.ev.columns) == 1))
+        return "\n".join(lines)
     out = []
     g0 = plan.gws[0]
     span = MODE_LABELS.get(plan.mode, plan.mode)
@@ -113,6 +137,10 @@ def plan_report(data: GameData, plan: Plan, proj: Projections, squad: list[int])
         out.append(f"=== GW{g0.gw}: what to do now (this gameweek only) ===")
     else:
         out.append(f"=== GW{g0.gw}: what to do now ({span}, {len(plan.gws)} gameweeks) ===")
+    ranked_lines = format_ranked_transfers(data, proj, ranked or [], g0.gw, len(plan.gws) == 1)
+    if ranked_lines:
+        out.extend(ranked_lines)
+        out.append("")
     if g0.chip:
         out.append(f"PLAY CHIP: {CHIP_NAMES[g0.chip]}")
     if g0.chip == "freehit":
@@ -449,7 +477,8 @@ def chip_report(cal: ChipCalendar) -> str:
     return "\n".join(out)
 
 
-def plan_to_dict(data: GameData, plan: Plan, proj: Projections | None = None) -> dict:
+def plan_to_dict(data: GameData, plan: Plan, proj: Projections | None = None,
+                 ranked: list[RankedTransfer] | None = None) -> dict:
     gameweeks = []
     for g in plan.gws:
         if proj is not None and (len(g.transfers_in) > 1 or g.chip == "freehit"):
@@ -477,7 +506,18 @@ def plan_to_dict(data: GameData, plan: Plan, proj: Projections | None = None) ->
             row["covers"] = [{"starter": data.name(s), "sub": data.name(sub) if sub else None}
                              for s, sub in _cover_map(data, proj, g).items()]
         gameweeks.append(row)
-    return {"status": plan.status, "objective": plan.objective, "gameweeks": gameweeks}
+    payload = {"status": plan.status, "objective": plan.objective, "gameweeks": gameweeks}
+    if ranked and proj is not None and (plan.gws or len(proj.ev.columns)):
+        gw = plan.gws[0].gw if plan.gws else int(proj.ev.columns[0])
+        payload["ranked_transfers"] = [
+            {"rank": move.rank, "out": data.name(move.out_id), "out_id": move.out_id,
+             "in": data.name(move.in_id), "in_id": move.in_id,
+             "this": round(move.this_week, 1), "later": round(move.later, 1),
+             "net": round(move.net, 1), "hits": move.hits,
+             "fixture": _fixture_for(data, proj, move.in_id, gw)}
+            for move in ranked
+        ]
+    return payload
 
 
 def team_rating_report(data: GameData, rating: TeamRating) -> str:

@@ -34,7 +34,11 @@ def test_build_week_keeps_the_current_squad(tmp_path):
     team = load_manager_team(client, data, ENTRY_ID)
     owned = {data.name(p) for p in team.players}
     assert {p["name"] for p in starters} <= owned
-    for move in payload["transfers"]["moves"]:
+    moves = payload["transfers"]["moves"]
+    assert [move["rank"] for move in moves] == list(range(1, len(moves) + 1))
+    assert len(moves) <= 3
+    assert [move["net"] for move in moves] == sorted((move["net"] for move in moves), reverse=True)
+    for move in moves:
         assert move["out"] in owned
         assert move["in"] not in owned
     flagged = data.players.loc[list(team.players)]

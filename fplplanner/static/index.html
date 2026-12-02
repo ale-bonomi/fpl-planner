@@ -244,7 +244,7 @@
     <aside>
       <section>
         <h2>Transfers to watch</h2>
-        <p class="lede" id="watch-lede">Not made. The lineup stays the 15 you own.</p>
+        <p class="lede" id="watch-lede">The best single moves, in rank order. Not made. The lineup stays the 15 you own.</p>
         <div id="watch"></div>
       </section>
       <section>
@@ -297,8 +297,14 @@ function render(data) {
   if (!moves.length) {
     $("watch").innerHTML = `<p class="lede">${esc(watch.note || "Nothing to move. The plan is to roll the transfer.")}</p>`;
   } else {
-    const hit = watch.hits ? `<p class="hit">Taking ${watch.hits} hit${watch.hits === 1 ? "" : "s"} (−${watch.hits * 4}).</p>` : "";
-    $("watch").innerHTML = moves.map((m) => `<div class="move"><p><strong>${esc(m.out)}</strong> out</p><p><strong>${esc(m.in)}</strong> in · ${esc(m.in_team)} ${esc(m.in_pos)} £${Number(m.in_price).toFixed(1)}m · ${esc(m.fixture)}</p><p class="gain">${m.this >= 0 ? "+" : ""}${Number(m.this).toFixed(1)} this week, ${m.later >= 0 ? "+" : ""}${Number(m.later).toFixed(1)} later</p></div>`).join("") + hit + (watch.note ? `<p class="news">${esc(watch.note)}</p>` : "");
+    $("watch").innerHTML = moves.map((m) => {
+      const rank = m.rank ? `${m.rank}. ` : "";
+      const hit = m.hits ? `, after a −${m.hits * 4} hit` : "";
+      const later = Number(m.later) === 0 && moves.every((row) => Number(row.later) === 0)
+        ? ""
+        : `, ${m.later >= 0 ? "+" : ""}${Number(m.later).toFixed(1)} later`;
+      return `<div class="move"><p><strong>${rank}${esc(m.out)}</strong> out</p><p><strong>${esc(m.in)}</strong> in · ${esc(m.in_team)} ${esc(m.in_pos)} £${Number(m.in_price).toFixed(1)}m · ${esc(m.fixture)}</p><p class="gain">${m.this >= 0 ? "+" : ""}${Number(m.this).toFixed(1)} this week${later}${hit}</p></div>`;
+    }).join("") + (watch.note ? `<p class="news">${esc(watch.note)}</p>` : "");
   }
   const hurts = data.injuries || [];
   $("injuries").innerHTML = hurts.length ? hurts.map((h) => {

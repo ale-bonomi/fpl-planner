@@ -1,7 +1,8 @@
 """This week's team sheet for the local page.
 
-The lineup, captain and vice are the squad you already own. Transfers come
-from the short-horizon plan and are not applied to that lineup. Injury text,
+The lineup, captain and vice are the squad you already own. The transfer
+watchlist is the best single moves, ranked, and none of them are applied.
+Injury text,
 playing chance and return dates come from the FPL feed, using the same
 return-date parser as the projections.
 """
@@ -12,9 +13,9 @@ import pandas as pd
 from .api import FPLClient
 from .config import PlannerParams, apply_plan_mode
 from .data import GameData, load_game_data
-from .optimizer import plan_with_chips
+from .optimizer import rank_transfers
 from .projections import _return_date, fetch_histories, project, quick_candidates
-from .report import _fixture_for, _pair_points, pair_transfers, week_sheet
+from .report import _fixture_for, week_sheet
 from .squad import ManagerTeam, load_manager_team
 
 _STATUS = {
@@ -100,39 +101,32 @@ def _player(data: GameData, proj, pid: int, gw: int, ref: pd.Timestamp) -> dict:
     }
 
 
-def _watch(data, proj, plan, team: ManagerTeam) -> dict:
-    if not plan.gws:
-        return {"status": plan.status, "moves": [], "hits": 0,
-                "free_transfers": team.free_transfers, "note": plan.status}
-    g = plan.gws[0]
-    pairs = pair_transfers(data, g.transfers_out, g.transfers_in)
+def _watch(data, proj, ranked, team: ManagerTeam, gw: int) -> dict:
     moves = []
-    for outgoing, incoming in pairs:
-        this, later = _pair_points(proj, plan, outgoing, incoming)
-        inn = data.players.loc[incoming]
+    for move in ranked:
+        inn = data.players.loc[move.in_id]
         short = data.teams.loc[inn["team"], "short_name"] if "short_name" in data.teams.columns else ""
         moves.append({
-            "out": data.name(outgoing),
-            "out_id": int(outgoing),
-            "in": data.name(incoming),
-            "in_id": int(incoming),
+            "rank": move.rank,
+            "out": data.name(move.out_id),
+            "out_id": int(move.out_id),
+            "in": data.name(move.in_id),
+            "in_id": int(move.in_id),
             "in_team": str(short),
             "in_pos": str(inn["pos"]),
             "in_price": round(float(inn["price"]), 1),
-            "this": round(this, 1),
-            "later": round(later, 1),
-            "fixture": _fixture_for(data, proj, incoming, g.gw),
+            "this": round(move.this_week, 1),
+            "later": round(move.later, 1),
+            "net": round(move.net, 1),
+            "hits": move.hits,
+            "fixture": _fixture_for(data, proj, move.in_id, gw),
         })
-    note = None
-    if plan.status != "optimal":
-        note = f"Solver status: {plan.status}."
     return {
-        "status": plan.status,
         "moves": moves,
-        "hits": int(g.hits),
+        "hits": moves[0]["hits"] if moves else 0,
         "free_transfers": team.free_transfers,
         "bank": round(float(team.bank), 1),
-        "note": note,
+        "note": None,
     }
 
 
@@ -185,11 +179,11 @@ def build_week(client: FPLClient, team_id: int, *, history_top: int = 150,
     pp.time_limit = time_limit
     gws = list(data.remaining_gws)[:pp.horizon]
     try:
-        plan = plan_with_chips(proj.ev[gws], data.players, team.players, team.bank,
-                               team.free_transfers, team.chips_available, team.selling_price, pp)
-        watch = _watch(data, proj, plan, team)
+        ranked = rank_transfers(proj.ev[gws], data.players, team.players, team.bank,
+                                team.free_transfers, team.selling_price, pp)
+        watch = _watch(data, proj, ranked, team, gw)
     except Exception as exc:  # noqa: BLE001
-        watch = {"status": "failed", "moves": [], "hits": 0,
+        watch = {"moves": [], "hits": 0,
                  "free_transfers": team.free_transfers, "bank": round(float(team.bank), 1),
                  "note": str(exc)}
     deadline = data.deadline(gw)

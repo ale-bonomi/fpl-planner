@@ -29,7 +29,7 @@ from .chips import chip_calendar
 from .config import MODE_LABELS, PlannerParams, apply_plan_mode
 from .data import load_game_data
 from .matchups import format_matchups
-from .optimizer import best_xi_points, plan_with_chips
+from .optimizer import best_xi_points, plan_with_chips, rank_transfers
 from .rating import rate_team
 from .projections import fetch_histories, project, quick_candidates
 from .report import (
@@ -117,8 +117,11 @@ def cmd_plan(args):
                            banned=_resolve(data, args.ban), locked=_resolve(data, args.lock),
                            log=print if args.verbose else None)
     plan.baseline_xpts = round(sum(best_xi_points(ev[g], data.players, team.players)[0] for g in gws), 1)
+    ranked = rank_transfers(ev, data.players, team.players, team.bank, team.free_transfers,
+                            team.selling_price, pp, banned=_resolve(data, args.ban),
+                            locked=_resolve(data, args.lock))
     print()
-    print(plan_report(data, plan, proj, team.players))
+    print(plan_report(data, plan, proj, team.players, ranked))
     if not args.skip_chip_calendar and team.chips_available:
         print()
         cal = chip_calendar(data, proj.ev, team.players,
@@ -131,7 +134,7 @@ def cmd_plan(args):
         print(chip_report(cal))
     if args.json:
         with open(args.json, "w") as f:
-            json.dump({"team": team.to_json(), "plan": plan_to_dict(data, plan, proj)}, f, indent=2)
+            json.dump({"team": team.to_json(), "plan": plan_to_dict(data, plan, proj, ranked)}, f, indent=2)
         print(f"\nPlan written to {args.json}")
 
 
@@ -380,7 +383,7 @@ def main(argv=None):
     p.add_argument("--team", type=int, help="team ID to load when the page opens")
     p.add_argument("--mode", choices=["single", "2", "3", "4", "short", "medium", "long"], default="short",
                    help="how far the transfer watchlist looks (the lineup is always this week)")
-    p.add_argument("--time-limit", type=float, help="solver seconds for the watchlist (default 45)")
+    p.add_argument("--time-limit", type=float, help="kept so older commands still parse; ranking does not use it")
     p.add_argument("--history-top", type=int, default=150)
     p.add_argument("--no-browser", action="store_true", help="do not open a browser tab")
     p.set_defaults(func=cmd_ui)
