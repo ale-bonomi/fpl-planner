@@ -422,6 +422,37 @@
   .rival .gap { font-variant-numeric: tabular-nums; font-weight: 700; }
   .rival .gap.ahead { color: var(--out); }
   .rival .gap.behind { color: var(--pitch-top); }
+  .rival .pick { margin-top: 10px; height: 36px; padding: 0 12px; font-size: 14px; }
+  .rival.is-nemesis { border-color: var(--plum); box-shadow: inset 4px 0 0 var(--plum); }
+  .nemesis-current { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+  .nemesis-current button { height: 32px; padding: 0 10px; font-size: 14px; }
+  .nemesis { padding-top: 0; }
+  .nemesis-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 22px;
+    align-items: end;
+    margin: 0 -18px 16px;
+    padding: 18px;
+    border-radius: 9px 9px 0 0;
+    background: var(--plum);
+    color: #fff;
+  }
+  .nemesis-head p { margin: 0; }
+  .nemesis-head .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mint); }
+  .nemesis-head h2 { margin: 2px 0 2px; font-size: 26px; letter-spacing: -0.02em; }
+  .nemesis-head .sub { color: #f3d9f6; }
+  .odds { text-align: right; font-variant-numeric: tabular-nums; }
+  .odds strong { display: block; font-size: 44px; line-height: 1; letter-spacing: -0.03em; color: var(--mint); }
+  .odds span { color: #f3d9f6; font-size: 14px; }
+  .duel-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 0 0 16px; }
+  .duel-facts div { padding: 10px 12px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line); }
+  .duel-facts dt { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .duel-facts dd { margin: 2px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .duel-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 28px; }
+  .duel-grid h3 { margin-top: 6px; }
+  .tag.threat { color: var(--out); border-color: currentColor; background: transparent; }
+  .tag.cover { color: var(--pitch-top); border-color: currentColor; background: transparent; }
   .tally { margin: 0 0 12px; font-size: 17px; font-variant-numeric: tabular-nums; }
   .tally strong { font-size: 22px; letter-spacing: -0.02em; }
   .ledger { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -452,6 +483,9 @@
     .pages a { padding: 0 8px; font-size: 14px; }
     .stack { padding: 16px; }
     .league-grid { grid-template-columns: 1fr; }
+    .duel-grid { grid-template-columns: 1fr; }
+    .nemesis-head { grid-template-columns: 1fr; }
+    .odds { text-align: left; }
     form { width: 100%; }
     input { flex: 1; }
     .sheet { grid-template-columns: 1fr; padding: 16px; }
@@ -605,6 +639,16 @@
         <button type="button" class="ghost" id="league-add">Add league</button>
       </div>
       <fieldset>
+        <legend>Archnemesis</legend>
+        <div class="row-line">
+          <label for="nemesis-id">Team ID</label>
+          <input class="plain" id="nemesis-id" inputmode="numeric" autocomplete="off" placeholder="Their team ID" pattern="[0-9]+" />
+          <button type="button" class="ghost" id="nemesis-set">Set archnemesis</button>
+          <span class="nemesis-current" id="nemesis-current" hidden></span>
+        </div>
+        <p class="strategy-note">The one team you have to beat, wherever they sit on the table. They don't need to be in the leagues above. Pick one from the rival cards or enter their team ID.</p>
+      </fieldset>
+      <fieldset>
         <legend>Strategy</legend>
         <div class="flip wide-flip" role="radiogroup" aria-label="Strategy" id="strategy">
           <button type="button" role="radio" class="flip-tab" data-strategy="safe" aria-checked="false">Safe</button>
@@ -625,6 +669,7 @@
       </div>
     </section>
     <p class="page-note" id="leagues-status" hidden></p>
+    <section class="panel nemesis" id="nemesis-panel" aria-live="polite" hidden></section>
     <div class="league-grid" id="league-results" hidden>
       <div>
         <section class="panel" id="league-moves-panel">
@@ -1076,7 +1121,7 @@ function showPitchMessage(text, cls) {
 // ------------------------------------------------------------ pages
 const PAGES = ["home", "matchups", "leagues", "analytics"];
 const PAGE_TITLES = { home: "This week", matchups: "Player matchups", leagues: "Leagues", analytics: "Analytics" };
-const state = { team: null, leagues: { list: null, picked: new Set(), strategy: "medium", result: null }, analytics: null };
+const state = { team: null, leagues: { list: null, picked: new Set(), strategy: "medium", result: null, nemesis: null }, analytics: null };
 
 function currentPage() {
   const name = location.hash.replace("#", "");
@@ -1192,6 +1237,7 @@ async function ensureLeagueList() {
     state.leagues.list = data.leagues || [];
     state.leagues.for = id;
     state.leagues.picked = new Set(state.leagues.list.filter((l) => l.private).slice(0, 3).map((l) => l.id));
+    loadNemesis(id);
     leagueChoices();
   } catch (err) {
     $("league-choices").innerHTML = `<p class="lede">${esc(err.message)}</p>`;
@@ -1233,7 +1279,11 @@ function rivalCard(r) {
     ? `<p class="doubt-line">Weak spot: starts ${r.flagged.map((p) => esc(p.name)).join(", ")}, flagged in the FPL news</p>`
     : "";
   const chip = r.chip ? ` · played ${esc(r.chip)}` : "";
-  return `<article class="rival"><p><strong>${esc(r.name)}</strong></p><p class="news">${esc(r.manager)}${chip}</p><p class="gap ${tone}">${r.total} points · ${where}</p><p class="news">Captain last week: ${esc(r.captain || "unknown")} · ${Number(r.next).toFixed(1)} expected next week if unchanged</p><p>They have: ${names(r.only_theirs)}</p><p>You have: ${names(r.only_yours)}</p>${flagged}</article>`;
+  const isNemesis = state.leagues.nemesis && state.leagues.nemesis.id === r.id;
+  const pick = isNemesis
+    ? `<p class="pick tag">Your archnemesis</p>`
+    : `<button type="button" class="ghost pick" data-nemesis="${r.id}" data-name="${esc(r.name)}">Make archnemesis</button>`;
+  return `<article class="rival${isNemesis ? " is-nemesis" : ""}"><p><strong>${esc(r.name)}</strong></p><p class="news">${esc(r.manager)}${chip}</p><p class="gap ${tone}">${r.total} points · ${where}</p><p class="news">Captain last week: ${esc(r.captain || "unknown")} · ${Number(r.next).toFixed(1)} expected next week if unchanged</p><p>They have: ${names(r.only_theirs)}</p><p>You have: ${names(r.only_yours)}</p>${flagged}${pick}</article>`;
 }
 
 function renderLeagues(data) {
@@ -1246,6 +1296,7 @@ function renderLeagues(data) {
   const you = data.team;
   $("rivals-lede").textContent = `${data.rival_count} rivals from ${names}, squads as picked for GW${data.picks_gw}. You have ${you.total} points and ${Number(you.next).toFixed(1)} expected next week. A rival ${data.gap_scale} points away counts about a third as much as one level with you.`;
   $("rival-list").innerHTML = (data.rivals || []).map(rivalCard).join("") || `<p class="lede">No rivals read.</p>`;
+  renderNemesis(data);
   $("template-list").innerHTML = (data.template || []).map((p) => playerLine(p)).join("");
   $("threat-list").innerHTML = (data.threats || []).length
     ? data.threats.map((p) => playerLine(p, ` · ${Number(p.swing).toFixed(1)} at stake`)).join("")
@@ -1271,11 +1322,13 @@ async function runLeagues() {
   try {
     const data = await post("/api/leagues", {
       team_id: id, league_ids: ids, strategy: state.leagues.strategy, horizon: Number($("horizon").value),
+      nemesis: state.leagues.nemesis ? state.leagues.nemesis.id : null,
     });
     renderLeagues(data);
   } catch (err) {
     $("leagues-status").textContent = err.message;
     $("league-results").hidden = true;
+    $("nemesis-panel").hidden = true;
   } finally {
     button.disabled = false;
     button.textContent = "Read the league";
@@ -1284,6 +1337,168 @@ async function runLeagues() {
 
 $("league-go").addEventListener("click", runLeagues);
 syncStrategy();
+
+// ------------------------------------------------------- archnemesis
+function nemesisKey(id) { return `fpl-planner-nemesis:${id}`; }
+
+function loadNemesis(id) {
+  try { state.leagues.nemesis = JSON.parse(localStorage.getItem(nemesisKey(id)) || "null"); }
+  catch { state.leagues.nemesis = null; }
+  syncNemesis();
+}
+
+function syncNemesis() {
+  const n = state.leagues.nemesis;
+  const box = $("nemesis-current");
+  box.hidden = !n;
+  box.innerHTML = n ? `<span class="tag">${esc(n.name || `Team ${n.id}`)}</span><button type="button" class="ghost" id="nemesis-clear" aria-label="Clear archnemesis">Clear</button>` : "";
+}
+
+function setNemesis(n) {
+  const id = teamId();
+  state.leagues.nemesis = n;
+  if (id) {
+    if (n) localStorage.setItem(nemesisKey(id), JSON.stringify(n));
+    else localStorage.removeItem(nemesisKey(id));
+  }
+  syncNemesis();
+  if (!n) {
+    $("nemesis-panel").hidden = true;
+    if (state.leagues.result) $("rival-list").innerHTML = (state.leagues.result.rivals || []).map(rivalCard).join("");
+    return;
+  }
+  runLeagues();
+}
+
+$("nemesis-set").addEventListener("click", () => {
+  const raw = $("nemesis-id").value.trim();
+  if (!/^[0-9]+$/.test(raw)) return;
+  $("nemesis-id").value = "";
+  setNemesis({ id: Number(raw), name: `Team ${raw}` });
+});
+$("nemesis-id").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") { event.preventDefault(); $("nemesis-set").click(); }
+});
+$("nemesis-current").addEventListener("click", (event) => {
+  if (event.target.closest("#nemesis-clear")) setNemesis(null);
+});
+$("rival-list").addEventListener("click", (event) => {
+  const b = event.target.closest("[data-nemesis]");
+  if (!b) return;
+  setNemesis({ id: Number(b.dataset.nemesis), name: b.dataset.name });
+  $("nemesis-panel").scrollIntoView({ block: "start" });
+});
+
+function odds(x) {
+  const v = Number(x) * 100;
+  if (v < 0.1) return "under 0.1%";
+  if (v > 99.9) return "over 99.9%";
+  return `${v.toFixed(v < 10 || v > 90 ? 1 : 0)}%`;
+}
+
+function lifted(row, base) {
+  const now = odds(row.chance);
+  return row.current || now === odds(base) ? `${now} to finish above them, no change` : `${now} to finish above them, from ${odds(base)}`;
+}
+
+function nemesisMove(m, i, base) {
+  const why = m.covers
+    ? `They start ${esc(m.in.name)}, so his points stop counting against you.`
+    : `They don't start ${esc(m.in.name)}: every point he scores is a point gained on them.`;
+  const drop = m.drops_cover ? ` ${esc(m.out.name)} is in their team too, so you give up that cover.` : "";
+  const tag = m.covers ? `<span class="tag cover">covers them</span>` : `<span class="tag threat">differential</span>`;
+  return `<div class="move"><p><strong>${i + 1}. ${esc(m.out.name)}</strong> out · <strong>${esc(m.in.name)}</strong> in · ${esc(m.in.team)} ${esc(m.in.pos)} £${Number(m.in.price).toFixed(1)}m ${tag}</p><p class="news">${why}${drop} ${fixtureLine(m.in.fixtures)}.</p><p class="gain">${lifted(m, base)} · ${signed(m.margin)} expected points on them</p></div>`;
+}
+
+function nemesisCaptain(c, base) {
+  const theirs = c.theirs_mult === 2 ? "they captained him last week" : c.theirs_mult === 1 ? "they start him too" : "they don't start him";
+  const now = c.current ? ` <span class="tag">your captain now</span>` : "";
+  return `<div class="move"><p><strong>${esc(c.name)}</strong> · ${esc(c.team)} ${esc(c.pos)}${now}</p><p class="news">${Number(c.next).toFixed(1)} expected next week · ${theirs}</p><p class="gain">${lifted(c, base)}</p></div>`;
+}
+
+function weaponLine(p, side) {
+  const role = (m) => m === 2 ? "captain him" : m === 1 ? "start him" : "don't start him";
+  const detail = side === "theirs" ? `They ${role(p.theirs_mult)}, you ${role(p.yours_mult)}` : `You ${role(p.yours_mult)}, they ${role(p.theirs_mult)}`;
+  return `<div class="move"><p><strong>${esc(p.name)}</strong> · ${esc(p.team)} ${esc(p.pos)}</p><p class="news">${detail} · ${Number(p.xpts).toFixed(1)} expected</p><p class="gain">${signed(p.edge)} on the margin</p></div>`;
+}
+
+function renderNemesis(data) {
+  const n = data.nemesis;
+  const panel = $("nemesis-panel");
+  if (!n) { panel.hidden = true; return; }
+  if (state.leagues.nemesis && state.leagues.nemesis.id === n.id && state.leagues.nemesis.name !== n.name) {
+    setStoredName(n);
+  }
+  const span = spanText(data.from_gw, data.to_gw);
+  const gap = Number(n.gap);
+  const where = gap > 0 ? `${gap} points ahead of you` : gap < 0 ? `${-gap} points behind you` : "level with you";
+  const plan = n.mode === "hunt"
+    ? `On these projections you're still behind them after ${span}, so players they don't start count for more below. You need a swing to catch them, and a differential is a swing.`
+    : `On these projections you're ahead of them after ${span}, so covering players they start counts for more below. Their good weeks become your good weeks, and they run out of ways to catch you.`;
+  const rec = n.record;
+  const form = (rows) => rows.map((r) => r.points).join(" · ") || "none";
+  const chips = (list) => list.length ? list.join(", ") : "none";
+  const cap = n.captain ? `${esc(n.captain.name)} last week` : "unknown";
+  const flagged = n.flagged.length
+    ? `<p class="doubt-line">Weak spot: they start ${n.flagged.map((p) => esc(p.name)).join(", ")}, flagged in the FPL news.</p>`
+    : "";
+  const shared = n.shared_count
+    ? `<p class="news">You both start ${n.shared.map((p) => esc(p.name)).join(", ")}${n.shared_count > n.shared.length ? ` and ${n.shared_count - n.shared.length} more` : ""}. Those points cancel out, apart from the armband.</p>`
+    : "";
+  const moves = n.moves.length ? n.moves.map((m, i) => nemesisMove(m, i, n.chance)).join("")
+    : `<p class="lede">No affordable swap of a starter raises your chance against them. Hold.</p>`;
+  const captains = n.captains.length ? n.captains.map((c) => nemesisCaptain(c, n.chance)).join("") : `<p class="lede">No captain read.</p>`;
+  panel.innerHTML = `
+    <div class="nemesis-head">
+      <div>
+        <p class="eyebrow">Your archnemesis</p>
+        <h2>${esc(n.name)}</h2>
+        <p class="sub">${esc(n.manager)}${n.manager ? " · " : ""}${n.total} points, ${where}${n.chip ? ` · played ${esc(n.chip)} last week` : ""}</p>
+      </div>
+      <p class="odds"><strong>${odds(n.chance)}</strong><span>chance you finish above them after GW${n.final_gw}</span></p>
+    </div>
+    <p class="lede">${plan} Over ${span} you're expected to ${Number(n.margin) >= 0 ? "gain" : "lose"} ${Math.abs(Number(n.margin)).toFixed(1)} points ${Number(n.margin) >= 0 ? "on" : "to"} them, give or take ${Number(n.sd).toFixed(1)}. After that, each week your scores have differed by about ${Number(n.weekly_sd).toFixed(0)} points either way. Their squad is the one they picked for GW${data.picks_gw}.</p>
+    <dl class="duel-facts">
+      <div><dt>Head to head</dt><dd>You won ${rec.won} weeks, they won ${rec.lost}${rec.drawn ? `, ${rec.drawn} level` : ""}</dd></div>
+      <div><dt>Last 5 weeks</dt><dd>You ${form(n.your_form)}<br />Them ${form(n.form)}</dd></div>
+      <div><dt>Chips in hand</dt><dd>You: ${chips(n.your_chips)}<br />Them: ${chips(n.chips_left)}</dd></div>
+      <div><dt>Next week, expected</dt><dd>You ${Number(data.team.next).toFixed(1)}<br />Them ${Number(n.their_next).toFixed(1)} if unchanged</dd></div>
+      <div><dt>Their captain</dt><dd>${cap}</dd></div>
+    </dl>
+    ${flagged}
+    <div class="duel-grid">
+      <div>
+        <h3>Moves to beat them</h3>
+        <p class="lede">Ranked by how much each raises your chance of finishing above them, within your bank and the three-per-club rule. Only starters are swapped.</p>
+        ${moves}
+      </div>
+      <div>
+        <h3>Captain to beat them</h3>
+        <p class="lede">Your chance with each starter wearing the armband in GW${data.gw}.</p>
+        ${captains}
+      </div>
+      <div>
+        <h3>Their weapons</h3>
+        <p class="lede">Points they can gain on you over ${span}.</p>
+        ${n.their_weapons.map((p) => weaponLine(p, "theirs")).join("") || `<p class="lede">None. You own every player they lean on.</p>`}
+      </div>
+      <div>
+        <h3>Your weapons</h3>
+        <p class="lede">Points you can gain on them over ${span}.</p>
+        ${n.your_weapons.map((p) => weaponLine(p, "yours")).join("") || `<p class="lede">None yet. Your team mirrors theirs.</p>`}
+      </div>
+    </div>
+    ${shared}`;
+  panel.hidden = false;
+}
+
+function setStoredName(n) {
+  state.leagues.nemesis = { id: n.id, name: n.name };
+  const id = teamId();
+  if (id) localStorage.setItem(nemesisKey(id), JSON.stringify(state.leagues.nemesis));
+  syncNemesis();
+  if (state.leagues.result) $("rival-list").innerHTML = (state.leagues.result.rivals || []).map(rivalCard).join("");
+}
 
 // --------------------------------------------------------- analytics
 function tone(n) { return n > 0 ? "good" : n < 0 ? "bad" : ""; }

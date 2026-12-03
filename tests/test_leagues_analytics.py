@@ -62,3 +62,45 @@ def test_build_analytics_scores_transfers_and_captains(tmp_path):
     assert any(row["multiplier"] == 3 for row in caps["rows"] if row["gw"] == 8)
     assert [w["gw"] for w in out["season"]] == list(range(1, NEXT_GW))
     json.dumps(out)
+
+
+def test_nemesis_chance_follows_the_table():
+    from fplplanner.nemesis import Duel, chance
+    x = {1: 10.0, 2: 10.0, 3: 10.0}
+    # You start 1, they start 2. Swapping 1 for their 2 cuts variance.
+    ahead = Duel(x, {1: 1}, {2: 1}, gap=-20)
+    behind = Duel(x, {1: 1}, {2: 1}, gap=20)
+    assert ahead.z() > 0 > behind.z()
+    assert 0.5 < chance(ahead.z()) < 1 and 0 < chance(behind.z()) < 0.5
+    cover_ahead = ahead.z(*ahead.swap(1, 2))
+    cover_behind = behind.z(*behind.swap(1, 2))
+    diff_behind = behind.z(*behind.swap(1, 3))
+    assert cover_ahead > ahead.z()          # ahead: copy them
+    assert diff_behind > cover_behind       # behind: back a differential
+    # The rest of the season keeps a trailing team alive.
+    season = Duel(x, {1: 1}, {2: 1}, gap=20, rest_var=400)
+    assert behind.z() < season.z() < 0
+
+
+def test_build_leagues_with_far_nemesis(tmp_path):
+    client = FPLClient(offline_dir=generate(tmp_path))
+    out = build_leagues(client, ENTRY_ID, [501], history_top=0, nemesis=2011)
+    nem = out["nemesis"]
+    assert nem["id"] == 2011 and nem["name"] == "Rival 11"
+    assert nem["gap"] == 80 and nem["mode"] == "hunt"
+    assert 0.001 < nem["chance"] < 0.5
+    assert nem["final_gw"] == 38
+    rec = nem["record"]
+    assert rec["won"] + rec["lost"] + rec["drawn"] == NEXT_GW - 1
+    for move in nem["moves"]:
+        assert move["out"]["owned"] and not move["in"]["owned"]
+        assert move["in"]["pos"] == move["out"]["pos"]
+        assert move["lift"] > 0
+    assert sum(1 for c in nem["captains"] if c["current"]) <= 1
+    assert all(w["edge"] < 0 for w in nem["their_weapons"])
+    assert all(w["edge"] > 0 for w in nem["your_weapons"])
+    json.dumps(out)
+    near = build_leagues(client, ENTRY_ID, [501], history_top=0, nemesis=2005)
+    assert near["nemesis"]["gap"] == -3
+    mine = build_leagues(client, ENTRY_ID, [501], history_top=0, nemesis=ENTRY_ID)
+    assert mine["nemesis"] is None and any("own team" in n for n in mine["notes"])
