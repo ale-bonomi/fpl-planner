@@ -60,8 +60,10 @@ def make_handler(offline_dir: str | None, history_top: int, mode: str, time_limi
                     payload = {"leagues": entry_leagues(client, team_id)}
                 elif route == "/api/leagues":
                     ids = [int(x) for x in (raw.get("league_ids") or [])]
+                    nemesis = raw.get("nemesis")
                     payload = build_leagues(client, team_id, ids, strategy=str(raw.get("strategy") or "medium"),
-                                            horizon=int(raw.get("horizon") or 3), history_top=history_top)
+                                            horizon=int(raw.get("horizon") or 3), history_top=history_top,
+                                            nemesis=int(nemesis) if nemesis else None)
                 else:
                     payload = build_analytics(client, team_id)
             except Exception as exc:  # noqa: BLE001

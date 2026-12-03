@@ -241,6 +241,20 @@ def generate(out_dir: str | Path, seed: int = 7) -> Path:
             "picks": [{"element": e, "position": i + 1,
                        "multiplier": 2 if i == 7 else (1 if i < 11 else 0),
                        "is_captain": i == 7, "is_vice_captain": i == 8} for i, e in enumerate(chosen)]})
+        # Their season: your weekly scores, shifted so the totals end on the gap.
+        n_weeks = len(weeks)
+        shifts = [gap // n_weeks] * n_weeks
+        shifts = [sh + (5 if j % 2 else -5) for j, sh in enumerate(shifts)]
+        shifts[-1] += gap - sum(shifts)
+        their_total, their_weeks = 0, []
+        for w, sh in zip(weeks, shifts):
+            their_total += w["points"] + sh
+            their_weeks.append({**w, "points": w["points"] + sh, "total_points": their_total})
+        dump(f"entry_{rid}.json", {"id": rid, "name": f"Rival {k + 1}", "player_first_name": "Rival",
+                                   "player_last_name": f"Manager {k + 1}", "started_event": 1,
+                                   "current_event": NEXT_GW - 1, "summary_overall_points": total + gap})
+        dump(f"entry_{rid}_history.json", {"current": their_weeks,
+                                           "chips": [{"name": "wildcard", "event": 4}] if k % 2 else []})
     rows.sort(key=lambda r: -r["total"])
     for rank, row in enumerate(rows, start=1):
         row["rank"] = rank

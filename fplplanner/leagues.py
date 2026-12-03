@@ -26,6 +26,7 @@ import pandas as pd
 from .api import FPLClient
 from .data import GameData, load_game_data
 from .projections import fetch_histories, project, quick_candidates
+from .nemesis import build_nemesis
 from .report import _fixture_for, week_sheet
 from .squad import load_manager_team
 
@@ -89,7 +90,7 @@ def _available(data: GameData, pid: int) -> bool:
 
 def build_leagues(client: FPLClient, team_id: int, league_ids: list[int] | None = None, *,
                   strategy: str = "medium", horizon: int = 3, max_rivals: int = 30,
-                  history_top: int = 150) -> dict:
+                  history_top: int = 150, nemesis: int | None = None) -> dict:
     strategy = strategy if strategy in TILT else "medium"
     data = load_game_data(client)
     team = load_manager_team(client, data, int(team_id))
@@ -154,6 +155,12 @@ def build_leagues(client: FPLClient, team_id: int, league_ids: list[int] | None 
     # ----------------------------------------------------- projections
     owned = [int(p) for p in team.players]
     rival_ids = {int(p["element"]) for picks in squads.values() for p in picks}
+    if nemesis and int(nemesis) != int(team_id):
+        try:
+            rival_ids |= {int(p["element"]) for p in client.picks(int(nemesis), last_gw).get("picks", [])
+                          if int(p["element"]) in data.players.index}
+        except Exception:  # noqa: BLE001
+            pass
     hist_ids = set(owned) | rival_ids
     if history_top:
         hist_ids |= {int(p) for p in quick_candidates(data, history_top)}
@@ -211,6 +218,15 @@ def build_leagues(client: FPLClient, team_id: int, league_ids: list[int] | None 
     for pid in owned:
         club = int(data.players.loc[pid, "team"])
         club_count[club] = club_count.get(club, 0) + 1
+
+    def budget_for(out: int) -> float:
+        return float(team.selling_price.get(out, data.players.loc[out, "price"])) + float(team.bank)
+
+    def club_ok(inn: int, out: int) -> bool:
+        club = int(data.players.loc[inn, "team"])
+        out_club = int(data.players.loc[out, "team"])
+        return club_count.get(club, 0) - (1 if out_club == club else 0) < 3
+
     moves = []
     candidates = [pid for pid in data.players.index
                   if int(pid) not in your_mult and _available(data, int(pid)) and float(xh.get(pid, 0.0)) > 0]
@@ -220,16 +236,11 @@ def build_leagues(client: FPLClient, team_id: int, league_ids: list[int] | None 
         pid = int(pid)
         pos = str(data.players.loc[pid, "pos"])
         price = float(data.players.loc[pid, "price"])
-        club = int(data.players.loc[pid, "team"])
         best = None
         for out in owned:
             if str(data.players.loc[out, "pos"]) != pos:
                 continue
-            budget = float(team.selling_price.get(out, data.players.loc[out, "price"])) + float(team.bank)
-            if price > budget + 1e-9:
-                continue
-            out_club = int(data.players.loc[out, "team"])
-            if club_count.get(club, 0) - (1 if out_club == club else 0) >= 3:
+            if price > budget_for(out) + 1e-9 or not club_ok(pid, out):
                 continue
             gain = score(pid) - score(out)
             if gain > 0 and (best is None or gain > best[1]):
@@ -265,7 +276,15 @@ def build_leagues(client: FPLClient, team_id: int, league_ids: list[int] | None 
             "only_yours": [describe(pid) for pid in only_yours],
         })
 
-    if not nearest:
+    nemesis_block = None
+    if nemesis:
+        nemesis_block = build_nemesis(
+            client, data, nemesis_id=int(nemesis), team_id=int(team_id), you_total=you_total,
+            your_mult=your_mult, captain=sheet.captain, last_gw=last_gw, gws=gws, xh=xh, xnext=xnext,
+            describe=describe, budget_for=budget_for, club_ok=club_ok,
+            available=lambda pid: _available(data, pid), notes=notes)
+
+    if not nearest and not nemesis_block:
         notes.append("No rival squads could be read. Check the league IDs.")
     return {
         "team": {"id": int(team_id), "name": team.name, "total": you_total,
@@ -285,5 +304,6 @@ def build_leagues(client: FPLClient, team_id: int, league_ids: list[int] | None 
         "threats": threats,
         "moves": moves,
         "rivals": rival_rows,
+        "nemesis": nemesis_block,
         "notes": notes,
     }
