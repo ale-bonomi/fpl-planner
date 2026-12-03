@@ -67,7 +67,12 @@ def test_build_week_keeps_the_current_squad(tmp_path):
 
 def test_page_names_the_jobs():
     page = PAGE.read_text(encoding="utf-8")
-    assert "Show this week" in page
+    assert "Load team" in page
+    for tab in ("Home", "Player matchups", "Leagues", "Analytics"):
+        assert f'data-page="{tab.lower().split()[-1]}"' in page or tab in page
+    assert "Captaincy" in page
+    assert "Moves for your strategy" in page
+    assert "Your transfers" in page
     assert "Transfers to watch" in page
     assert "Injuries and returns" in page
     assert "Your matchups" in page
@@ -76,7 +81,7 @@ def test_page_names_the_jobs():
     assert "Worst three" in page
     assert "Defenders" in page
     assert "Midfielders and forwards" in page
-    assert "If they don't play" in page
+    assert "If they don't play" not in page
     assert "Squad rating" in page
     assert "Open flanks" in page
     assert "Who they face" in page

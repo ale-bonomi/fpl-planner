@@ -23,11 +23,13 @@ TTL = {
     "fixtures": 30 * 60,
     "element-summary": 6 * 3600,
     "entry": 10 * 60,
+    "leagues-classic": 10 * 60,
+    "event": 60 * 60,
 }
 
 
 def path_to_filename(path: str) -> str:
-    return path.strip("/").replace("/", "_") + ".json"
+    return path.strip("/").replace("/", "_").replace("?", "").replace("=", "-") + ".json"
 
 
 class FPLClient:
@@ -108,6 +110,12 @@ class FPLClient:
 
     def transfers(self, entry_id: int) -> list:
         return self.get(f"entry/{entry_id}/transfers/")
+
+    def league_standings(self, league_id: int, page: int = 1) -> dict:
+        return self.get(f"leagues-classic/{league_id}/standings/?page_standings={int(page)}")
+
+    def event_live(self, gw: int) -> dict:
+        return self.get(f"event/{gw}/live/")
 
     # -------------------------------------------------------------- snapshot
     def snapshot(self, out_dir: Path | str, paths: list[str]) -> None:

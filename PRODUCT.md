@@ -16,7 +16,7 @@ The person who runs this planner for their own Fantasy Premier League team. They
 
 ## Product Purpose
 
-Turn a team ID into this week's decisions: who starts, who is captain and vice-captain, which transfers are worth watching, and who is injured or due back. Success is setting the team sheet without reading a terminal dump.
+Turn a team ID into this week's decisions: who starts, who is captain and vice-captain, which transfers are worth watching, who is injured or due back, and how the squad's matchups look this week. Success is setting the team sheet without reading a terminal dump.
 
 ## Positioning
 
@@ -30,7 +30,10 @@ Local machine. The team ID is the number in the Fantasy Premier League Points UR
 
 - Input is a team ID. Optional offline snapshot, the same as the CLI.
 - Show this gameweek's starting XI, bench order, formation, captain, and vice-captain for the current 15.
-- Transfers are a watchlist from the existing short-horizon plan. They are not applied to the lineup.
+- Transfers to watch are the three best single transfers, in rank order, on the squad you already own. They are not applied to the lineup.
+- Show the squad rating, the chip calendar, and which bench players cover which starters.
+- Show your matchups and the league matchups for the week, including open flanks and role matchups.
+- Show this week's best and worst shot channels. Defenders are scored on the attack they face; attackers are weighted by their share of chances.
 - Injuries and return dates come from FPL `status`, `chance_of_playing_next_round`, and `news`. The return-date parser already in projections is the source.
 - Do not rebuild the optimizer, projections, or a transfer market.
 - Do not move concession logging, role entry, or snapshots into the page.

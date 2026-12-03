@@ -10,10 +10,13 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from .analytics import build_analytics
 from .api import FPLClient
+from .leagues import build_leagues, entry_leagues
 from .week import build_week
 
 PAGE = Path(__file__).with_name("static") / "index.html"
+ROUTES = ("/api/week", "/api/leagues/list", "/api/leagues", "/api/analytics")
 
 
 def make_handler(offline_dir: str | None, history_top: int, mode: str, time_limit: float):
@@ -36,7 +39,8 @@ def make_handler(offline_dir: str | None, history_top: int, mode: str, time_limi
             self._send(200, PAGE.read_text(encoding="utf-8").encode("utf-8"), "text/html; charset=utf-8")
 
         def do_POST(self):
-            if self.path.split("?", 1)[0] != "/api/week":
+            route = self.path.split("?", 1)[0]
+            if route not in ROUTES:
                 self._send(404, b"Not found", "text/plain; charset=utf-8")
                 return
             length = int(self.headers.get("Content-Length") or 0)
@@ -49,7 +53,17 @@ def make_handler(offline_dir: str | None, history_top: int, mode: str, time_limi
                 return
             try:
                 client = FPLClient(offline_dir=offline_dir) if offline_dir else FPLClient()
-                payload = build_week(client, team_id, history_top=history_top, mode=mode, time_limit=time_limit)
+                if route == "/api/week":
+                    payload = build_week(client, team_id, history_top=history_top, mode=mode,
+                                         time_limit=time_limit)
+                elif route == "/api/leagues/list":
+                    payload = {"leagues": entry_leagues(client, team_id)}
+                elif route == "/api/leagues":
+                    ids = [int(x) for x in (raw.get("league_ids") or [])]
+                    payload = build_leagues(client, team_id, ids, strategy=str(raw.get("strategy") or "medium"),
+                                            horizon=int(raw.get("horizon") or 3), history_top=history_top)
+                else:
+                    payload = build_analytics(client, team_id)
             except Exception as exc:  # noqa: BLE001
                 self._send(400, json.dumps({"error": str(exc)}).encode(), "application/json")
                 return
