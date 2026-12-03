@@ -1,0 +1,49 @@
+name: Gameweek build
+
+# League-wide build for the website: FPL snapshot, projections for every player,
+# and the public JSON the site reads. Per-team work reuses this output.
+on:
+  workflow_dispatch:
+    inputs:
+      team:
+        description: "Team ID to time the per-team page against (blank: top of the overall league)"
+        required: false
+  schedule:
+    - cron: "30 5 * * *"   # daily, after overnight injury news and price changes
+  pull_request:
+    paths:
+      - "fpldevil/context.py"
+      - "fpldevil/api.py"
+      - ".github/workflows/gameweek-build.yml"
+      - "scripts/time_team.py"
+
+concurrency:
+  group: gameweek-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - name: Build
+        run: fpldevil build build
+      - name: Time one team against the build
+        run: python scripts/time_team.py build ${{ github.event.inputs.team }} >> "$GITHUB_STEP_SUMMARY"
+      - name: Build summary
+        run: |
+          echo '### Build meta' >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat build/public/meta.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gameweek-build
+          path: build
+          retention-days: 7
