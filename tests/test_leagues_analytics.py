@@ -1,8 +1,8 @@
 import json
 
-from fplplanner.analytics import build_analytics
-from fplplanner.api import FPLClient
-from fplplanner.leagues import build_leagues, entry_leagues, rival_weight, tilted
+from fpldevil.analytics import build_analytics
+from fpldevil.api import FPLClient
+from fpldevil.leagues import build_leagues, entry_leagues, rival_weight, tilted
 from tests.synthetic import ENTRY_ID, NEXT_GW, generate
 
 
@@ -65,7 +65,7 @@ def test_build_analytics_scores_transfers_and_captains(tmp_path):
 
 
 def test_nemesis_chance_follows_the_table():
-    from fplplanner.nemesis import Duel, chance
+    from fpldevil.nemesis import Duel, chance
     x = {1: 10.0, 2: 10.0, 3: 10.0}
     # You start 1, they start 2. Swapping 1 for their 2 cuts variance.
     ahead = Duel(x, {1: 1}, {2: 1}, gap=-20)

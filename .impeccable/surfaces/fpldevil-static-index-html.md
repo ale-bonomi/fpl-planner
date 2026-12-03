@@ -1,7 +1,7 @@
 ---
 version: 1
-slug: "fplplanner-static-index-html"
-primary_target: "fplplanner/static/index.html"
+slug: "fpldevil-static-index-html"
+primary_target: "fpldevil/static/index.html"
 related_targets: []
 ---
 

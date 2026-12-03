@@ -1,10 +1,10 @@
 """How a plan is explained: this-week gains, free hits, and the printed XI."""
 import pandas as pd
 
-from fplplanner.optimizer import GWPlan, Plan
-from fplplanner.projections import Projections
-from fplplanner.report import plan_report, plan_to_dict
-from fplplanner.team_strength import TeamRatings
+from fpldevil.optimizer import GWPlan, Plan
+from fpldevil.projections import Projections
+from fpldevil.report import plan_report, plan_to_dict
+from fpldevil.team_strength import TeamRatings
 
 
 def _players(rows):

@@ -3,15 +3,15 @@ from collections import Counter
 import numpy as np
 import pytest
 
-from fplplanner.api import FPLClient
-from fplplanner.chips import chip_calendar
-from fplplanner.cli import main
-from fplplanner.config import MAX_PER_TEAM, SQUAD_LIMITS, PlannerParams, apply_plan_mode
-from fplplanner.data import load_game_data
-from fplplanner.optimizer import best_squad_value, best_xi_points, optimize, plan_with_chips, squad_sell_value
-from fplplanner.report import free_hit_moves, plan_report, split_free_hit
-from fplplanner.projections import fetch_histories, project
-from fplplanner.squad import derive_free_transfers, load_manager_team, selling_price
+from fpldevil.api import FPLClient
+from fpldevil.chips import chip_calendar
+from fpldevil.cli import main
+from fpldevil.config import MAX_PER_TEAM, SQUAD_LIMITS, PlannerParams, apply_plan_mode
+from fpldevil.data import load_game_data
+from fpldevil.optimizer import best_squad_value, best_xi_points, optimize, plan_with_chips, squad_sell_value
+from fpldevil.report import free_hit_moves, plan_report, split_free_hit
+from fpldevil.projections import fetch_histories, project
+from fpldevil.squad import derive_free_transfers, load_manager_team, selling_price
 from tests.synthetic import ENTRY_ID, NEXT_GW, generate
 
 

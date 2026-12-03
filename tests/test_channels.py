@@ -2,8 +2,8 @@ import math
 
 import pandas as pd
 
-from fplplanner.channels import build_outlooks, match_profiles, shot_team, typical_flank, week_board
-from fplplanner.team_strength import TeamRatings
+from fpldevil.channels import build_outlooks, match_profiles, shot_team, typical_flank, week_board
+from fpldevil.team_strength import TeamRatings
 
 
 def _summary():

@@ -51,8 +51,8 @@ def _team(data: GameData, pid: int) -> str:
     return str(club)
 
 
-def build_analytics(client: FPLClient, team_id: int) -> dict:
-    data = load_game_data(client)
+def build_analytics(client: FPLClient, team_id: int, ctx=None) -> dict:
+    data = ctx.data if ctx is not None else load_game_data(client)
     entry = client.entry(int(team_id))
     history = client.entry_history(int(team_id))
     try:

@@ -2,7 +2,7 @@
 
 Used by the tests and for trying the tool without network access:
     python -m tests.synthetic /tmp/fpl-demo
-    fpl-planner --offline /tmp/fpl-demo plan 999
+    fpldevil --offline /tmp/fpl-demo plan 999
 """
 from __future__ import annotations
 

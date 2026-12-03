@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 BASE_URL = "https://fantasy.premierleague.com/api/"
-DEFAULT_CACHE = Path(os.environ.get("FPL_PLANNER_CACHE", Path.home() / ".cache" / "fpl-planner"))
+DEFAULT_CACHE = Path(os.environ.get("FPLDEVIL_CACHE", Path.home() / ".cache" / "fpldevil"))
 
 # Seconds before a cached response is considered stale.
 TTL = {
@@ -74,7 +74,7 @@ class FPLClient:
 
         if self._session is None:
             self._session = requests.Session()
-            self._session.headers["User-Agent"] = "fpl-planner (+https://github.com)"
+            self._session.headers["User-Agent"] = "fpldevil (+https://github.com/ale-bonomi/fplDevil)"
         last_err = None
         for attempt in range(3):
             try:

@@ -1,4 +1,4 @@
-# fpl-planner
+# fplDevil
 
 Expected-points model, transfer optimizer and chip planner for **Fantasy Premier League** (2026/27 rules).
 
@@ -10,7 +10,7 @@ Give it your FPL team ID and it will:
 4. **Time your chips**, both short and long term: Wildcard, Free Hit, Bench Boost and Triple Captain, across both chip sets (first set expires at the GW19 deadline).
 
 ```
-$ fpl-planner plan 1234567
+$ fpldevil plan 1234567
 
 Team: Bonomi FC  |  bank £0.4m  |  FT 2  |  chips: wildcard(GW14-19), freehit(GW14-19), ...
 
@@ -37,7 +37,7 @@ Suggested chip timing:
 ## Install
 
 ```bash
-git clone <this repo> && cd fpl-planner
+git clone https://github.com/ale-bonomi/fplDevil.git && cd fplDevil
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 ```
@@ -50,54 +50,54 @@ Your team ID is the number in the URL of your FPL "Points" page: `fantasy.premie
 
 ```bash
 # Transfer + chip plan. Default is short term (6 gameweeks).
-fpl-planner plan 1234567
-fpl-planner plan 1234567 --mode single              # this gameweek only
-fpl-planner plan 1234567 --mode 3                   # next 3 gameweeks (also 2 or 4)
-fpl-planner plan 1234567 --mode medium              # 12 gameweeks
-fpl-planner plan 1234567 --mode long                # every remaining gameweek
-fpl-planner plan 1234567 --horizon 8 --ft 2          # override the mode's length
-fpl-planner plan 1234567 --chip fh:16 --chip bb:25   # force chips (wc / fh / bb / tc)
-fpl-planner plan 1234567 --ban Haaland --lock Salah  # by web name or player id
-fpl-planner plan 1234567 --no-chips --json plan.json
+fpldevil plan 1234567
+fpldevil plan 1234567 --mode single              # this gameweek only
+fpldevil plan 1234567 --mode 3                   # next 3 gameweeks (also 2 or 4)
+fpldevil plan 1234567 --mode medium              # 12 gameweeks
+fpldevil plan 1234567 --mode long                # every remaining gameweek
+fpldevil plan 1234567 --horizon 8 --ft 2          # override the mode's length
+fpldevil plan 1234567 --chip fh:16 --chip bb:25   # force chips (wc / fh / bb / tc)
+fpldevil plan 1234567 --ban Haaland --lock Salah  # by web name or player id
+fpldevil plan 1234567 --no-chips --json plan.json
 
 # Season-long chip calendar only
-fpl-planner chips 1234567
+fpldevil chips 1234567
 
 # This week's team sheet in the browser: lineup, captain, transfer watchlist, injuries
-fpl-planner ui
-fpl-planner ui --team 1234567
+fpldevil ui
+fpldevil ui --team 1234567
 
 # Who to start, and the bench order if someone does not play
-fpl-planner lineup 1234567
-fpl-planner lineup 1234567 --horizon 6
+fpldevil lineup 1234567
+fpldevil lineup 1234567 --horizon 6
 
 # Squad rating out of 100. 100 is the best 15 your squad value can buy.
-fpl-planner rate 1234567
-fpl-planner rate 1234567 --horizon 5
+fpldevil rate 1234567
+fpldevil rate 1234567 --horizon 5
 
 # Where your players shoot, and targets with two or more open flanks in the next 3 weeks.
-fpl-planner channels 1234567
+fpldevil channels 1234567
 
 # Which side of the goal a team conceded. Left is the conceding team's left.
-fpl-planner concede "Hull City 2-0 Brighton" --side left --side center
-fpl-planner concede --show
+fpldevil concede "Hull City 2-0 Brighton" --side left --side center
+fpldevil concede --show
 
 # Specific roles. Names come from FPL; the role is one you set.
-fpl-planner roles sync
-fpl-planner roles import squad_positions.json
-fpl-planner roles set Salah "right winger"
-fpl-planner roles show --unset
+fpldevil roles sync
+fpldevil roles import squad_positions.json
+fpldevil roles set Salah "right winger"
+fpldevil roles show --unset
 
 # Starters from each club's previous match, and who they face
-fpl-planner matchups
+fpldevil matchups
 
 # Projections table / CSV
-fpl-planner project --pos MID --max-price 8 --top 20
-fpl-planner project --csv projections.csv
+fpldevil project --pos MID --max-price 8 --top 20
+fpldevil project --csv projections.csv
 
 # Save a snapshot of the API, then run against it offline (reproducible)
-fpl-planner snapshot snapshots/gw14 --team 1234567
-fpl-planner --offline snapshots/gw14 plan 1234567
+fpldevil snapshot snapshots/gw14 --team 1234567
+fpldevil --offline snapshots/gw14 plan 1234567
 ```
 
 No team ID? Use a squad file:
@@ -107,13 +107,25 @@ No team ID? Use a squad file:
  "chips_available": [["freehit", 14, 19], ["wildcard", 20, 38]],
  "selling_price": {"328": 14.6}}
 ```
-`fpl-planner plan --squad-file my_team.json`
+`fpldevil plan --squad-file my_team.json`
 
 Try it without network access on synthetic data:
 ```bash
 python -m tests.synthetic /tmp/fpl-demo
-fpl-planner --offline /tmp/fpl-demo plan 999
+fpldevil --offline /tmp/fpl-demo plan 999
 ```
+
+## Gameweek build (for the website)
+
+Most of the work is the same for every manager: the league-wide data, team strength, and projections for every player. `fpldevil build` does that once and writes it to a directory, so a page for one team only fetches that manager's few endpoints and reuses the rest.
+
+```bash
+fpldevil build builds/latest          # snapshot/, context.pkl, public/*.json
+fpldevil ui --build builds/latest     # the local page, served from that build
+python scripts/time_team.py builds/latest 1234567   # how long one team takes
+```
+
+`public/meta.json` and `public/projections.json` are the files the website reads. The [Gameweek build](.github/workflows/gameweek-build.yml) workflow runs this every morning on GitHub Actions and keeps the output as an artifact.
 
 ## How it works
 
@@ -177,7 +189,7 @@ Each chip you still hold is then assigned to a week by exhaustive search within 
 - Penalty/set-piece taker adjustments and manual player overrides (`--override "Salah:0.9"` minutes)
 - Effective-ownership mode for rank chasing
 - Price-change predictions feeding the budget
-- Small web UI
+- Public website: static pages on the gameweek build plus a small team API (in progress)
 
 ## Development
 
@@ -188,8 +200,9 @@ pytest -q            # runs fully offline on synthetic API data
 Layout:
 
 ```
-fplplanner/
+fpldevil/
   api.py            FPL API client, disk cache, offline snapshots
+  context.py        gameweek build: league-wide data and projections, computed once
   data.py           raw JSON -> pandas tables
   team_strength.py  Poisson + xG team ratings
   projections.py    minutes, per-90 rates, fixture-adjusted expected points

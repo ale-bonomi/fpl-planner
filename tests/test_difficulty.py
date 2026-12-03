@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 
-from fplplanner.team_strength import TeamRatings, difficulty, fixture_edge, with_form
+from fpldevil.team_strength import TeamRatings, difficulty, fixture_edge, with_form
 
 
 def _flat_ratings():

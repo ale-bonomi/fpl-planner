@@ -40,11 +40,11 @@ Local machine. The team ID is the number in the Fantasy Premier League Points UR
 
 ## Brand Commitments
 
-The week page is the category standard, played straight beside the official Fantasy Premier League site: a plum header, a green pitch, and white player cards.
+fplDevil has its own look and does not borrow Premier League or Fantasy Premier League branding: no league colours, logos, or player photos. Until the final theme is chosen the page uses neutral placeholder tokens (see DESIGN.md). The green pitch and white player cards stay, because they are how any team sheet reads.
 
 ## Evidence on Hand
 
-Live FPL bootstrap, fixtures, entry picks, and element summaries, via `fplplanner.api`. Synthetic snapshot under `tests/synthetic.py` for offline checks. No screenshots, logos, or brand assets.
+Live FPL bootstrap, fixtures, entry picks, and element summaries, via `fpldevil.api`. Synthetic snapshot under `tests/synthetic.py` for offline checks. No screenshots, logos, or brand assets.
 
 ## Product Principles
 

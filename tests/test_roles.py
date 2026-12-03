@@ -3,7 +3,7 @@ import json
 import pandas as pd
 import pytest
 
-from fplplanner.roles import effective_role, format_roles, import_squad_positions, load_roles, set_role, sync_players
+from fpldevil.roles import effective_role, format_roles, import_squad_positions, load_roles, set_role, sync_players
 
 
 def _players():

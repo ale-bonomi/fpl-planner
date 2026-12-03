@@ -1,5 +1,5 @@
 ---
-name: fpl-planner
+name: fpldevil
 description: A plum header, a green pitch, and white player cards for this week's team sheet.
 colors:
   plum: "#37003c"
@@ -102,7 +102,23 @@ components:
     padding: "12px 0"
 ---
 
-# Design System: fpl-planner
+> **Status (Dec 2026): theme being replaced.** The plum and mint spec below copied the official Fantasy Premier League look and is retired for the public site. The page now reads every colour from theme tokens at the top of `fpldevil/static/index.html`, set to neutral placeholders until the new theme is chosen:
+>
+> | token | placeholder | role |
+> | --- | --- | --- |
+> | `--bg` | #f3f4f6 | page background |
+> | `--surface` | #ffffff | cards and panels |
+> | `--border` | #e5e7eb | rules and card borders |
+> | `--text` / `--text-muted` | #111827 / #4b5563 | body and secondary text |
+> | `--brand` / `--on-brand` / `--on-brand-muted` | #1f2937 / #ffffff / #cbd5e1 | header, headings, selected tabs |
+> | `--accent` / `--on-accent` | #38bdf8 / #0f172a | captain mark, primary button, focus |
+> | `--pitch-top` / `--pitch-bottom` / `--on-pitch` | #1f6f43 / #195c37 / #ffffff | the pitch |
+> | `--status-out` / `--status-doubt` | #b42318 / #a15c07 | injured, doubtful |
+>
+> Layout, type, and component rules below still apply; read "plum" as `--brand` and "mint" as `--accent`.
+
+
+# Design System: fpldevil
 
 ## Overview
 

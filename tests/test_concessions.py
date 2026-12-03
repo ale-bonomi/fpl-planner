@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from fplplanner.concessions import (format_summary, goal_rows, parse_scoreline, record_match)
+from fpldevil.concessions import (format_summary, goal_rows, parse_scoreline, record_match)
 
 
 def test_parse_scoreline():
