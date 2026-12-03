@@ -1,0 +1,289 @@
+"""Mini-league view: what your nearest rivals own, and where to differ.
+
+Rival squads are their most recent public picks (the last deadline that has
+passed). Next week's picks stay hidden until the deadline, so the template
+is last week's teams.
+
+Each rival is weighted by how close their total is to yours:
+``weight = exp(-|gap| / GAP_SCALE)``. A rival level on points counts fully; one
+40 points away counts about a third as much.
+
+Strategy tilts the expected points of each player by how much of that weighted
+field owns him:
+
+    score = xpts * (1 + tilt * (share - 0.5))
+
+``medium`` (tilt 0) is plain expected points. ``safe`` lifts players the field
+owns, so you rise and fall with them. ``aggressive`` lifts players the field
+lacks, the differentials that move you past them when they score.
+"""
+from __future__ import annotations
+
+import math
+
+import pandas as pd
+
+from .api import FPLClient
+from .data import GameData, load_game_data
+from .projections import fetch_histories, project, quick_candidates
+from .report import _fixture_for, week_sheet
+from .squad import load_manager_team
+
+GAP_SCALE = 40.0
+PAGE_SIZE = 50
+TILT = {"safe": 0.8, "medium": 0.0, "aggressive": -0.8}
+STRATEGY_LABELS = {"safe": "Safe", "medium": "Medium", "aggressive": "Aggressive"}
+SQUAD_SHAPE = {"GKP": 2, "DEF": 5, "MID": 5, "FWD": 3}
+UNAVAILABLE = {"i", "s", "u", "n"}
+
+
+def entry_leagues(client: FPLClient, team_id: int) -> list[dict]:
+    """The classic leagues on a manager's entry. Private leagues come first."""
+    entry = client.entry(int(team_id))
+    rows = []
+    for league in (entry.get("leagues") or {}).get("classic", []) or []:
+        rows.append({
+            "id": int(league["id"]),
+            "name": str(league.get("name") or league["id"]),
+            "rank": league.get("entry_rank"),
+            "size": league.get("rank_count"),
+            "private": league.get("league_type") == "x",
+        })
+    rows.sort(key=lambda row: (not row["private"], row["size"] or 0))
+    return rows
+
+
+def rival_weight(gap: float) -> float:
+    return math.exp(-abs(float(gap)) / GAP_SCALE)
+
+
+def tilted(xpts: float, share: float, strategy: str) -> float:
+    return float(xpts) * (1.0 + TILT.get(strategy, 0.0) * (float(share) - 0.5))
+
+
+def _standing_page(client: FPLClient, league_id: int, rank: int | None) -> list[dict]:
+    page = 1 if not rank else (int(rank) - 1) // PAGE_SIZE + 1
+    standings = client.league_standings(int(league_id), page).get("standings") or {}
+    return list(standings.get("results") or [])
+
+
+def _short(data: GameData, team_id) -> str:
+    if "short_name" in data.teams.columns and team_id in data.teams.index:
+        return str(data.teams.loc[team_id, "short_name"])
+    return str(team_id)
+
+
+def _player_row(data: GameData, pid: int) -> dict:
+    row = data.players.loc[pid]
+    return {"id": int(pid), "name": str(row["web_name"]), "team": _short(data, row["team"]),
+            "pos": str(row["pos"]), "price": round(float(row["price"]), 1)}
+
+
+def _available(data: GameData, pid: int) -> bool:
+    row = data.players.loc[pid]
+    if str(row.get("status") or "a") in UNAVAILABLE:
+        return False
+    chance = row.get("chance_of_playing_next_round")
+    return chance is None or pd.isna(chance) or float(chance) >= 50
+
+
+def build_leagues(client: FPLClient, team_id: int, league_ids: list[int] | None = None, *,
+                  strategy: str = "medium", horizon: int = 3, max_rivals: int = 30,
+                  history_top: int = 150) -> dict:
+    strategy = strategy if strategy in TILT else "medium"
+    data = load_game_data(client)
+    team = load_manager_team(client, data, int(team_id))
+    entry = client.entry(int(team_id))
+    leagues = entry_leagues(client, team_id)
+    known = {row["id"]: row for row in leagues}
+    if not league_ids:
+        league_ids = [row["id"] for row in leagues if row["private"]][:3]
+    league_ids = [int(x) for x in league_ids]
+    last_gw = int(entry.get("current_event") or data.next_gw - 1)
+    gw = data.next_gw
+    gws = [g for g in data.remaining_gws][:max(1, int(horizon))]
+    notes: list[str] = []
+
+    # ----------------------------------------------------------- rivals
+    you_total = None
+    rivals: dict[int, dict] = {}
+    used_leagues = []
+    for lid in league_ids:
+        try:
+            rows = _standing_page(client, lid, (known.get(lid) or {}).get("rank"))
+        except Exception as exc:  # noqa: BLE001
+            notes.append(f"League {lid} could not be read: {exc}")
+            continue
+        name = (known.get(lid) or {}).get("name")
+        try:
+            meta = client.league_standings(lid, 1).get("league") or {}
+            name = name or meta.get("name")
+        except Exception:  # noqa: BLE001
+            pass
+        used_leagues.append({"id": lid, "name": name or str(lid)})
+        for row in rows:
+            eid = int(row["entry"])
+            if eid == int(team_id):
+                you_total = int(row.get("total") or 0)
+                continue
+            rival = rivals.setdefault(eid, {
+                "id": eid,
+                "name": str(row.get("entry_name") or eid),
+                "manager": str(row.get("player_name") or ""),
+                "total": int(row.get("total") or 0),
+                "leagues": [],
+            })
+            rival["leagues"].append(name or str(lid))
+    if you_total is None:
+        you_total = int(entry.get("summary_overall_points") or 0)
+    for rival in rivals.values():
+        rival["gap"] = rival["total"] - you_total
+        rival["weight"] = rival_weight(rival["gap"])
+    nearest = sorted(rivals.values(), key=lambda r: (abs(r["gap"]), -r["total"]))[:max_rivals]
+
+    squads: dict[int, list[dict]] = {}
+    for rival in nearest:
+        try:
+            picks = client.picks(rival["id"], last_gw)
+        except Exception:  # noqa: BLE001
+            continue
+        squads[rival["id"]] = [p for p in picks.get("picks", []) if int(p["element"]) in data.players.index]
+        rival["chip"] = picks.get("active_chip")
+    nearest = [r for r in nearest if r["id"] in squads]
+
+    # ----------------------------------------------------- projections
+    owned = [int(p) for p in team.players]
+    rival_ids = {int(p["element"]) for picks in squads.values() for p in picks}
+    hist_ids = set(owned) | rival_ids
+    if history_top:
+        hist_ids |= {int(p) for p in quick_candidates(data, history_top)}
+    histories = fetch_histories(client, data, sorted(hist_ids))
+    proj = project(data, histories=histories)
+    gws = [g for g in gws if g in proj.ev.columns]
+    xh = proj.ev[gws].sum(axis=1) if gws else proj.ev.iloc[:, 0] * 0
+    xnext = proj.ev[gw] if gw in proj.ev.columns else xh * 0
+    sheet = week_sheet(data, proj, owned, gw)
+
+    total_w = sum(r["weight"] for r in nearest) or 1.0
+    share: dict[int, float] = {}
+    eo: dict[int, float] = {}
+    for rival in nearest:
+        w = rival["weight"] / total_w
+        for pick in squads[rival["id"]]:
+            pid = int(pick["element"])
+            mult = int(pick.get("multiplier", 1))
+            if mult > 0:
+                share[pid] = share.get(pid, 0.0) + w
+            eo[pid] = eo.get(pid, 0.0) + w * mult
+    your_mult = {pid: 0 for pid in owned}
+    for pid in sheet.lineup:
+        your_mult[int(pid)] = 2 if pid == sheet.captain else 1
+
+    def score(pid: int) -> float:
+        return tilted(float(xh.get(pid, 0.0)), share.get(pid, 0.0), strategy)
+
+    def fixtures(pid: int) -> list[dict]:
+        return [{"gw": int(g), "text": _fixture_for(data, proj, pid, int(g)),
+                 "xpts": round(float(proj.ev.at[pid, g]), 1)} for g in gws]
+
+    def describe(pid: int) -> dict:
+        return {**_player_row(data, pid), "share": round(share.get(pid, 0.0), 3),
+                "eo": round(eo.get(pid, 0.0), 3), "xpts": round(float(xh.get(pid, 0.0)), 1),
+                "next": round(float(xnext.get(pid, 0.0)), 1), "owned": pid in your_mult,
+                "fixtures": fixtures(pid)}
+
+    # -------------------------------------------------------- template
+    template = []
+    for pos, count in SQUAD_SHAPE.items():
+        pool = [pid for pid in share if str(data.players.loc[pid, "pos"]) == pos]
+        pool.sort(key=lambda pid: (-share[pid], -float(xh.get(pid, 0.0))))
+        template.extend(describe(pid) for pid in pool[:count])
+    missing = [row for row in template if not row["owned"]]
+
+    # --------------------------------------------------------- threats
+    threats = [pid for pid in share if pid not in your_mult and _available(data, pid)]
+    threats.sort(key=lambda pid: -float(xh.get(pid, 0.0)) * share[pid])
+    threats = [{**describe(pid), "swing": round(float(xh.get(pid, 0.0)) * share[pid], 1)}
+               for pid in threats[:5]]
+
+    # --------------------------------------------------------- moves
+    club_count: dict[int, int] = {}
+    for pid in owned:
+        club = int(data.players.loc[pid, "team"])
+        club_count[club] = club_count.get(club, 0) + 1
+    moves = []
+    candidates = [pid for pid in data.players.index
+                  if int(pid) not in your_mult and _available(data, int(pid)) and float(xh.get(pid, 0.0)) > 0]
+    candidates.sort(key=lambda pid: -score(int(pid)))
+    seen_out: set[int] = set()
+    for pid in candidates[:200]:
+        pid = int(pid)
+        pos = str(data.players.loc[pid, "pos"])
+        price = float(data.players.loc[pid, "price"])
+        club = int(data.players.loc[pid, "team"])
+        best = None
+        for out in owned:
+            if str(data.players.loc[out, "pos"]) != pos:
+                continue
+            budget = float(team.selling_price.get(out, data.players.loc[out, "price"])) + float(team.bank)
+            if price > budget + 1e-9:
+                continue
+            out_club = int(data.players.loc[out, "team"])
+            if club_count.get(club, 0) - (1 if out_club == club else 0) >= 3:
+                continue
+            gain = score(pid) - score(out)
+            if gain > 0 and (best is None or gain > best[1]):
+                best = (out, gain)
+        if best is None or best[0] in seen_out:
+            continue
+        seen_out.add(best[0])
+        moves.append({"in": describe(pid), "out": describe(best[0]), "gain": round(best[1], 1),
+                      "points": round(float(xh.get(pid, 0.0)) - float(xh.get(best[0], 0.0)), 1)})
+        if len(moves) == 5:
+            break
+
+    # ---------------------------------------------------------- rivals
+    yours = set(your_mult)
+    your_next = sum(float(xnext.get(pid, 0.0)) * mult for pid, mult in your_mult.items())
+    rival_rows = []
+    for rival in sorted(nearest, key=lambda r: abs(r["gap"]))[:8]:
+        picks = squads[rival["id"]]
+        theirs = {int(p["element"]) for p in picks}
+        captain = next((int(p["element"]) for p in picks if p.get("is_captain")), None)
+        starters = [(int(p["element"]), int(p.get("multiplier", 1))) for p in picks if int(p.get("multiplier", 1)) > 0]
+        flagged = [describe(pid) for pid, _ in starters if not _available(data, pid)]
+        only_theirs = sorted(theirs - yours, key=lambda pid: -float(xh.get(pid, 0.0)))[:3]
+        only_yours = sorted(yours - theirs, key=lambda pid: -float(xh.get(pid, 0.0)))[:3]
+        rival_rows.append({
+            "id": rival["id"], "name": rival["name"], "manager": rival["manager"],
+            "total": rival["total"], "gap": rival["gap"], "weight": round(rival["weight"], 2),
+            "leagues": rival["leagues"], "chip": rival.get("chip"),
+            "captain": data.name(captain) if captain is not None else None,
+            "next": round(sum(float(xnext.get(pid, 0.0)) * mult for pid, mult in starters), 1),
+            "flagged": flagged,
+            "only_theirs": [describe(pid) for pid in only_theirs],
+            "only_yours": [describe(pid) for pid in only_yours],
+        })
+
+    if not nearest:
+        notes.append("No rival squads could be read. Check the league IDs.")
+    return {
+        "team": {"id": int(team_id), "name": team.name, "total": you_total,
+                 "bank": round(float(team.bank), 1), "next": round(your_next, 1)},
+        "leagues": leagues,
+        "used": used_leagues,
+        "strategy": strategy,
+        "strategy_label": STRATEGY_LABELS[strategy],
+        "gw": int(gw),
+        "picks_gw": last_gw,
+        "from_gw": int(gws[0]) if gws else int(gw),
+        "to_gw": int(gws[-1]) if gws else int(gw),
+        "rival_count": len(nearest),
+        "gap_scale": GAP_SCALE,
+        "template": template,
+        "missing": missing,
+        "threats": threats,
+        "moves": moves,
+        "rivals": rival_rows,
+        "notes": notes,
+    }

@@ -178,14 +178,89 @@ def generate(out_dir: str | Path, seed: int = 7) -> Path:
     picks = {"active_chip": None, "entry_history": {"event": NEXT_GW - 1, "bank": bank, "value": spend},
              "picks": [{"element": e["id"], "position": i + 1, "multiplier": 1, "is_captain": i == 0,
                         "is_vice_captain": i == 1} for i, e in enumerate(squad)]}
+    # Earlier squads: three transfers brought in squad members at GW3, GW6, GW9.
+    # The in-cost is today's price, so selling prices match a squad with no log.
+    squad_ids = [e["id"] for e in squad]
+    swaps = []
+    for gw_t, idx in ((3, 6), (6, 9), (9, 13)):
+        inn = squad[idx]
+        out_e = next(e for e in by_pos[inn["element_type"]]
+                     if e["id"] not in squad_ids and e["id"] not in [o["id"] for _, _, o in swaps])
+        swaps.append((gw_t, inn, out_e))
+    transfers = [{"element_in": inn["id"], "element_in_cost": inn["now_cost"],
+                  "element_out": out_e["id"], "element_out_cost": out_e["now_cost"],
+                  "entry": ENTRY_ID, "event": gw_t, "time": f"2026-09-{gw_t:02d}T10:00:00Z"}
+                 for gw_t, inn, out_e in swaps]
+
+    live = {}
+    for pid_h, h in histories.items():
+        for row in h["history"]:
+            gw_l = row["round"]
+            cell = live.setdefault(gw_l, {}).setdefault(pid_h, {"total_points": 0, "minutes": 0})
+            cell["total_points"] += row["total_points"]
+            cell["minutes"] += row["minutes"]
+    for gw_l in range(1, NEXT_GW):
+        dump(f"event_{gw_l}_live.json", {"elements": [
+            {"id": pid_l, "stats": stats} for pid_l, stats in sorted(live.get(gw_l, {}).items())]})
+
+    weeks, total = [], 0
+    for g in range(1, NEXT_GW):
+        ids_g = list(squad_ids)
+        for gw_t, inn, out_e in swaps:
+            if g < gw_t:
+                ids_g[ids_g.index(inn["id"])] = out_e["id"]
+        if g < NEXT_GW - 1:
+            dump(f"entry_{ENTRY_ID}_event_{g}_picks.json", {
+                "active_chip": "3xc" if g == 8 else None,
+                "entry_history": {"event": g, "bank": bank, "value": spend},
+                "picks": [{"element": e, "position": i + 1,
+                           "multiplier": (3 if g == 8 else 2) if i == 2 else (1 if i < 11 else 0),
+                           "is_captain": i == 2, "is_vice_captain": i == 3} for i, e in enumerate(ids_g)]})
+        pts_g = sum(live.get(g, {}).get(e, {}).get("total_points", 0) for e in ids_g[:11])
+        pts_g += live.get(g, {}).get(ids_g[2], {}).get("total_points", 0)
+        total += pts_g
+        weeks.append({"event": g, "points": pts_g, "total_points": total, "overall_rank": 500000 - g * 1000,
+                      "event_transfers": 1 if g in (3, 6, 9) else 0, "event_transfers_cost": 0,
+                      "points_on_bench": 0})
+
+    league_size = 12
+    gaps = [-60, -35, -20, -8, -3, 4, 9, 15, 30, 55, 80]
+    rows = [{"entry": ENTRY_ID, "entry_name": "Synthetic XI", "player_name": "Demo Manager", "total": total}]
+    popular = sorted(elements, key=lambda e: -e["total_points"])
+    for k, gap in enumerate(gaps):
+        rid = 2001 + k
+        rows.append({"entry": rid, "entry_name": f"Rival {k + 1}", "player_name": f"Rival Manager {k + 1}",
+                     "total": total + gap})
+        chosen = []
+        for q, n in [(1, 2), (2, 5), (3, 5), (4, 3)]:
+            pool = [e for e in popular if e["element_type"] == q][:12]
+            weights = np.linspace(2.0, 0.5, len(pool)); weights /= weights.sum()
+            chosen += [pool[j]["id"] for j in rng.choice(len(pool), size=n, replace=False, p=weights)]
+        dump(f"entry_{rid}_event_{NEXT_GW - 1}_picks.json", {
+            "active_chip": None, "entry_history": {"event": NEXT_GW - 1},
+            "picks": [{"element": e, "position": i + 1,
+                       "multiplier": 2 if i == 7 else (1 if i < 11 else 0),
+                       "is_captain": i == 7, "is_vice_captain": i == 8} for i, e in enumerate(chosen)]})
+    rows.sort(key=lambda r: -r["total"])
+    for rank, row in enumerate(rows, start=1):
+        row["rank"] = rank
+    your_rank = next(row["rank"] for row in rows if row["entry"] == ENTRY_ID)
+    dump("leagues-classic_501_standings_page_standings-1.json", {
+        "league": {"id": 501, "name": "Synthetic League"},
+        "standings": {"has_next": False, "page": 1, "results": rows}})
+
     dump(f"entry_{ENTRY_ID}.json", {"id": ENTRY_ID, "name": "Synthetic XI", "player_first_name": "Demo",
                                     "player_last_name": "Manager", "started_event": 1,
-                                    "current_event": NEXT_GW - 1, "last_deadline_bank": bank})
+                                    "current_event": NEXT_GW - 1, "last_deadline_bank": bank,
+                                    "summary_overall_points": total,
+                                    "leagues": {"classic": [
+                                        {"id": 501, "name": "Synthetic League", "entry_rank": your_rank,
+                                         "league_type": "x", "rank_count": league_size},
+                                        {"id": 314, "name": "Overall", "entry_rank": 400000,
+                                         "league_type": "s", "rank_count": 9000000}]}})
     dump(f"entry_{ENTRY_ID}_event_{NEXT_GW - 1}_picks.json", picks)
-    dump(f"entry_{ENTRY_ID}_history.json", {
-        "current": [{"event": g, "event_transfers": 1 if g in (3, 6, 9) else 0} for g in range(1, NEXT_GW)],
-        "chips": [{"name": "3xc", "event": 8}]})
-    dump(f"entry_{ENTRY_ID}_transfers.json", [])
+    dump(f"entry_{ENTRY_ID}_history.json", {"current": weeks, "chips": [{"name": "3xc", "event": 8}]})
+    dump(f"entry_{ENTRY_ID}_transfers.json", transfers)
     return out
 
 
