@@ -35,12 +35,12 @@ jobs:
       - name: Build
         run: fpldevil build build
       - name: Time one team against the build
-        run: python scripts/time_team.py build ${{ github.event.inputs.team }} >> "$GITHUB_STEP_SUMMARY"
+        run: python scripts/time_team.py build ${{ github.event.inputs.team }} | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Build summary
         run: |
           echo '### Build meta' >> "$GITHUB_STEP_SUMMARY"
           echo '```json' >> "$GITHUB_STEP_SUMMARY"
-          cat build/public/meta.json >> "$GITHUB_STEP_SUMMARY"
+          tee -a "$GITHUB_STEP_SUMMARY" < build/public/meta.json
           echo '```' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
