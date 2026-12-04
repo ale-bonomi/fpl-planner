@@ -26,6 +26,7 @@ import pandas as pd
 from .api import FPLClient
 from .data import GameData, load_game_data
 from .projections import fetch_histories, project, quick_candidates
+from .horizon import squad_weeks
 from .nemesis import build_nemesis
 from .report import _fixture_for, week_sheet
 from .squad import load_manager_team
@@ -178,6 +179,8 @@ def build_leagues(client: FPLClient, team_id: int, league_ids: list[int] | None 
     total_w = sum(r["weight"] for r in nearest) or 1.0
     share: dict[int, float] = {}
     eo: dict[int, float] = {}
+    cap_share: dict[int, float] = {}
+    owners: dict[int, int] = {}
     for rival in nearest:
         w = rival["weight"] / total_w
         for pick in squads[rival["id"]]:
@@ -186,6 +189,9 @@ def build_leagues(client: FPLClient, team_id: int, league_ids: list[int] | None 
             if mult > 0:
                 share[pid] = share.get(pid, 0.0) + w
             eo[pid] = eo.get(pid, 0.0) + w * mult
+            owners[pid] = owners.get(pid, 0) + 1
+            if pick.get("is_captain"):
+                cap_share[pid] = cap_share.get(pid, 0.0) + w
     your_mult = {pid: 0 for pid in owned}
     for pid in sheet.lineup:
         your_mult[int(pid)] = 2 if pid == sheet.captain else 1
@@ -276,9 +282,24 @@ def build_leagues(client: FPLClient, team_id: int, league_ids: list[int] | None 
             "captain": data.name(captain) if captain is not None else None,
             "next": round(sum(float(xnext.get(pid, 0.0)) * mult for pid, mult in starters), 1),
             "flagged": flagged,
+            "weeks": squad_weeks(data, proj, sorted(theirs), gws),
             "only_theirs": [describe(pid) for pid in only_theirs],
             "only_yours": [describe(pid) for pid in only_yours],
         })
+
+    # ------------------------------------------------- captains, differentials
+    cap_pool = {int(pid) for pid in sheet.lineup if str(data.players.loc[pid, "pos"]) != "GKP"}
+    cap_pool |= {pid for pid in cap_share if pid in data.players.index}
+    captaincy = []
+    for pid in sorted(cap_pool, key=lambda pid: -float(xnext.get(pid, 0.0)))[:8]:
+        captaincy.append({**_player_row(data, pid), "next": round(float(xnext.get(pid, 0.0)), 1),
+                          "cap_share": round(cap_share.get(pid, 0.0), 3),
+                          "start_share": round(share.get(pid, 0.0), 3), "owned": pid in your_mult,
+                          "captain": pid == sheet.captain,
+                          "edge": round(float(xnext.get(pid, 0.0)) * (1 - cap_share.get(pid, 0.0)), 1)})
+    differentials = sorted(({**_player_row(data, pid), "owners": owners.get(pid, 0),
+                             "xpts": round(float(xh.get(pid, 0.0)), 1)} for pid in owned),
+                           key=lambda row: (row["owners"], -row["xpts"]))
 
     nemesis_block = None
     if nemesis:
@@ -302,6 +323,9 @@ def build_leagues(client: FPLClient, team_id: int, league_ids: list[int] | None 
         "from_gw": int(gws[0]) if gws else int(gw),
         "to_gw": int(gws[-1]) if gws else int(gw),
         "rival_count": len(nearest),
+        "your_weeks": squad_weeks(data, proj, owned, gws),
+        "captaincy": captaincy,
+        "differentials": differentials,
         "gap_scale": GAP_SCALE,
         "template": template,
         "missing": missing,

@@ -67,22 +67,35 @@ def test_build_week_keeps_the_current_squad(tmp_path):
 
 def test_page_names_the_jobs():
     page = PAGE.read_text(encoding="utf-8")
-    assert "Load team" in page
-    for tab in ("Home", "Player matchups", "Leagues", "Analytics"):
-        assert f'data-page="{tab.lower().split()[-1]}"' in page or tab in page
-    assert "Captaincy" in page
-    assert "Moves for your strategy" in page
-    assert "Your transfers" in page
-    assert "Transfers to watch" in page
-    assert "Injuries and returns" in page
-    assert "Your matchups" in page
-    assert "League matchups" in page
-    assert "Best three" in page
-    assert "Worst three" in page
-    assert "Defenders" in page
-    assert "Midfielders and forwards" in page
-    assert "If they don't play" not in page
-    assert "Squad rating" in page
-    assert "Open flanks" in page
-    assert "Who they face" in page
-    assert "Same-position leaks" in page
+    for slug in ("war-room", "horizon", "schemes", "hit-list", "rivals", "intel", "debrief"):
+        assert f'data-page="{slug}"' in page
+        assert f'data-view="{slug}"' in page
+    for text in ("Team ID", "Your orders", "Starting XI", "Differentials", "Injuries and returns",
+                 "Fixture swing", "Payback curve", "Ranked moves", "Where points leak",
+                 "Moves for your strategy", "Captain quadrant", "Captain ladder", "Gap race",
+                 "Rival watch", "Threats you don't own", "League template", "Open flanks",
+                 "Your matchups", "League matchups", "Best three", "Worst three", "Defenders",
+                 "Midfielders and forwards", "Who they face", "Transfers in hindsight", "Captain misses"):
+        assert text in page, text
+
+
+def test_week_horizon_covers_six_gameweeks(tmp_path):
+    client = FPLClient(offline_dir=generate(tmp_path))
+    payload = build_week(client, ENTRY_ID, history_top=0, mode="single", time_limit=20)
+    hz = payload["horizon"]
+    assert 1 <= len(hz["gws"]) <= 6 and hz["gws"][0] == payload["gw"]
+    assert len(hz["players"]) == 15
+    assert sum(p["starter"] for p in hz["players"]) == 11
+    owned = {p["id"] for p in hz["players"]}
+    for row in hz["players"] + hz["targets"]:
+        assert [c["gw"] for c in row["cells"]] == hz["gws"]
+        assert abs(row["total"] - sum(c["xpts"] for c in row["cells"])) < 0.2
+        for cell in row["cells"]:
+            assert all(1 <= f["fdr"] <= 5 and f["venue"] in ("H", "A") for f in cell["fixtures"])
+    assert hz["targets"] and not owned & {t["id"] for t in hz["targets"]}
+    assert [w["gw"] for w in hz["weeks"]] == hz["gws"]
+    assert abs(hz["weeks"][0]["xpts"] - payload["xpts"]) < 0.2
+    assert hz["clubs"]
+    for move in payload["transfers"]["moves"]:
+        assert [w["gw"] for w in move["weeks"]] == hz["gws"]
+        assert abs(move["weeks"][0]["gain"] - move["this"]) < 0.2

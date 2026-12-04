@@ -14,6 +14,7 @@ from .api import FPLClient
 from .channels import SUMMARY_PATH, _display_team, _side_text, build_outlooks, load_summary, week_board
 from .config import CHIP_NAMES, PlannerParams, apply_plan_mode
 from .data import GameData, load_game_data
+from .horizon import build_horizon, horizon_gws, move_weeks
 from .matchups import opponents_for, started_last_match
 from .optimizer import rank_transfers
 from .projections import _return_date, fetch_histories, project, quick_candidates
@@ -158,7 +159,7 @@ def _player(data: GameData, proj, pid: int, gw: int, ref: pd.Timestamp, roles: d
     }
 
 
-def _watch(data, proj, ranked, team: ManagerTeam, gw: int) -> dict:
+def _watch(data, proj, ranked, team: ManagerTeam, gw: int, horizon: list[int] | None = None) -> dict:
     moves = []
     for move in ranked:
         inn = data.players.loc[move.in_id]
@@ -177,6 +178,7 @@ def _watch(data, proj, ranked, team: ManagerTeam, gw: int) -> dict:
             "net": round(move.net, 1),
             "hits": move.hits,
             "fixture": _fixture_for(data, proj, move.in_id, gw),
+            "weeks": move_weeks(data, proj, team.players, move.out_id, move.in_id, horizon or [gw]),
         })
     return {
         "moves": moves,
@@ -385,11 +387,14 @@ def build_week(client: FPLClient, team_id: int, *, history_top: int = 150,
     try:
         ranked = rank_transfers(proj.ev[gws], data.players, team.players, team.bank,
                                 team.free_transfers, team.selling_price, pp)
-        watch = _watch(data, proj, ranked, team, gw)
+        watch = _watch(data, proj, ranked, team, gw, horizon_gws(data, proj))
     except Exception as exc:  # noqa: BLE001
         watch = {"moves": [], "hits": 0,
                  "free_transfers": team.free_transfers, "bank": round(float(team.bank), 1),
                  "note": str(exc)}
+    rating = _rating(data, proj, team)
+    horizon = build_horizon(data, proj, team.players, sheet.lineup, sheet.bench, horizon_gws(data, proj),
+                            rating=rating)
     deadline = data.deadline(gw)
     order = list(sheet.lineup) + list(sheet.bench)
     return {
@@ -404,7 +409,8 @@ def build_week(client: FPLClient, team_id: int, *, history_top: int = 150,
         "covers": covers,
         "transfers": watch,
         "injuries": injuries,
-        "rating": _rating(data, proj, team),
+        "rating": rating,
+        "horizon": horizon,
         "matchups": _matchups(data, team.players, gw, proj.ratings, roles),
         "channels": _channels(data, team.players, gw),
         "faces": _faces(data, histories, order, gw, roles),
