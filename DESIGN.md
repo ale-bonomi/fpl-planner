@@ -102,20 +102,22 @@ components:
     padding: "12px 0"
 ---
 
-> **Status (Dec 2026): theme being replaced.** The plum and mint spec below copied the official Fantasy Premier League look and is retired for the public site. The page now reads every colour from theme tokens at the top of `fpldevil/static/index.html`, set to neutral placeholders until the new theme is chosen:
+> **Status (Dec 2026): "war room" theme.** The plum and mint spec below copied the official Fantasy Premier League look and is retired. The page now uses the war-room theme Alex picked (the Ember Room palette): a near-black plum ground, ember red for action and threat, acid green for gains, glowing rounded cards, Space Grotesk headings, Inter body and JetBrains Mono for numbers. Every colour, font and radius is a token at the top of `fpldevil/static/index.html`:
 >
-> | token | placeholder | role |
+> | token | value | role |
 > | --- | --- | --- |
-> | `--bg` | #f3f4f6 | page background |
-> | `--surface` | #ffffff | cards and panels |
-> | `--border` | #e5e7eb | rules and card borders |
-> | `--text` / `--text-muted` | #111827 / #4b5563 | body and secondary text |
-> | `--brand` / `--on-brand` / `--on-brand-muted` | #1f2937 / #ffffff / #cbd5e1 | header, headings, selected tabs |
-> | `--accent` / `--on-accent` | #38bdf8 / #0f172a | captain mark, primary button, focus |
-> | `--pitch-top` / `--pitch-bottom` / `--on-pitch` | #1f6f43 / #195c37 / #ffffff | the pitch |
-> | `--status-out` / `--status-doubt` | #b42318 / #a15c07 | injured, doubtful |
+> | `--bg` / `--surface` / `--surface-2` | #0c0a0f / #16121b / #1c1722 | page, panels, raised items |
+> | `--border` | #2b2433 | rules and card borders |
+> | `--text` / `--text-muted` / `--ink-strong` | #f2edf5 / #a99db4 / #f2edf5 | body, secondary, emphasis |
+> | `--brand` / `--on-brand` / `--on-brand-muted` | #120e16 / #f2edf5 / #a194ad | header band |
+> | `--accent` / `--accent-soft` / `--on-accent` | #ff5a3c / #ff7a5f / #1a0905 | captain, primary button, focus, selected tab |
+> | `--gain` / `--threat` / `--glow` | #9be15d / #ff5a3c / ember 35% | gains, rivals ahead, hover glow |
+> | `--pitch-top` / `--pitch-bottom` / `--pitch-line` / `--on-pitch` | #15211a / #0f1813 / #22352a / #cfe9d6 | the pitch |
+> | `--status-out` / `--status-doubt` | #ff4d6d / #f5b13d | injured, doubtful |
+> | `--font-body` / `--font-display` / `--font-mono` | Inter / Space Grotesk / JetBrains Mono | type |
+> | `--radius-card` / `--radius-item` / `--radius-control` | 18 / 12 / 10 px | corners |
 >
-> Layout, type, and component rules below still apply; read "plum" as `--brand` and "mint" as `--accent`.
+> The page's content and layout are unchanged. Read "plum" below as `--brand` and "mint" as `--accent`.
 
 
 # Design System: fpldevil

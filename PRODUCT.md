@@ -40,7 +40,7 @@ Local machine. The team ID is the number in the Fantasy Premier League Points UR
 
 ## Brand Commitments
 
-fplDevil has its own look and does not borrow Premier League or Fantasy Premier League branding: no league colours, logos, or player photos. Until the final theme is chosen the page uses neutral placeholder tokens (see DESIGN.md). The green pitch and white player cards stay, because they are how any team sheet reads.
+fplDevil has its own look and does not borrow Premier League or Fantasy Premier League branding: no league colours, logos, or player photos. Its look is the "war room" theme: dark plum-black, ember red, acid green for gains (see DESIGN.md). The pitch and the player cards stay, because they are how any team sheet reads.
 
 ## Evidence on Hand
 
