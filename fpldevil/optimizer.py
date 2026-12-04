@@ -386,22 +386,35 @@ def plan_with_chips(ev: pd.DataFrame, players: pd.DataFrame, squad: list[int], b
     return best
 
 
-def _xi_from_squad(ev_col: pd.Series, players: pd.DataFrame, squad: list[int]):
-    df = players.loc[squad, ["element_type"]].assign(ev=ev_col.reindex(squad).fillna(0).to_numpy())
+def _xi_core(ev_col: pd.Series, players: pd.DataFrame, squad: list[int]):
+    """Best legal XI and bench order for one gameweek, plus the points and positions used.
+
+    Plain Python over 15 players: this runs thousands of times when transfers are ranked.
+    """
+    squad = [int(p) for p in squad]
+    pos = dict(zip(squad, players["element_type"].reindex(squad).astype(int).tolist()))
+    pts = dict(zip(squad, ev_col.reindex(squad).fillna(0).astype(float).tolist()))
+    by_pos = {q: sorted((p for p in squad if pos[p] == q), key=lambda p: -pts[p]) for q in (1, 2, 3, 4)}
     best, best_take = -1e9, None
     for d in range(3, 6):
         for mm in range(2, 6):
             f = 10 - d - mm
             if not 1 <= f <= 3:
                 continue
-            take = []
-            for q, n in ((1, 1), (2, d), (3, mm), (4, f)):
-                take += list(df[df["element_type"] == q]["ev"].sort_values(ascending=False).index[:n])
-            if len(take) == 11 and df.loc[take, "ev"].sum() > best:
-                best, best_take = df.loc[take, "ev"].sum(), take
-    lineup = sorted(best_take, key=lambda p: -df.loc[p, "ev"])
-    bench = sorted([p for p in squad if p not in set(lineup)],
-                   key=lambda p: (df.loc[p, "element_type"] != 1, -df.loc[p, "ev"]))
+            take = by_pos[1][:1] + by_pos[2][:d] + by_pos[3][:mm] + by_pos[4][:f]
+            if len(take) != 11:
+                continue
+            total = sum(pts[p] for p in take)
+            if total > best:
+                best, best_take = total, take
+    lineup = sorted(best_take, key=lambda p: -pts[p])
+    chosen = set(lineup)
+    bench = sorted([p for p in squad if p not in chosen], key=lambda p: (pos[p] != 1, -pts[p]))
+    return lineup, bench, pts, pos
+
+
+def _xi_from_squad(ev_col: pd.Series, players: pd.DataFrame, squad: list[int]):
+    lineup, bench, _, _ = _xi_core(ev_col, players, squad)
     return lineup, bench
 
 
@@ -560,14 +573,10 @@ def _terminal_ft(start: int, spend: int, horizon: int) -> int:
 def _squad_objective(ev_col: pd.Series, players: pd.DataFrame, squad: list[int],
                      bench_weight: dict) -> tuple[float, float]:
     """XI plus captain, and the weighted bench, for one gameweek."""
-    lineup, bench = _xi_from_squad(ev_col, players, squad)
-    ev = ev_col.reindex(lineup + bench).fillna(0.0)
-    cap = max(lineup, key=lambda pid: float(ev.at[pid]))
-    xi = float(ev.reindex(lineup).sum()) + float(ev.at[cap])
-    bench_pts = 0.0
-    for pid in bench:
-        pos = int(players.loc[pid, "element_type"])
-        bench_pts += float(bench_weight.get(pos, 0.0)) * float(ev.at[pid])
+    lineup, bench, pts, pos = _xi_core(ev_col, players, squad)
+    cap = max(lineup, key=lambda pid: pts[pid])
+    xi = sum(pts[p] for p in lineup) + pts[cap]
+    bench_pts = sum(float(bench_weight.get(pos[p], 0.0)) * pts[p] for p in bench)
     return xi, bench_pts
 
 

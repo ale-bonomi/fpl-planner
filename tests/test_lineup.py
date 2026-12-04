@@ -1,7 +1,7 @@
 import pandas as pd
 
-from fplplanner.config import DEF, FWD, GKP, MID
-from fplplanner.lineup import lineup_by_autosub, resolve_xi, suggest_lineup
+from fpldevil.config import DEF, FWD, GKP, MID
+from fpldevil.lineup import lineup_by_autosub, resolve_xi, suggest_lineup
 
 
 def _frame(ev, p):

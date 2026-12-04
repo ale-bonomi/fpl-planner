@@ -1,5 +1,5 @@
 ---
-name: fpl-planner
+name: fpldevil
 description: A plum header, a green pitch, and white player cards for this week's team sheet.
 colors:
   plum: "#37003c"
@@ -102,7 +102,25 @@ components:
     padding: "12px 0"
 ---
 
-# Design System: fpl-planner
+> **Status (Dec 2026): "war room" theme.** The plum and mint spec below copied the official Fantasy Premier League look and is retired. The page now uses the war-room theme Alex picked (the Ember Room palette): a near-black plum ground, ember red for action and threat, acid green for gains, glowing rounded cards, Space Grotesk headings, Inter body and JetBrains Mono for numbers. Every colour, font and radius is a token at the top of `fpldevil/static/index.html`:
+>
+> | token | value | role |
+> | --- | --- | --- |
+> | `--bg` / `--surface` / `--surface-2` | #0c0a0f / #16121b / #1c1722 | page, panels, raised items |
+> | `--border` | #2b2433 | rules and card borders |
+> | `--text` / `--text-muted` / `--ink-strong` | #f2edf5 / #a99db4 / #f2edf5 | body, secondary, emphasis |
+> | `--brand` / `--on-brand` / `--on-brand-muted` | #120e16 / #f2edf5 / #a194ad | header band |
+> | `--accent` / `--accent-soft` / `--on-accent` | #ff5a3c / #ff7a5f / #1a0905 | captain, primary button, focus, selected tab |
+> | `--gain` / `--threat` / `--glow` | #9be15d / #ff5a3c / ember 35% | gains, rivals ahead, hover glow |
+> | `--pitch-top` / `--pitch-bottom` / `--pitch-line` / `--on-pitch` | #15211a / #0f1813 / #22352a / #cfe9d6 | the pitch |
+> | `--status-out` / `--status-doubt` | #ff4d6d / #f5b13d | injured, doubtful |
+> | `--font-body` / `--font-display` / `--font-mono` | Inter / Space Grotesk / JetBrains Mono | type |
+> | `--radius-card` / `--radius-item` / `--radius-control` | 18 / 12 / 10 px | corners |
+>
+> The page's content and layout are unchanged. Read "plum" below as `--brand` and "mint" as `--accent`.
+
+
+# Design System: fpldevil
 
 ## Overview
 

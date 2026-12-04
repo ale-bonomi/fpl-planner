@@ -1,6 +1,6 @@
 import pandas as pd
 
-from fplplanner.matchups import format_matchups, opponents_for, started_last_match
+from fpldevil.matchups import format_matchups, opponents_for, started_last_match
 
 
 def test_only_the_previous_match_starters_are_used():

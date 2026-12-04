@@ -1,8 +1,8 @@
 """Closing handicap and total lines become the two expected-goal figures."""
 import pandas as pd
 
-from fplplanner.market import devig, fit_expected_goals
-from fplplanner.matchup_forecast import forecast
+from fpldevil.market import devig, fit_expected_goals
+from fpldevil.matchup_forecast import forecast
 
 
 def test_devig_removes_the_margin():

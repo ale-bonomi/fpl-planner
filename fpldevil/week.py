@@ -331,15 +331,21 @@ def _matchups(data: GameData, owned: list[int], gw: int, ratings=None, roles: di
 
 
 def build_week(client: FPLClient, team_id: int, *, history_top: int = 150,
-               mode: str = "short", time_limit: float = 45.0) -> dict:
-    """This week's sheet, plus the squad rating, chips, flanks, and who you face."""
-    data = load_game_data(client)
+               mode: str = "short", time_limit: float = 45.0, ctx=None) -> dict:
+    """This week's sheet, plus the squad rating, chips, flanks, and who you face.
+
+    ``ctx`` is a prebuilt GameContext; with it, nothing league-wide is fetched or refitted.
+    """
+    data = ctx.data if ctx is not None else load_game_data(client)
     team = load_manager_team(client, data, int(team_id))
     roles = load_roles()
     gw = data.next_gw
-    hist_ids = _history_ids(data, team.players, gw, history_top)
-    histories = fetch_histories(client, data, hist_ids) if hist_ids else {}
-    proj = project(data, histories=histories)
+    if ctx is not None:
+        histories, proj = ctx.histories, ctx.proj
+    else:
+        hist_ids = _history_ids(data, team.players, gw, history_top)
+        histories = fetch_histories(client, data, hist_ids) if hist_ids else {}
+        proj = project(data, histories=histories)
     ref = _ref(data)
     sheet = week_sheet(data, proj, team.players, gw)
     by_pos = {"GKP": [], "DEF": [], "MID": [], "FWD": []}

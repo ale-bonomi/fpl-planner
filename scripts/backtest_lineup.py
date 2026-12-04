@@ -20,9 +20,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from fplplanner.lineup import actual_points, lineup_by_autosub, lineup_by_ev, reorder_bench
+from fpldevil.lineup import actual_points, lineup_by_autosub, lineup_by_ev, reorder_bench
 
-CACHE = Path.home() / ".cache" / "fpl-planner" / "backtest"
+CACHE = Path.home() / ".cache" / "fpldevil" / "backtest"
 SEASONS = {
     "2024/25": "https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2024-25/gws/merged_gw.csv",
     "2025/26": "https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/2025-26/gws/merged_gw.csv",

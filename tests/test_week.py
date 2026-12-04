@@ -1,10 +1,10 @@
 import pandas as pd
 
-from fplplanner.api import FPLClient
-from fplplanner.data import load_game_data
-from fplplanner.squad import load_manager_team
-from fplplanner.web import PAGE
-from fplplanner.week import build_week, injury_record
+from fpldevil.api import FPLClient
+from fpldevil.data import load_game_data
+from fpldevil.squad import load_manager_team
+from fpldevil.web import PAGE
+from fpldevil.week import build_week, injury_record
 from tests.synthetic import ENTRY_ID, generate
 
 

@@ -90,9 +90,10 @@ def _available(data: GameData, pid: int) -> bool:
 
 def build_leagues(client: FPLClient, team_id: int, league_ids: list[int] | None = None, *,
                   strategy: str = "medium", horizon: int = 3, max_rivals: int = 30,
-                  history_top: int = 150, nemesis: int | None = None) -> dict:
+                  history_top: int = 150, nemesis: int | None = None, ctx=None) -> dict:
+    """``ctx`` is a prebuilt GameContext; with it, projections are reused instead of refitted."""
     strategy = strategy if strategy in TILT else "medium"
-    data = load_game_data(client)
+    data = ctx.data if ctx is not None else load_game_data(client)
     team = load_manager_team(client, data, int(team_id))
     entry = client.entry(int(team_id))
     leagues = entry_leagues(client, team_id)
@@ -161,11 +162,14 @@ def build_leagues(client: FPLClient, team_id: int, league_ids: list[int] | None 
                           if int(p["element"]) in data.players.index}
         except Exception:  # noqa: BLE001
             pass
-    hist_ids = set(owned) | rival_ids
-    if history_top:
-        hist_ids |= {int(p) for p in quick_candidates(data, history_top)}
-    histories = fetch_histories(client, data, sorted(hist_ids))
-    proj = project(data, histories=histories)
+    if ctx is not None:
+        proj = ctx.proj
+    else:
+        hist_ids = set(owned) | rival_ids
+        if history_top:
+            hist_ids |= {int(p) for p in quick_candidates(data, history_top)}
+        histories = fetch_histories(client, data, sorted(hist_ids))
+        proj = project(data, histories=histories)
     gws = [g for g in gws if g in proj.ev.columns]
     xh = proj.ev[gws].sum(axis=1) if gws else proj.ev.iloc[:, 0] * 0
     xnext = proj.ev[gw] if gw in proj.ev.columns else xh * 0

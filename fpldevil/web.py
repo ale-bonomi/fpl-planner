@@ -1,7 +1,8 @@
 """Local page for this week's team sheet.
 
-    fpl-planner ui
-    fpl-planner --offline snapshots/gw14 ui --team 1234567
+    fpldevil ui
+    fpldevil --offline snapshots/gw14 ui --team 1234567
+    fpldevil ui --build builds/latest      # reuse a gameweek build (fpldevil build)
 """
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ from pathlib import Path
 
 from .analytics import build_analytics
 from .api import FPLClient
+from .context import GameContext, TeamClient, load_context
 from .leagues import build_leagues, entry_leagues
 from .week import build_week
 
@@ -19,7 +21,8 @@ PAGE = Path(__file__).with_name("static") / "index.html"
 ROUTES = ("/api/week", "/api/leagues/list", "/api/leagues", "/api/analytics")
 
 
-def make_handler(offline_dir: str | None, history_top: int, mode: str, time_limit: float):
+def make_handler(offline_dir: str | None, history_top: int, mode: str, time_limit: float,
+                 build_dir: str | None = None, ctx: GameContext | None = None):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):
             print(f"[ui] {self.address_string()} {fmt % args}")
@@ -52,10 +55,13 @@ def make_handler(offline_dir: str | None, history_top: int, mode: str, time_limi
                            "application/json")
                 return
             try:
-                client = FPLClient(offline_dir=offline_dir) if offline_dir else FPLClient()
+                if ctx is not None and build_dir:
+                    client = TeamClient(Path(build_dir) / "snapshot", offline_dir=offline_dir)
+                else:
+                    client = FPLClient(offline_dir=offline_dir) if offline_dir else FPLClient()
                 if route == "/api/week":
                     payload = build_week(client, team_id, history_top=history_top, mode=mode,
-                                         time_limit=time_limit)
+                                         time_limit=time_limit, ctx=ctx)
                 elif route == "/api/leagues/list":
                     payload = {"leagues": entry_leagues(client, team_id)}
                 elif route == "/api/leagues":
@@ -63,9 +69,9 @@ def make_handler(offline_dir: str | None, history_top: int, mode: str, time_limi
                     nemesis = raw.get("nemesis")
                     payload = build_leagues(client, team_id, ids, strategy=str(raw.get("strategy") or "medium"),
                                             horizon=int(raw.get("horizon") or 3), history_top=history_top,
-                                            nemesis=int(nemesis) if nemesis else None)
+                                            nemesis=int(nemesis) if nemesis else None, ctx=ctx)
                 else:
-                    payload = build_analytics(client, team_id)
+                    payload = build_analytics(client, team_id, ctx=ctx)
             except Exception as exc:  # noqa: BLE001
                 self._send(400, json.dumps({"error": str(exc)}).encode(), "application/json")
                 return
@@ -76,10 +82,15 @@ def make_handler(offline_dir: str | None, history_top: int, mode: str, time_limi
 
 def serve(port: int = 8765, offline_dir: str | None = None, *, history_top: int = 150,
           mode: str = "short", time_limit: float = 45.0, open_browser: bool = True,
-          team_id: int | None = None) -> None:
+          team_id: int | None = None, build_dir: str | None = None) -> None:
     if not PAGE.exists():
         raise SystemExit(f"Missing {PAGE}")
-    server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(offline_dir, history_top, mode, time_limit))
+    ctx = None
+    if build_dir:
+        ctx = load_context(build_dir)
+        print(f"Loaded the GW{ctx.gw} build from {build_dir} ({len(ctx.histories)} player histories)")
+    server = ThreadingHTTPServer(("127.0.0.1", port),
+                                 make_handler(offline_dir, history_top, mode, time_limit, build_dir, ctx))
     url = f"http://127.0.0.1:{port}/"
     if team_id:
         url += f"?team={int(team_id)}"

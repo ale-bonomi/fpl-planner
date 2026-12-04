@@ -176,7 +176,7 @@ def set_role(query: str, role: str, path: Path | str = DEFAULT_PATH) -> tuple[st
     data = load_roles(path)
     hits = find_players(data, query)
     if not hits:
-        raise ValueError(f"No player named {query!r}. Run 'fpl-planner roles sync' if the list is empty.")
+        raise ValueError(f"No player named {query!r}. Run 'fpldevil roles sync' if the list is empty.")
     if len(hits) > 1:
         listed = ", ".join(f"{row['name']} ({row['team']}, id {pid})" for pid, row in hits)
         raise ValueError(f"{query!r} matches more than one player: {listed}. Use the id.")

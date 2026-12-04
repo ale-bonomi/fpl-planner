@@ -1,7 +1,7 @@
 """The 0–100 squad rating uses the same XI-plus-captain score as the optimizer."""
 import pandas as pd
 
-from fplplanner.rating import rate_team, week_weights
+from fpldevil.rating import rate_team, week_weights
 
 
 def _players():

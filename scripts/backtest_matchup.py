@@ -19,10 +19,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from fplplanner.market import closing_lambdas
-from fplplanner.matchup_forecast import forecast, scoring_for_past_season
+from fpldevil.market import closing_lambdas
+from fpldevil.matchup_forecast import forecast, scoring_for_past_season
 
-CACHE = Path.home() / ".cache" / "fpl-planner" / "backtest"
+CACHE = Path.home() / ".cache" / "fpldevil" / "backtest"
 FIRST_GW = 6
 SEASONS = {
     "2024/25": (
@@ -106,7 +106,7 @@ def main() -> None:
 
 
 def _matched_share(players: pd.DataFrame, market: pd.DataFrame) -> float:
-    from fplplanner.matchup_forecast import _attach_context
+    from fpldevil.matchup_forecast import _attach_context
     attached = _attach_context(players, market)
     return float(attached["lam_for"].notna().mean())
 

@@ -1,18 +1,19 @@
 """Command line interface.
 
-    fpl-planner project  [--pos MID] [--top 30] [--max-price 7.5]
-    fpl-planner plan     <team_id> [--mode 2|3|4|short|medium|long|single] [--horizon N]
-    fpl-planner lineup   <team_id> [--horizon 6]
-    fpl-planner rate     <team_id> [--horizon 5]
-    fpl-planner channels <team_id> [--horizon 3]
-    fpl-planner chips    <team_id>
-    fpl-planner concede  "Hull City 2-0 Brighton" --side left --side center
-    fpl-planner roles sync
-    fpl-planner roles set Salah "right winger"
-    fpl-planner fixtures [--horizon 6]
-    fpl-planner matchups [--gw 15]
-    fpl-planner snapshot <out_dir> [--team <team_id>]
-    fpl-planner ui       [--port 8765] [--team <team_id>]
+    fpldevil project  [--pos MID] [--top 30] [--max-price 7.5]
+    fpldevil plan     <team_id> [--mode 2|3|4|short|medium|long|single] [--horizon N]
+    fpldevil lineup   <team_id> [--horizon 6]
+    fpldevil rate     <team_id> [--horizon 5]
+    fpldevil channels <team_id> [--horizon 3]
+    fpldevil chips    <team_id>
+    fpldevil concede  "Hull City 2-0 Brighton" --side left --side center
+    fpldevil roles sync
+    fpldevil roles set Salah "right winger"
+    fpldevil fixtures [--horizon 6]
+    fpldevil matchups [--gw 15]
+    fpldevil snapshot <out_dir> [--team <team_id>]
+    fpldevil ui       [--port 8765] [--team <team_id>] [--build <dir>]
+    fpldevil build    <out_dir>   (league-wide gameweek build for the website)
 
 Global: --offline <dir> to read a saved snapshot instead of the live API.
 """
@@ -269,7 +270,18 @@ def cmd_matchups(args):
 def cmd_ui(args):
     serve(port=args.port, offline_dir=args.offline, history_top=args.history_top,
           mode=args.mode, time_limit=args.time_limit if args.time_limit is not None else 45.0,
-          open_browser=not args.no_browser, team_id=args.team)
+          open_browser=not args.no_browser, team_id=args.team, build_dir=args.build)
+
+
+def cmd_build(args):
+    from .context import build_context, save_context
+
+    client = _client(args)
+    ctx = build_context(client)
+    out = save_context(ctx, client, args.out_dir)
+    t = ", ".join(f"{k} {v:.1f}s" for k, v in ctx.timings.items())
+    print(f"GW{ctx.gw} build: {len(ctx.data.players)} players, {len(ctx.histories)} histories -> {out}")
+    print(f"Timings: {t}")
 
 
 def cmd_snapshot(args):
@@ -295,7 +307,7 @@ def cmd_snapshot(args):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="fpl-planner", description=__doc__,
+    ap = argparse.ArgumentParser(prog="fpldevil", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--offline", help="read API responses from a snapshot directory")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -356,7 +368,7 @@ def main(argv=None):
     p = sub.add_parser("concede", help="record which side of the goal a team conceded")
     p.add_argument("scoreline", nargs="?", help='e.g. "Hull City 2-0 Brighton"')
     p.add_argument("--side", action="append", help="left, center, or right, once per goal, home goals first")
-    p.add_argument("--file", help="JSON file (default: the fpl-planner cache)")
+    p.add_argument("--file", help="JSON file (default: the fpldevil cache)")
     p.add_argument("--show", action="store_true", help="print the totals and exit")
     p.set_defaults(func=cmd_concede)
 
@@ -386,7 +398,12 @@ def main(argv=None):
     p.add_argument("--time-limit", type=float, help="kept so older commands still parse; ranking does not use it")
     p.add_argument("--history-top", type=int, default=150)
     p.add_argument("--no-browser", action="store_true", help="do not open a browser tab")
+    p.add_argument("--build", help="reuse a gameweek build directory from 'fpldevil build'")
     p.set_defaults(func=cmd_ui)
+
+    p = sub.add_parser("build", help="league-wide gameweek build: snapshot, projections, public JSON")
+    p.add_argument("out_dir")
+    p.set_defaults(func=cmd_build)
 
     p = sub.add_parser("snapshot", help="save API data for offline / reproducible runs")
     p.add_argument("out_dir")

@@ -1,11 +1,11 @@
 """The transfer plan ranks the best single moves on the squad you own."""
 import pandas as pd
 
-from fplplanner.config import PlannerParams
-from fplplanner.optimizer import rank_transfers
-from fplplanner.projections import Projections
-from fplplanner.report import plan_report
-from fplplanner.team_strength import TeamRatings
+from fpldevil.config import PlannerParams
+from fpldevil.optimizer import rank_transfers
+from fpldevil.projections import Projections
+from fpldevil.report import plan_report
+from fpldevil.team_strength import TeamRatings
 from tests.test_report_plan import _data, _gw, _plan, _players, _proj
 
 
