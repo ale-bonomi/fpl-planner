@@ -24,7 +24,7 @@ The page reads the squad you already own. It does not assume recommended transfe
 
 ## Operating Context
 
-Local machine. The team ID is the number in the Fantasy Premier League Points URL. The solve and history download can take a minute. Re-run when the team or the gameweek changes. Later weeks in the optimizer are not this screen.
+Local machine. The team ID is the number in the Fantasy Premier League Points URL. The solve and history download can take a minute. Re-run when the team or the gameweek changes.
 
 ## Capabilities and Constraints
 
@@ -48,7 +48,9 @@ Live FPL bootstrap, fixtures, entry picks, and element summaries, via `fpldevil.
 
 ## Product Principles
 
-- This week is the decision. Later weeks stay off this page unless a transfer watchlist needs one line of context.
+- This week is the decision, and the next six gameweeks are its context: every page leads with what the projections say about them.
+- One page per decision, down a vertical menu in the top left (the opposite of the official site): War room, Horizon, Schemes, Hit list, Rivals, Intel, Debrief. Each page's headline is its finding.
+- Show the data in forms that drive a choice: the player-by-gameweek heatmap, the payback curve of a transfer, the captain quadrant (rivals' armbands vs expected points), the gap race against each rival.
 - The lineup is the squad you own now.
 - Show the FPL news the model used, including the date it parsed, and leave unknown returns labeled unknown.
 - The command line remains the place to record data and to run research.

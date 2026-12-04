@@ -41,6 +41,12 @@ def test_build_leagues_reads_rivals_and_suggests_moves(tmp_path):
     if safe["moves"] and bold["moves"]:
         assert (sum(m["in"]["share"] for m in safe["moves"]) / len(safe["moves"])
                 >= sum(m["in"]["share"] for m in bold["moves"]) / len(bold["moves"]))
+    n = len(safe["your_weeks"])
+    assert n == safe["to_gw"] - safe["from_gw"] + 1
+    assert all(len(r["weeks"]) == n for r in safe["rivals"])
+    assert all(0 <= c["cap_share"] <= 1 and c["edge"] <= c["next"] + 1e-9 for c in safe["captaincy"])
+    assert len(safe["differentials"]) == 15
+    assert all(0 <= d["owners"] <= safe["rival_count"] for d in safe["differentials"])
     json.dumps(safe)
 
 

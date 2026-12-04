@@ -63,7 +63,8 @@ fpldevil plan 1234567 --no-chips --json plan.json
 # Season-long chip calendar only
 fpldevil chips 1234567
 
-# This week's team sheet in the browser: lineup, captain, transfer watchlist, injuries
+# The war room in the browser: next-six-GW horizon, transfers with payback curves,
+# captain quadrant, rival gap race, matchups and a debrief of past calls
 fpldevil ui
 fpldevil ui --team 1234567
 
